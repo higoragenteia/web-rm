@@ -227,7 +227,8 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
         <div>
           <div class="panel">
             <h2>▤ Dados do romaneio <span id="romNumero" style="color:var(--purple2)"></span></h2>
-            <div class="grid-4">
+            <div class="grid-5">
+              <div><label>Nº do romaneio</label><input id="romNumeroInput" placeholder="RM-0001" autocomplete="off" inputmode="numeric" title="Numeração do romaneio: já vem com o próximo número automático; o almoxarife pode alterar antes de salvar"></div>
               <div><label>Obra / destino *</label><input id="romObra" placeholder="Selecione ou digite a obra" list="obrasList" autocomplete="off"><datalist id="obrasList"></datalist></div>
               <div><label>Cliente</label><input id="romCliente" placeholder="Cliente da obra"></div>
               <div><label>Motorista</label><input id="romMotorista" placeholder="Nome do motorista"></div>
@@ -522,6 +523,7 @@ const DB={
     const db=localDB.init(); return db.romaneios.slice().sort((a,b)=>b.numero-a.numero).map(r=>({...r,itens:db.itens.filter(i=>i.romaneio_id===r.id)})); },
   async salvarRomaneio(rom,itens){
     const payload={obra:rom.obra,cliente:rom.cliente||'',responsavel:rom.responsavel,motorista:rom.motorista||'',data:rom.data,situacao:rom.situacao,total_quantidades:totalQtd(itens),total_m2:totalM2(itens),atualizado_em:new Date().toISOString()};
+    if(rom.numero)payload.numero=rom.numero;
     if(sb){
       let salvo;
       if(rom.id){const{data,error}=await sb.from('romaneios').update(payload).eq('id',rom.id).select().single(); if(error)throw error; salvo=data;
@@ -535,7 +537,7 @@ const DB={
     if(rom.id){ Object.assign(db.romaneios.find(x=>x.id===rom.id),payload); db.itens=db.itens.filter(i=>i.romaneio_id!==rom.id);
       itens.forEach((i,idx)=>db.itens.push({...i,id:'item-'+Date.now()+'-'+idx,romaneio_id:rom.id,ordem:idx,m2_linha:i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0}));
       localDB.write(db); return db.romaneios.find(x=>x.id===rom.id); }
-    db.seq=(db.seq||0)+1; const novo={id:'rom-'+Date.now(),numero:db.seq,...payload,criado_em:new Date().toISOString()};
+    db.seq=Math.max(db.seq||0,Number(payload.numero)||0)+ (payload.numero?0:1); const novo={id:'rom-'+Date.now(),numero:payload.numero||db.seq,...payload,criado_em:new Date().toISOString()};
     db.romaneios.push(novo);
     itens.forEach((i,idx)=>db.itens.push({...i,id:'item-'+Date.now()+'-'+idx,romaneio_id:novo.id,ordem:idx,m2_linha:i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0}));
     localDB.write(db); return novo;
@@ -596,6 +598,16 @@ function clienteDaObra(obra){ const chave=Object.keys(OBRAS_CLIENTES).find(o=>no
 function preencherClienteDaObra(){ const cliente=clienteDaObra($('#romObra').value); if(cliente)$('#romCliente').value=cliente; }
 $('#romObra').addEventListener('input',preencherClienteDaObra);
 $('#romObra').addEventListener('change',preencherClienteDaObra);
+/* Numeração editável: campo pré-preenchido com o próximo número automático
+   (maior número existente + 1). O almoxarife pode alterar antes de salvar;
+   o número preenchido é o que vale no documento/PDF/WhatsApp/e-mail/histórico.
+   Campo vazio/inválido = continua automático. */
+function proximoNumeroRomaneio(){ return romaneios.reduce((m,r)=>Math.max(m,Number(r.numero)||0),0)+1; }
+function numeroDoCampo(){ const digitos=String($('#romNumeroInput').value||'').replace(/\D/g,''); const n=parseInt(digitos,10); return n>0?n:null; }
+function preencherNumeroAutomatico(){ $('#romNumeroInput').value=numeroRM(proximoNumeroRomaneio()); atualizarTituloNumero(); }
+function atualizarTituloNumero(){ const n=numeroDoCampo()||atual.numero; $('#romNumero').textContent=n?'· '+numeroRM(n):'· novo'; }
+$('#romNumeroInput').addEventListener('input',atualizarTituloNumero);
+$('#romNumeroInput').addEventListener('blur',()=>{ const n=numeroDoCampo(); if(n)$('#romNumeroInput').value=numeroRM(n); });
 const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Gerador de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Histórico de Romaneios','Todos os documentos salvos'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
 
 function setView(v){
@@ -617,6 +629,7 @@ async function carregarTudo(){
   romaneios=(rRom.status==='fulfilled'&&Array.isArray(rRom.value))?rRom.value:[];
   if(rRom.status==='rejected')console.warn('Romaneios indisponíveis no carregamento.',rRom.reason);
   preencherSelects(); renderDashboard(); renderHistorico(); renderCatalogo(); renderAdmin(); renderItens(); renderRomStats();
+  if(!atual.id)preencherNumeroAutomatico();
   // obras atuais da GVG (mesma lista do catálogo) + obras já usadas em romaneios; pode digitar obra nova
   const usadas=romaneios.map(r=>(r.obra||'').trim()).filter(Boolean);
   const obras=[...OBRAS_GVG,...usadas.filter(o=>!OBRAS_GVG.some(g=>norm(g)===norm(o)))];
@@ -705,7 +718,7 @@ function atualizarTotaisItens(){
   $('#sumItens').textContent=atual.itens.length;
   $('#sumQtd').textContent=fmtQtd(totalQtd(atual.itens))+' un.';
   $('#sheetTotalM2').value=fmt(totalM2(atual.itens))+' m²';
-  $('#romNumero').textContent=atual.numero?'· '+numeroRM(atual.numero):'· novo';
+  atualizarTituloNumero();
 }
 function renderItens(){
   const tb=$('#itensBody');
@@ -745,7 +758,7 @@ function limparRomaneio(){
 }
 function novoRomaneio(irParaTela=true){
   atual={id:null,numero:null,itens:[]}; editandoItem=-1; materialSelecionado=null;
-  $('#romObra').value='';$('#romCliente').value='';$('#romMotorista').value='';$('#romData').value=hojeISO();
+  $('#romObra').value='';$('#romCliente').value='';$('#romMotorista').value='';$('#romData').value=hojeISO(); preencherNumeroAutomatico();
   acInput.value='';$('#acSelected').textContent='Clique na setinha para ver os materiais cadastrados. Ao selecionar, abre uma linha nova na planilha para preencher quantidade e medidas.';
   renderItens();
   if(irParaTela)setView('romaneio');
@@ -759,9 +772,12 @@ async function salvarRomaneio(situacao){
   const semMedida=atual.itens.findIndex(i=>i.usa_m2&&(!( +i.altura>0)||!(+i.largura>0)));
   if(semMedida>=0){toast('Informe Medida 1 e Medida 2 do item '+(semMedida+1)+' ('+atual.itens[semMedida].nome+') nas caixinhas.',true);
     const caixa=document.querySelector(`.sheet-box[data-idx="${semMedida}"][data-campo="${+atual.itens[semMedida].altura>0?'largura':'altura'}"]`); if(caixa)caixa.focus(); return;}
+  const numero=numeroDoCampo()||atual.numero||proximoNumeroRomaneio();
+  const duplicado=romaneios.find(r=>Number(r.numero)===numero&&String(r.id)!==String(atual.id));
+  if(duplicado){toast('O número '+numeroRM(numero)+' já existe em outro romaneio ('+(duplicado.obra||'')+'). Escolha outro número.',true);$('#romNumeroInput').focus();$('#romNumeroInput').select();return;}
   try{
-    const salvo=await DB.salvarRomaneio({id:atual.id,obra,cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO(),situacao},atual.itens);
-    atual.id=salvo.id; atual.numero=salvo.numero;
+    const salvo=await DB.salvarRomaneio({id:atual.id,numero,obra,cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO(),situacao},atual.itens);
+    atual.id=salvo.id; atual.numero=salvo.numero; $('#romNumeroInput').value=numeroRM(salvo.numero);
     romaneios=await DB.romaneios(); renderItens(); renderRomStats(); renderDashboard(); renderHistorico();
     toast(`Romaneio ${numeroRM(salvo.numero)} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m².`);
     return salvo;
@@ -785,7 +801,7 @@ function imprimir(rom,itens){
   $('#printArea').innerHTML=docHTML(rom,itens,'1ª VIA')+'<div class="print-cut">✂ cortar aqui</div>'+docHTML(rom,itens,'2ª VIA');
   window.print();
 }
-function romAtualObj(){ return {numero:atual.numero,obra:$('#romObra').value.trim(),cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO()}; }
+function romAtualObj(){ return {numero:numeroDoCampo()||atual.numero||proximoNumeroRomaneio(),obra:$('#romObra').value.trim(),cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO()}; }
 function imprimirAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de imprimir.',true);return;}
   imprimir(romAtualObj(),atual.itens);
@@ -1015,6 +1031,7 @@ function verRomaneio(id){
 function editarRomaneio(id){ const r=acharRom(id); if(r)carregarNoEditor(r); }
 function carregarNoEditor(r){
   atual={id:r.id,numero:r.numero,responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i}))};
+  $('#romNumeroInput').value=numeroRM(r.numero);
   $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romMotorista').value=r.motorista||'';$('#romData').value=r.data||hojeISO();
   renderItens(); setView('romaneio');
 }
@@ -1024,6 +1041,7 @@ function whatsSalvo(id){ const r=acharRom(id); if(r)whatsapp(r,r.itens||[]); }
 function duplicarRomaneio(id){
   const r=acharRom(id); if(!r)return;
   atual={id:null,numero:null,responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i}))};
+  preencherNumeroAutomatico();
   $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romMotorista').value=r.motorista||'';$('#romData').value=hojeISO();
   renderItens(); setView('romaneio');
   toast('Cópia do romaneio '+numeroRM(r.numero)+' aberta — edite o que precisar e salve: ganha número novo como rascunho.');
