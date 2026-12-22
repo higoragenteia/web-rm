@@ -143,38 +143,6 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 .check{display:flex;align-items:center;gap:10px;font-size:15px;text-transform:none;letter-spacing:0;color:var(--text)}
 .check input{width:auto}
 .view{display:none}.view.active{display:block}
-#printArea{display:none}
-@media(max-width:980px){
-  #appView{grid-template-columns:1fr}
-  .sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;padding:10px;z-index:60;border-right:0;border-top:1px solid var(--line);overflow-x:auto}
-  .sidebar .logo,.sidebar .spacer,.sidebar-foot{display:none}
-  .nav-item{flex-direction:column;gap:4px;font-size:11px;padding:9px 10px;white-space:nowrap}
-  .main{padding:20px 16px 110px}
-  .cards{grid-template-columns:1fr 1fr}
-  .grid-editor,.grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:1fr}
-}
-/* impressão A4 */
-@media print{
-  body{background:#fff}
-  #appView,#loginView,.toast,.modal-bg{display:none!important}
-  /* margem zero: sem ela o navegador não desenha URL/data/título no rodapé/cabeçalho;
-     o respiro da folha vai no padding interno, mantendo o mesmo layout */
-  #printArea{display:block;color:#111;font-family:Arial,sans-serif;padding:10mm}
-  @page{size:A4;margin:0}
-}
-.print-doc{height:132mm;overflow:hidden;box-sizing:border-box;padding:2mm 0}
-.print-doc .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #111;padding-bottom:7px;margin-bottom:8px}
-.print-doc h1{font-size:26px;letter-spacing:2px}
-.print-doc table{min-width:0}
-.print-doc th,.print-doc td{color:#111;border-bottom:1px solid #ccc;padding:4px 6px;font-size:12px}
-.print-doc .totals{margin-top:8px;text-align:right;font-size:14px}
-.print-doc .totals .grand{display:inline-block;border:2px solid #111;border-radius:8px;padding:6px 14px;font-size:20px;font-weight:900;margin-left:10px}
-.print-doc .foot{margin-top:10px;display:flex;justify-content:space-between;font-size:11px;color:#444}
-.print-doc .via{display:inline-block;border:2px solid #111;border-radius:8px;padding:3px 12px;font-size:14px;font-weight:900;letter-spacing:2px;margin-top:6px}
-.print-doc .assinatura{margin-top:20px;font-size:12px;color:#111}
-.print-doc .assinatura .linha{display:inline-block;border-bottom:1px solid #111;min-width:300px}
-.print-cut{height:9mm;display:flex;align-items:center;gap:10px;color:#555;font-size:11px}
-.print-cut:before,.print-cut:after{content:'';flex:1;border-top:2px dashed #777}
 </style>
 </head>
 <body>
@@ -281,17 +249,15 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
           <div class="actions-col">
             <button class="btn green" onclick="whatsappAtual()">✆ Enviar no WhatsApp</button>
             <button class="btn primary" onclick="emailAtual()">✉ Enviar por e-mail</button>
-            <button class="btn" onclick="imprimirAtual()">🖨 Imprimir / PDF</button>
-            <button class="btn" onclick="baixarPDFAtual()">⬇ Baixar PDF</button>
-            <button class="btn" onclick="baixarExcelAtual()">⬇ Baixar Excel</button>
-            <div class="send-note">WhatsApp: compartilha o PDF quando o aparelho permite; senão baixa o PDF e abre o WhatsApp para anexar. E-mail: abre o Gmail preenchido e baixa o PDF para anexar.</div>
+            <button class="btn" onclick="baixarExcelAtual()">🖨 Imprimir / Baixar Excel</button>
+            <div class="send-note">Tudo em Excel: imprimir/baixar e salvar geram o arquivo .xlsx editável, com 2 vias na mesma folha. WhatsApp compartilha o Excel quando o aparelho permite; senão baixa o Excel e abre o WhatsApp para anexar. E-mail abre o Gmail preenchido e baixa o Excel para anexar.</div>
             <button class="btn" onclick="salvarRomaneio('rascunho')">💾 Salvar rascunho</button>
             <button class="btn danger" onclick="limparRomaneio()">🗑 Limpar Romaneio</button>
             <button class="btn primary" onclick="salvarRomaneio('finalizado')">✓ Finalizar Romaneio</button>
           </div>
           <div class="panel" style="margin-top:20px">
             <div style="line-height:2;font-size:14px">
-              ✓ Busca inteligente de materiais<br>✓ Cálculo automático de M²<br>✓ Histórico completo<br>✓ Impressão e WhatsApp<br>✓ Cadastro de novos itens
+              ✓ Busca inteligente de materiais<br>✓ Cálculo automático de M²<br>✓ Histórico completo<br>✓ Excel e WhatsApp<br>✓ Cadastro de novos itens
             </div>
           </div>
         </div>
@@ -399,7 +365,7 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
     <div id="verConteudo"></div>
     <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap">
       <button class="btn" onclick="fecharModal('verModal')">Fechar</button>
-      <button class="btn primary" id="verImprimir">🖨 Imprimir / PDF</button>
+      <button class="btn primary" id="verImprimir">🖨 Imprimir / Baixar Excel</button>
       <button class="btn green" id="verWhats">✆ WhatsApp</button>
       <button class="btn primary" id="verEmail">✉ E-mail</button>
       <button class="btn" id="verEditar">Editar</button>
@@ -419,7 +385,6 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
     <button class="btn danger" id="fotoRemover">Remover foto</button>
   </div>
 </div></div>
-<div id="printArea"></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -613,7 +578,7 @@ $('#romObra').addEventListener('input',preencherClienteDaObra);
 $('#romObra').addEventListener('change',preencherClienteDaObra);
 /* Numeração editável: campo pré-preenchido com o próximo número automático
    (maior número existente + 1). O almoxarife pode alterar antes de salvar;
-   o número preenchido é o que vale no documento/PDF/WhatsApp/e-mail/histórico.
+   o número preenchido é o que vale no documento em Excel/WhatsApp/e-mail/histórico.
    Campo vazio/inválido = continua automático. */
 function proximoNumeroRomaneio(){ return romaneios.reduce((m,r)=>Math.max(m,Number(r.numero)||0),0)+1; }
 function numeroDoCampo(){ const digitos=String($('#romNumeroInput').value||'').replace(/\D/g,''); const n=parseInt(digitos,10); return n>0?n:null; }
@@ -823,133 +788,19 @@ async function salvarRomaneio(situacao){
     const salvo=await DB.salvarRomaneio({id:atual.id,numero,obra,cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO(),situacao},atual.itens);
     atual.id=salvo.id; atual.numero=salvo.numero; $('#romNumeroInput').value=numeroRM(salvo.numero);
     romaneios=await DB.romaneios(); renderItens(); renderRomStats(); renderDashboard(); renderHistorico();
-    toast(`Romaneio ${numeroRM(salvo.numero)} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m².`);
+    const romSalvo={...romAtualObj(),numero:salvo.numero,situacao};
+    baixarExcel(romSalvo,atual.itens);
+    toast(`Romaneio ${numeroRM(salvo.numero)} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m². Excel baixado: ${nomeArquivoExcel(romSalvo)}`);
     return salvo;
   }catch(e){ toast('Erro ao salvar: '+(e.message||e),true); }
 }
 
-/* ================= impressão / PDF / WhatsApp / e-mail ================= */
-function docHTML(rom,itens,via){
-  const linhas=itens.map((i,idx)=>`<tr><td>${idx+1}. ${esc(i.nome)}</td><td>${fmtQtd(i.quantidade)} ${esc(i.unidade||'')}</td><td>${i.usa_m2?fmtMedida(i.altura):'—'}</td><td>${i.usa_m2?fmtMedida(i.largura):'—'}</td><td>${i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'—'}</td></tr>`).join('');
-  return `<div class="print-doc">
-    <div class="head"><div><div style="font-size:24px;font-weight:900"><span style="color:#f97316;font-style:italic">///</span> GVG <span style="font-size:11px;letter-spacing:3px">ESQUADRIAS</span></div>
-    <div style="margin-top:6px">Nº: <b>${rom.numero?numeroRM(rom.numero):'—'}</b> · Data: ${dataBR(rom.data)}<br>Obra: <b>${esc(rom.obra||'—')}</b>${rom.cliente?' · Cliente: <b>'+esc(rom.cliente)+'</b>':''}<br>Motorista: ${esc(rom.motorista||'—')}</div></div>
-    <div style="text-align:right"><h1>ROMANEIO</h1><span class="via">${via}</span></div></div>
-    <table><thead><tr><th>Item</th><th>Qtd.</th><th>Medida 1</th><th>Medida 2</th><th>Soma</th></tr></thead><tbody>${linhas}</tbody></table>
-    <div class="totals"><span class="grand">TOTAL m²&nbsp; ${fmt(totalM2(itens))} m²</span></div>
-    <div class="assinatura">Assinatura de quem recebeu: <span class="linha">&nbsp;</span>&nbsp;&nbsp; Nome: <span class="linha" style="min-width:180px">&nbsp;</span></div>
-    <div class="foot"><span>GVG ESQUADRIAS — Qualidade em cada detalhe.</span><span>${via}</span></div></div>`;
-}
-/* impressão em 2 vias na MESMA folha A4: 1ª em cima, linha de corte no meio, 2ª embaixo */
-function imprimir(rom,itens){
-  $('#printArea').innerHTML=docHTML(rom,itens,'1ª VIA')+'<div class="print-cut">✂ cortar aqui</div>'+docHTML(rom,itens,'2ª VIA');
-  /* título vazio durante a impressão: nada de nome/link no cabeçalho/rodapé do navegador */
-  const tituloOriginal=document.title;
-  document.title='';
-  window.addEventListener('afterprint',()=>{document.title=tituloOriginal;},{once:true});
-  window.print();
-}
+/* ================= Excel / WhatsApp / e-mail ================= */
 function romAtualObj(){ return {numero:numeroDoCampo()||atual.numero||proximoNumeroRomaneio(),obra:$('#romObra').value.trim(),cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO()}; }
-function imprimirAtual(){
-  if(!atual.itens.length){toast('Adicione itens antes de imprimir.',true);return;}
-  imprimir(romAtualObj(),atual.itens);
-}
-function nomeArquivoPDF(rom){ return 'romaneio-'+(rom.numero?numeroRM(rom.numero):'sem-numero')+'.pdf'; }
-/* PDF de verdade gerado no navegador (A4, 2 vias na mesma folha com linha de corte) */
-function gerarPDFBlob(rom,itens){
-  const W=595.28,H=841.89,M=36,cutH=26,viaH=(H-(M*2)-cutH)/2;
-  const ops=[];
-  const clean=t=>String(t??'').replace(/[—–]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/✂/g,'').replace(/[^\x20-\xFF]/g,'');
-  const escPdf=t=>clean(t).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
-  const cor=c=>c.map(v=>(v/255).toFixed(3)).join(' ');
-  const texto=(x,yTop,t,size=11,bold=false,color=[17,24,39],align='left')=>{
-    t=clean(t); const w=t.length*size*(bold?0.62:0.55);
-    if(align==='right')x-=w; if(align==='center')x-=w/2;
-    ops.push(`BT /${bold?'F2':'F1'} ${size} Tf ${cor(color)} rg 1 0 0 1 ${x.toFixed(2)} ${(H-yTop).toFixed(2)} Tm (${escPdf(t)}) Tj ET`);
-  };
-  const corta=(t,max)=>{ t=clean(t); return t.length>max?t.slice(0,max-1)+'…'.replace('…','...'):t; };
-  const ret=(x,yTop,w,h,fill=null,stroke=null,lw=1)=>{
-    if(fill)ops.push(`${cor(fill)} rg`); if(stroke)ops.push(`${cor(stroke)} RG ${lw} w`);
-    ops.push(`${x.toFixed(2)} ${(H-yTop-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill&&stroke?'B':fill?'f':'S'}`);
-  };
-  const linha=(x1,yTop,x2,y2Top,color=[203,213,225],lw=0.7,dash=false)=>{
-    ops.push(`${cor(color)} RG ${lw} w ${dash?'[6 4] 0 d':'[] 0 d'} ${x1.toFixed(2)} ${(H-yTop).toFixed(2)} m ${x2.toFixed(2)} ${(H-y2Top).toFixed(2)} l S [] 0 d`);
-  };
-  function via(y0,label){
-    ret(M,y0,W-M*2,48,[17,24,39]);
-    texto(M+14,y0+22,'/// GVG',19,true,[249,115,22]);
-    texto(M+92,y0+22,'ESQUADRIAS',9,true,[255,255,255]);
-    texto(M+14,y0+39,'ROMANEIO Nº '+(rom.numero?numeroRM(rom.numero):'-'),11,false,[196,181,253]);
-    texto(W-M-14,y0+24,'ROMANEIO',17,true,[255,255,255],'right');
-    texto(W-M-14,y0+41,label,12,true,[249,115,22],'right');
-    let y=y0+68;
-    texto(M,y,'Obra: '+corta(rom.obra||'-',34),11,true);
-    texto(W/2+10,y,'Cliente: '+corta(rom.cliente||'-',30),11,true);
-    y+=17;
-    texto(M,y,'Motorista: '+corta(rom.motorista||'-',32),11);
-    texto(W/2+10,y,'Data: '+dataBR(rom.data),11);
-    y+=14;
-    const cols=[[M,'Item'],[286,'Qtd.'],[356,'Medida 1'],[426,'Medida 2'],[496,'Soma']];
-    linha(M,y,W-M,y,[17,24,39],1.4); y+=15;
-    cols.forEach(([x,t])=>texto(x,y,t,9,true,[100,116,139]));
-    y+=7; linha(M,y,W-M,y,[203,213,225],0.8);
-    const fundo=y0+viaH-64;
-    const rowH=Math.max(9,Math.min(18,(fundo-y)/Math.max(1,itens.length)));
-    const fs=rowH<12?8:10;
-    itens.forEach((i,idx)=>{
-      y+=rowH;
-      texto(M,y,corta((idx+1)+'. '+i.nome,42),fs);
-      texto(286,y,fmtQtd(i.quantidade)+' '+(i.unidade||''),fs);
-      texto(356,y,i.usa_m2?fmtMedida(i.altura):'-',fs);
-      texto(426,y,i.usa_m2?fmtMedida(i.largura):'-',fs);
-      texto(496,y,i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'-',fs);
-      linha(M,y+4,W-M,y+4,[226,232,240],0.5);
-    });
-    const totalY=y0+viaH-58;
-    ret(W-M-176,totalY,176,32,null,[17,24,39],1.6);
-    texto(W-M-162,totalY+21,'TOTAL m²',12,true);
-    texto(W-M-12,totalY+21,fmt(totalM2(itens))+' m²',15,true,[249,115,22],'right');
-    const assY=y0+viaH-8;
-    texto(M,assY,'Assinatura de quem recebeu:',10);
-    linha(M+150,assY+2,M+330,assY+2,[17,24,39],0.8);
-    texto(M+342,assY,'Nome:',10);
-    linha(M+378,assY+2,W-M,assY+2,[17,24,39],0.8);
-  }
-  via(M,'1ª VIA');
-  const cutY=M+viaH+cutH/2;
-  linha(M,cutY,W-M,cutY,[100,116,139],1,true);
-  ret(W/2-52,cutY-8,104,16,[255,255,255]);
-  texto(W/2,cutY+4,'cortar aqui',9,true,[100,116,139],'center');
-  via(M+viaH+cutH,'2ª VIA');
-  const conteudo=ops.join('\n');
-  const objetos=[
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`,
-    `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
-  ];
-  let pdf='%PDF-1.4\n'; const offsets=[];
-  objetos.forEach((obj,i)=>{ offsets.push(pdf.length); pdf+=`${i+1} 0 obj\n${obj}\nendobj\n`; });
-  const xref=pdf.length;
-  pdf+=`xref\n0 ${objetos.length+1}\n0000000000 65535 f \n`;
-  offsets.forEach(o=>{ pdf+=String(o).padStart(10,'0')+' 00000 n \n'; });
-  pdf+=`trailer\n<< /Size ${objetos.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
-  const bytes=new Uint8Array(pdf.length);
-  for(let i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&255;
-  return new Blob([bytes],{type:'application/pdf'});
-}
 function baixarBlob(blob,nome){
   const url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),4000);
-}
-function baixarPDF(rom,itens){ baixarBlob(gerarPDFBlob(rom,itens),nomeArquivoPDF(rom)); }
-function baixarPDFAtual(){
-  if(!atual.itens.length){toast('Adicione itens antes de gerar o PDF.',true);return;}
-  baixarPDF(romAtualObj(),atual.itens);
-  toast('PDF gerado: '+nomeArquivoPDF(romAtualObj()));
 }
 /* Excel (.xlsx) editável gerado no navegador, sem biblioteca externa:
    monta o pacote OOXML (XMLs dentro de um ZIP sem compressão) com fórmulas vivas */
@@ -957,42 +808,72 @@ function nomeArquivoExcel(rom){ return 'romaneio-'+(rom.numero?numeroRM(rom.nume
 function gerarXLSXBlob(rom,itens){
   const xmlEsc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const colLetra=n=>String.fromCharCode(65+n);
-  /* estilos: 0 normal · 1 título · 2 rótulo · 3 cabeçalho da tabela · 4 número 2 casas · 5 total · 6 data · 7 célula com borda */
-  const celulas={};
+  /* estilos: 0 normal · 1 título · 2 rótulo · 3 cabeçalho da tabela · 4 número 2 casas
+     5 total · 6 data · 7 célula com borda · 8 linha de corte · 9 via · 10 rótulo do total · 11 assinatura */
+  const celulas={}, mescladas=[], alturas={};
   const porTexto=(ref,valor,estilo=0)=>{ celulas[ref]=`<c r="${ref}" s="${estilo}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(valor)}</t></is></c>`; };
   const porNumero=(ref,valor,estilo=7)=>{ celulas[ref]=`<c r="${ref}" s="${estilo}"><v>${Number(valor||0)}</v></c>`; };
   const porFormula=(ref,formula,valorCache,estilo=4)=>{ celulas[ref]=`<c r="${ref}" s="${estilo}"><f>${xmlEsc(formula)}</f><v>${Number(valorCache||0)}</v></c>`; };
-  porTexto('A1','GVG ESQUADRIAS',1);
-  porTexto('A2','ROMANEIO '+(rom.numero?numeroRM(rom.numero):''),2);
-  const cabecalho=[['Número',rom.numero?numeroRM(rom.numero):'—'],['Obra',rom.obra||'—'],['Cliente',rom.cliente||'—'],['Motorista',rom.motorista||'—']];
-  cabecalho.forEach(([rotulo,valor],i)=>{ porTexto('A'+(4+i),rotulo,2); porTexto('B'+(4+i),valor,0); });
-  porTexto('A8','Data',2);
   const dataSerial=(()=>{ const [y,m,d]=String(rom.data||hojeISO()).slice(0,10).split('-').map(Number);
     return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5); })();
-  porNumero('B8',dataSerial,6);
-  const linhaCab=10;
-  ['Item','Qtd.','Medida 1','Medida 2','Soma'].forEach((t,c)=>porTexto(colLetra(c)+linhaCab,t,3));
-  itens.forEach((i,idx)=>{
-    const r=linhaCab+1+idx;
-    porTexto('A'+r,i.nome,7);
-    porNumero('B'+r,Number(i.quantidade||0),7);
-    if(i.usa_m2){
-      porNumero('C'+r,Number(i.altura||0),4);
-      porNumero('D'+r,Number(i.largura||0),4);
-      porFormula('E'+r,`C${r}+D${r}`,(+i.altura||0)+(+i.largura||0),4);
-    }else{
-      porTexto('C'+r,'—',7); porTexto('D'+r,'—',7); porTexto('E'+r,'—',7);
-    }
-  });
-  const linhaTotal=linhaCab+1+itens.length;
-  porTexto('D'+linhaTotal,'TOTAL m²',5);
-  const parcelas=itens.map((i,idx)=>{ const r=linhaCab+1+idx;
-    return i.usa_m2?`ROUND(B${r}*C${r}*D${r},2)`:'0'; }).join('+')||'0';
-  porFormula('E'+linhaTotal,`ROUND(${parcelas},2)`,totalM2(itens),5);
+
+  /* uma via completa do romaneio; as duas vias ficam na MESMA planilha/folha,
+     separadas pela linha de corte, para imprimir e partir a folha no meio */
+  function montarVia(inicio,via){
+    porTexto('A'+inicio,'GVG ESQUADRIAS',1);
+    porTexto('E'+inicio,via,9);
+    mescladas.push(`A${inicio}:D${inicio}`);
+    alturas[inicio]=24;
+    porTexto('A'+(inicio+1),'ROMANEIO '+(rom.numero?numeroRM(rom.numero):''),2);
+    mescladas.push(`A${inicio+1}:E${inicio+1}`);
+    const cabecalho=[['Número',rom.numero?numeroRM(rom.numero):'—'],['Obra',rom.obra||'—'],['Cliente',rom.cliente||'—'],['Motorista',rom.motorista||'—']];
+    cabecalho.forEach(([rotulo,valor],i)=>{
+      const r=inicio+3+i;
+      porTexto('A'+r,rotulo,2); porTexto('B'+r,valor,0); mescladas.push(`B${r}:E${r}`);
+    });
+    porTexto('A'+(inicio+7),'Data',2);
+    porNumero('B'+(inicio+7),dataSerial,6);
+    mescladas.push(`B${inicio+7}:E${inicio+7}`);
+    const linhaCab=inicio+9;
+    ['Item','Qtd.','Medida 1','Medida 2','Soma'].forEach((t,c)=>porTexto(colLetra(c)+linhaCab,t,3));
+    itens.forEach((i,idx)=>{
+      const r=linhaCab+1+idx;
+      porTexto('A'+r,i.nome,7);
+      porNumero('B'+r,Number(i.quantidade||0),7);
+      if(i.usa_m2){
+        porNumero('C'+r,Number(i.altura||0),4);
+        porNumero('D'+r,Number(i.largura||0),4);
+        porFormula('E'+r,`C${r}+D${r}`,(+i.altura||0)+(+i.largura||0),4);
+      }else{
+        porTexto('C'+r,'—',7); porTexto('D'+r,'—',7); porTexto('E'+r,'—',7);
+      }
+    });
+    const linhaTotal=linhaCab+1+itens.length;
+    porTexto('D'+linhaTotal,'TOTAL m²',10);
+    const parcelas=itens.map((i,idx)=>{ const r=linhaCab+1+idx;
+      return i.usa_m2?`ROUND(B${r}*C${r}*D${r},2)`:'0'; }).join('+')||'0';
+    porFormula('E'+linhaTotal,`ROUND(${parcelas},2)`,totalM2(itens),5);
+    const linhaAssinatura=linhaTotal+2;
+    porTexto('A'+linhaAssinatura,'Assinatura de quem recebeu: ______________________________     Nome: ______________________________',11);
+    mescladas.push(`A${linhaAssinatura}:E${linhaAssinatura}`);
+    alturas[linhaAssinatura]=24;
+    return linhaAssinatura;
+  }
+
+  const fimPrimeiraVia=montarVia(1,'1ª VIA');
+  const linhaCorte=fimPrimeiraVia+2;
+  porTexto('A'+linhaCorte,'✂ - - - - - - - - - - - - - - - - - cortar aqui - - - - - - - - - - - - - - - - - -',8);
+  mescladas.push(`A${linhaCorte}:E${linhaCorte}`);
+  alturas[linhaCorte]=22;
+  const linhaFinal=montarVia(linhaCorte+2,'2ª VIA');
+
   const linhas={};
   Object.entries(celulas).forEach(([ref,xml])=>{ const r=+ref.replace(/^[A-Z]+/,''); (linhas[r]=linhas[r]||[]).push([ref,xml]); });
-  const sheetRows=Object.keys(linhas).sort((a,b)=>a-b).map(r=>
-    `<row r="${r}">`+linhas[r].sort((a,b)=>a[0].localeCompare(b[0])).map(([,xml])=>xml).join('')+'</row>').join('');
+  const sheetRows=Object.keys(linhas).sort((a,b)=>a-b).map(r=>{
+    const altura=alturas[r]?` ht="${alturas[r]}" customHeight="1"`:'';
+    return `<row r="${r}"${altura}>`+linhas[r].sort((a,b)=>a[0].localeCompare(b[0])).map(([,xml])=>xml).join('')+'</row>';
+  }).join('');
+  const mergeXml=`<mergeCells count="${mescladas.length}">`+mescladas.map(ref=>`<mergeCell ref="${ref}"/>`).join('')+'</mergeCells>';
   const arquivos={
     '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
     '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
@@ -1000,24 +881,32 @@ function gerarXLSXBlob(rom,itens){
     'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
     'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
       +'<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts>'
-      +'<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FFF97316"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+      +'<fonts count="6"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FFF97316"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF64748B"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FFF97316"/><name val="Calibri"/></font></fonts>'
       +'<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1A2033"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE7D6"/></patternFill></fill></fills>'
-      +'<borders count="2"><border/><border><left style="thin"><color rgb="FFB6C0D6"/></left><right style="thin"><color rgb="FFB6C0D6"/></right><top style="thin"><color rgb="FFB6C0D6"/></top><bottom style="thin"><color rgb="FFB6C0D6"/></bottom></border></borders>'
+      +'<borders count="3"><border/><border><left style="thin"><color rgb="FFB6C0D6"/></left><right style="thin"><color rgb="FFB6C0D6"/></right><top style="thin"><color rgb="FFB6C0D6"/></top><bottom style="thin"><color rgb="FFB6C0D6"/></bottom></border><border><top style="dashed"><color rgb="FF64748B"/></top><bottom style="dashed"><color rgb="FF64748B"/></bottom></border></borders>'
       +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-      +'<cellXfs count="8">'
+      +'<cellXfs count="12">'
       +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
       +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
       +'<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment horizontal="left"/></xf>'
       +'<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf>'
       +'<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center"/></xf>'
-      +'<xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="164" fontId="3" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf>'
       +'<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
       +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
+      +'<xf numFmtId="0" fontId="4" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
+      +'<xf numFmtId="0" fontId="5" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment horizontal="right" vertical="center"/></xf>'
+      +'<xf numFmtId="0" fontId="3" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="right"/></xf>'
+      +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment vertical="bottom"/></xf>'
       +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
     'xl/worksheets/sheet1.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
-      +`<dimension ref="A1:E${linhaTotal}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${linhaCab}" topLeftCell="A${linhaCab+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+      +`<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:E${linhaFinal}"/>`
+      +'<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>'
       +'<cols><col min="1" max="1" width="38"/><col min="2" max="2" width="14"/><col min="3" max="5" width="16"/></cols>'
-      +`<sheetData>${sheetRows}</sheetData></worksheet>`
+      +`<sheetData>${sheetRows}</sheetData>${mergeXml}`
+      +'<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.3" bottom="0.3" header="0" footer="0"/>'
+      +`<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="1"/>`
+      +'</worksheet>'
   };
   return zipSemCompressao(arquivos,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
@@ -1053,11 +942,12 @@ function zipSemCompressao(arquivos,tipo){
   fim.setUint32(12,tamanhoCentral,true); fim.setUint32(16,deslocamento,true);
   return new Blob([...partes,...central,new Uint8Array(fim.buffer)],{type:tipo});
 }
+function baixarExcel(rom,itens){ baixarBlob(gerarXLSXBlob(rom,itens),nomeArquivoExcel(rom)); }
 function baixarExcelAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de gerar o Excel.',true);return;}
   const rom=romAtualObj();
-  baixarBlob(gerarXLSXBlob(rom,atual.itens),nomeArquivoExcel(rom));
-  toast('Excel gerado: '+nomeArquivoExcel(rom));
+  baixarExcel(rom,atual.itens);
+  toast('Excel gerado para imprimir: '+nomeArquivoExcel(rom));
 }
 function textoRomaneio(rom,itens,whats=false){
   const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade||''}${i.usa_m2?` — ${fmtMedida(i.altura)} x ${fmtMedida(i.largura)} · soma ${fmtMedida((+i.altura||0)+(+i.largura||0))}`:''}`).join('\n');
@@ -1068,14 +958,14 @@ function textoRomaneio(rom,itens,whats=false){
 function textoWhats(rom,itens){ return textoRomaneio(rom,itens,true); }
 async function whatsapp(rom,itens){
   const texto=textoWhats(rom,itens);
-  const arquivo=new File([gerarPDFBlob(rom,itens)],nomeArquivoPDF(rom),{type:'application/pdf'});
+  const arquivo=new File([gerarXLSXBlob(rom,itens)],nomeArquivoExcel(rom),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
     try{ await navigator.share({title:'Romaneio GVG',text:texto,files:[arquivo]}); return; }
     catch(e){ if(e.name==='AbortError')return; }
   }
   baixarBlob(arquivo,arquivo.name);
   window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');
-  toast('PDF baixado ('+arquivo.name+'). No WhatsApp, escolha a pessoa ou grupo e anexe esse PDF.');
+  toast('Excel baixado ('+arquivo.name+'). No WhatsApp, escolha a pessoa ou grupo e anexe esse Excel.');
 }
 function whatsappAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de enviar.',true);return;}
@@ -1086,12 +976,12 @@ function enviarEmail(rom,itens){
   if(para===null)return;
   const destino=para.trim();
   if(destino&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)){toast('Digite um e-mail válido.',true);return;}
-  baixarPDF(rom,itens);
+  baixarExcel(rom,itens);
   const assunto=`Romaneio ${rom.numero?numeroRM(rom.numero):''} — ${rom.obra||''}${rom.cliente?' ('+rom.cliente+')':''}`;
-  const corpo='Segue o romaneio em PDF (anexo '+nomeArquivoPDF(rom)+').\n\n'+textoRomaneio(rom,itens);
+  const corpo='Segue o romaneio em Excel (anexo '+nomeArquivoExcel(rom)+').\n\n'+textoRomaneio(rom,itens);
   const gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(destino)+'&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
   window.open(gmail,'_blank');
-  toast('Gmail aberto já preenchido. Anexe o PDF baixado ('+nomeArquivoPDF(rom)+') antes de enviar.');
+  toast('Gmail aberto já preenchido. Anexe o Excel baixado ('+nomeArquivoExcel(rom)+') antes de enviar.');
 }
 function emailAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de enviar.',true);return;}
@@ -1147,7 +1037,7 @@ function renderHistorico(){
     <td style="white-space:nowrap">
       <button class="icon-btn" title="Visualizar" onclick="verRomaneio('${r.id}')">👁</button>
       <button class="icon-btn" title="Editar novamente" onclick="editarRomaneio('${r.id}')">✎</button>
-      <button class="icon-btn" title="Imprimir / PDF" onclick="imprimirSalvo('${r.id}')">🖨</button>
+      <button class="icon-btn" title="Imprimir / Baixar Excel" onclick="baixarExcelSalvo('${r.id}')">🖨</button>
       <button class="icon-btn" title="WhatsApp" onclick="whatsSalvo('${r.id}')">✆</button>
       <button class="icon-btn" title="Enviar por e-mail" onclick="emailSalvo('${r.id}')">✉</button>
       <button class="btn sm primary" title="Duplicar romaneio" onclick="duplicarRomaneio('${r.id}')">⧉ Duplicar</button>
@@ -1176,7 +1066,7 @@ function verRomaneio(id){
   <tbody>${(r.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b></td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td></tr>`).join('')}</tbody></table></div>
   ${r.foto_assinado?`<div class="foto-assinado-box"><span class="badge assinado">Assinado ✓</span><img src="${esc(r.foto_assinado)}" alt="Foto do romaneio assinado" onclick="abrirFotoAssinado('${r.id}')"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" onclick="pedirFotoAssinado('${r.id}')">📷 Trocar foto</button><button class="btn sm danger" onclick="removerFotoAssinado('${r.id}')">Remover foto</button></div></div>`:`<div class="foto-assinado-box"><b>Romaneio assinado:</b> nenhuma foto ainda.<div style="margin-top:10px"><button class="btn sm green" onclick="pedirFotoAssinado('${r.id}')">📷 Foto do assinado</button></div></div>`}
   <p style="text-align:right;margin-top:14px"><span style="font-size:20px;font-weight:900;color:#c4b5fd">TOTAL GERAL: ${fmt(totalM2(r.itens||[]))} m²</span></p>`;
-  $('#verImprimir').onclick=()=>imprimir(r,r.itens||[]);
+  $('#verImprimir').onclick=()=>baixarExcel(r,r.itens||[]);
   $('#verWhats').onclick=()=>whatsapp(r,r.itens||[]);
   $('#verEmail').onclick=()=>enviarEmail(r,r.itens||[]);
   $('#verFoto').onclick=()=>pedirFotoAssinado(r.id);
@@ -1191,7 +1081,7 @@ function carregarNoEditor(r){
   $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romMotorista').value=r.motorista||'';$('#romData').value=r.data||hojeISO();
   renderItens(); setView('romaneio');
 }
-function imprimirSalvo(id){ const r=acharRom(id); if(r)imprimir(r,r.itens||[]); }
+function baixarExcelSalvo(id){ const r=acharRom(id); if(r)baixarExcel(r,r.itens||[]); }
 function whatsSalvo(id){ const r=acharRom(id); if(r)whatsapp(r,r.itens||[]); }
 /* duplicar: abre cópia editável no editor (mesma obra/itens); novo número só ao salvar como rascunho/finalizar */
 function duplicarRomaneio(id){
