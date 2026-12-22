@@ -143,6 +143,44 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 .check{display:flex;align-items:center;gap:10px;font-size:15px;text-transform:none;letter-spacing:0;color:var(--text)}
 .check input{width:auto}
 .view{display:none}.view.active{display:block}
+/* impressão: romaneio em formato de planilha, 2 vias na mesma folha A4 */
+#printArea{display:none}
+@page{size:A4 portrait;margin:0}
+@media print{
+  html,body{width:210mm;height:297mm;background:#fff!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block;width:210mm;height:297mm;padding:10mm;background:#fff;color:#111827;font-family:Calibri,'Segoe UI',Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .print-via{height:133mm;overflow:hidden}
+  .print-cut{height:11mm;display:flex;align-items:center;justify-content:center;color:#64748b;font-size:9pt;font-weight:700;border-top:1.5px dashed #64748b;border-bottom:1.5px dashed #64748b;margin:0}
+  .print-head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid #111827;padding-bottom:2.5mm;margin-bottom:3mm}
+  .print-brand{font-size:19pt;font-weight:900;font-style:italic;color:#f97316;line-height:1}
+  .print-brand small{display:block;font-size:8pt;font-style:normal;letter-spacing:2.5px;color:#111827;margin-top:1mm}
+  .print-rom{font-size:15pt;font-weight:900;text-align:right;line-height:1.15}
+  .print-via-label{font-size:11pt;font-weight:900;color:#f97316;text-align:right}
+  .print-meta{display:grid;grid-template-columns:1fr 1fr;gap:1.2mm 8mm;font-size:10.5pt;margin-bottom:3.5mm}
+  .print-meta b{color:#475569}
+  .print-sheet{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;font-size:10.5pt}
+  .print-sheet th{background:#1a2033;color:#fff;border:1px solid #b6c0d6;padding:1.6mm 2mm;text-align:center;font-size:9.5pt;text-transform:none;letter-spacing:0}
+  .print-sheet th .col-letter{display:block;color:#c4b5fd;font-size:7.5pt;letter-spacing:1px}
+  .print-sheet td{border:1px solid #b6c0d6;padding:1.7mm 2mm;font-size:10.5pt;color:#111827;background:#fff;vertical-align:middle;word-break:break-word}
+  .print-sheet td.num{text-align:center}
+  .print-sheet col.c-item{width:42%}.print-sheet col.c-qtd{width:13%}.print-sheet col.c-med{width:15%}
+  .print-total{display:flex;justify-content:flex-end;align-items:center;gap:4mm;margin-top:3.5mm;font-size:12pt;font-weight:900}
+  .print-total .box{border:2px solid #f97316;background:#ffe7d6;color:#111827;padding:2mm 5mm;min-width:34mm;text-align:center}
+  .print-sign{margin-top:7mm;font-size:10pt}
+  .print-via.compact .print-meta{font-size:9pt;margin-bottom:2.5mm}
+  .print-via.compact .print-sheet td{padding:.8mm 1.6mm;font-size:9pt}
+  .print-via.compact .print-sheet th{padding:1mm 1.6mm;font-size:8.5pt}
+  .print-via.compact .print-total{margin-top:2.5mm;font-size:11pt}
+  .print-via.compact .print-sign{margin-top:4mm;font-size:9pt}
+  .print-via.mini .print-head{padding-bottom:1.5mm;margin-bottom:2mm}
+  .print-via.mini .print-brand{font-size:15pt}.print-via.mini .print-rom{font-size:12pt}
+  .print-via.mini .print-meta{font-size:8pt;gap:.7mm 6mm;margin-bottom:2mm}
+  .print-via.mini .print-sheet td{padding:.45mm 1.2mm;font-size:7.8pt}
+  .print-via.mini .print-sheet th{padding:.7mm 1.2mm;font-size:7.5pt}
+  .print-via.mini .print-total{margin-top:2mm;font-size:10pt}
+  .print-via.mini .print-sign{margin-top:3mm;font-size:8pt}
+}
 </style>
 </head>
 <body>
@@ -249,8 +287,9 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
           <div class="actions-col">
             <button class="btn green" onclick="whatsappAtual()">✆ Enviar no WhatsApp</button>
             <button class="btn primary" onclick="emailAtual()">✉ Enviar por e-mail</button>
-            <button class="btn" onclick="baixarExcelAtual()">🖨 Imprimir / Baixar Excel</button>
-            <div class="send-note">Tudo em Excel: imprimir/baixar e salvar geram o arquivo .xlsx editável, com 2 vias na mesma folha. WhatsApp compartilha o Excel quando o aparelho permite; senão baixa o Excel e abre o WhatsApp para anexar. E-mail abre o Gmail preenchido e baixa o Excel para anexar.</div>
+            <button class="btn" onclick="imprimirAtual()">🖨 Imprimir</button>
+            <button class="btn" onclick="baixarExcelAtual()">⬇ Baixar Excel</button>
+            <div class="send-note">Imprimir abre a tela de impressão com as 2 vias na mesma folha. Baixar Excel e salvar geram o arquivo .xlsx editável. WhatsApp compartilha o Excel quando o aparelho permite; senão baixa o Excel e abre o WhatsApp para anexar. E-mail abre o Gmail preenchido e baixa o Excel para anexar.</div>
             <button class="btn" onclick="salvarRomaneio('rascunho')">💾 Salvar rascunho</button>
             <button class="btn danger" onclick="limparRomaneio()">🗑 Limpar Romaneio</button>
             <button class="btn primary" onclick="salvarRomaneio('finalizado')">✓ Finalizar Romaneio</button>
@@ -365,7 +404,8 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
     <div id="verConteudo"></div>
     <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap">
       <button class="btn" onclick="fecharModal('verModal')">Fechar</button>
-      <button class="btn primary" id="verImprimir">🖨 Imprimir / Baixar Excel</button>
+      <button class="btn primary" id="verImprimir">🖨 Imprimir</button>
+      <button class="btn" id="verBaixarExcel">⬇ Baixar Excel</button>
       <button class="btn green" id="verWhats">✆ WhatsApp</button>
       <button class="btn primary" id="verEmail">✉ E-mail</button>
       <button class="btn" id="verEditar">Editar</button>
@@ -386,6 +426,7 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
   </div>
 </div></div>
 <div class="toast" id="toast"></div>
+<div id="printArea" aria-hidden="true"></div>
 
 <script>
 /* ================= utilidades / cálculo M² ================= */
@@ -947,8 +988,48 @@ function baixarExcelAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de gerar o Excel.',true);return;}
   const rom=romAtualObj();
   baixarExcel(rom,atual.itens);
-  toast('Excel gerado para imprimir: '+nomeArquivoExcel(rom));
+  toast('Excel baixado: '+nomeArquivoExcel(rom));
 }
+/* Imprimir: tela de impressão do navegador com o romaneio em formato de
+   planilha (grade tipo Excel), 2 vias na mesma folha A4 e linha de corte.
+   @page com margem 0 para o navegador não desenhar link/data no rodapé. */
+function viaImpressaoHTML(rom,itens,via){
+  const classe=itens.length>16?' mini':(itens.length>9?' compact':'');
+  const linhas=itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="num">${fmtQtd(i.quantidade)}</td><td class="num">${i.usa_m2?fmtMedida(i.altura):'—'}</td><td class="num">${i.usa_m2?fmtMedida(i.largura):'—'}</td><td class="num">${i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'—'}</td></tr>`).join('');
+  return `<section class="print-via${classe}">
+    <div class="print-head">
+      <div class="print-brand">/// GVG<small>ESQUADRIAS</small></div>
+      <div><div class="print-rom">ROMANEIO ${rom.numero?numeroRM(rom.numero):''}</div><div class="print-via-label">${via}</div></div>
+    </div>
+    <div class="print-meta">
+      <div><b>Obra:</b> ${esc(rom.obra||'—')}</div><div><b>Cliente:</b> ${esc(rom.cliente||'—')}</div>
+      <div><b>Motorista:</b> ${esc(rom.motorista||'—')}</div><div><b>Data:</b> ${dataBR(rom.data)}</div>
+    </div>
+    <table class="print-sheet">
+      <colgroup><col class="c-item"><col class="c-qtd"><col class="c-med"><col class="c-med"><col class="c-med"></colgroup>
+      <thead><tr><th><span class="col-letter">A</span>Item</th><th><span class="col-letter">B</span>Qtd.</th><th><span class="col-letter">C</span>Medida 1</th><th><span class="col-letter">D</span>Medida 2</th><th><span class="col-letter">E</span>Soma</th></tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>
+    <div class="print-total"><span>TOTAL m²</span><span class="box">${fmt(totalM2(itens))} m²</span></div>
+    <div class="print-sign">Assinatura de quem recebeu: ______________________________&nbsp;&nbsp;&nbsp;Nome: ______________________________</div>
+  </section>`;
+}
+function imprimirRomaneio(rom,itens){
+  $('#printArea').innerHTML=viaImpressaoHTML(rom,itens,'1ª VIA')
+    +'<div class="print-cut">✂ cortar aqui</div>'
+    +viaImpressaoHTML(rom,itens,'2ª VIA');
+  const tituloOriginal=document.title;
+  document.title='';
+  const restaurar=()=>{document.title=tituloOriginal;window.removeEventListener('afterprint',restaurar);};
+  window.addEventListener('afterprint',restaurar);
+  window.print();
+  setTimeout(restaurar,1000);
+}
+function imprimirAtual(){
+  if(!atual.itens.length){toast('Adicione itens antes de imprimir.',true);return;}
+  imprimirRomaneio(romAtualObj(),atual.itens);
+}
+function imprimirSalvo(id){ const r=acharRom(id); if(r)imprimirRomaneio(r,r.itens||[]); }
 function textoRomaneio(rom,itens,whats=false){
   const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade||''}${i.usa_m2?` — ${fmtMedida(i.altura)} x ${fmtMedida(i.largura)} · soma ${fmtMedida((+i.altura||0)+(+i.largura||0))}`:''}`).join('\n');
   const titulo=whats?`*GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}*`:`GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}`;
@@ -1037,7 +1118,8 @@ function renderHistorico(){
     <td style="white-space:nowrap">
       <button class="icon-btn" title="Visualizar" onclick="verRomaneio('${r.id}')">👁</button>
       <button class="icon-btn" title="Editar novamente" onclick="editarRomaneio('${r.id}')">✎</button>
-      <button class="icon-btn" title="Imprimir / Baixar Excel" onclick="baixarExcelSalvo('${r.id}')">🖨</button>
+      <button class="icon-btn" title="Imprimir" onclick="imprimirSalvo('${r.id}')">🖨</button>
+      <button class="icon-btn" title="Baixar Excel" onclick="baixarExcelSalvo('${r.id}')">⬇</button>
       <button class="icon-btn" title="WhatsApp" onclick="whatsSalvo('${r.id}')">✆</button>
       <button class="icon-btn" title="Enviar por e-mail" onclick="emailSalvo('${r.id}')">✉</button>
       <button class="btn sm primary" title="Duplicar romaneio" onclick="duplicarRomaneio('${r.id}')">⧉ Duplicar</button>
@@ -1066,7 +1148,8 @@ function verRomaneio(id){
   <tbody>${(r.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b></td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td></tr>`).join('')}</tbody></table></div>
   ${r.foto_assinado?`<div class="foto-assinado-box"><span class="badge assinado">Assinado ✓</span><img src="${esc(r.foto_assinado)}" alt="Foto do romaneio assinado" onclick="abrirFotoAssinado('${r.id}')"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" onclick="pedirFotoAssinado('${r.id}')">📷 Trocar foto</button><button class="btn sm danger" onclick="removerFotoAssinado('${r.id}')">Remover foto</button></div></div>`:`<div class="foto-assinado-box"><b>Romaneio assinado:</b> nenhuma foto ainda.<div style="margin-top:10px"><button class="btn sm green" onclick="pedirFotoAssinado('${r.id}')">📷 Foto do assinado</button></div></div>`}
   <p style="text-align:right;margin-top:14px"><span style="font-size:20px;font-weight:900;color:#c4b5fd">TOTAL GERAL: ${fmt(totalM2(r.itens||[]))} m²</span></p>`;
-  $('#verImprimir').onclick=()=>baixarExcel(r,r.itens||[]);
+  $('#verImprimir').onclick=()=>imprimirRomaneio(r,r.itens||[]);
+  $('#verBaixarExcel').onclick=()=>baixarExcel(r,r.itens||[]);
   $('#verWhats').onclick=()=>whatsapp(r,r.itens||[]);
   $('#verEmail').onclick=()=>enviarEmail(r,r.itens||[]);
   $('#verFoto').onclick=()=>pedirFotoAssinado(r.id);
