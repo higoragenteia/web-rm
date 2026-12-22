@@ -2,7 +2,13 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <title>WEB RM — GVG Romaneios</title>
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
@@ -33,6 +39,15 @@ label{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);text
 .login-card p{color:var(--muted);font-size:14px;margin-bottom:22px}
 .field{margin-bottom:16px}
 .error{background:#2a1420;border:1px solid #4c1d2d;color:#fca5a5;border-radius:10px;padding:11px 13px;font-size:14px;margin-bottom:16px;display:none}
+.info{background:#12291c;border:1px solid #1e4630;color:#86efac;border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.55;margin-bottom:16px;display:none}
+.login-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#0f1422;border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:20px}
+.login-tabs button{background:none;color:var(--muted);font-weight:800;font-size:15px;padding:11px;border-radius:9px;min-height:48px}
+.login-tabs button.active{background:linear-gradient(135deg,var(--purple),#5b21b6);color:#fff}
+#loginPendente{display:none;text-align:center}
+#loginPendente .icone{font-size:44px;margin:8px 0 10px}
+#loginPendente h2{font-size:21px;margin-bottom:10px}
+#loginPendente p{line-height:1.65;margin-bottom:18px}
+#loginPendente .btn{margin-top:10px}
 /* layout */
 #appView{display:none;grid-template-columns:250px 1fr;min-height:100vh}
 .sidebar{background:linear-gradient(180deg,#101527,#0b0e17);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
@@ -434,6 +449,35 @@ input,select,textarea{min-width:0;max-width:100%}
   .print-via.mini .print-sign{margin-top:4mm;font-size:7.8pt}
   .print-via.mini .print-sign .linha{height:5.5mm}
 }
+
+/* ===== app no celular + permissões por aba ===== */
+.bottom-nav{display:none}
+.perm-user{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--panel2)}
+.perm-user .cab{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.perm-user .cab b{font-size:16px}.perm-user .cab span{color:var(--muted);font-size:13px}
+.perm-abas{display:flex;gap:8px;flex-wrap:wrap}
+.perm-aba{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--line);border-radius:999px;background:#0f1422;color:var(--muted);font-weight:700;font-size:13px;text-transform:none;letter-spacing:0;cursor:pointer;min-height:44px}
+.perm-aba input{width:18px;height:18px;accent-color:var(--purple)}
+.perm-aba.on{color:#fff;border-color:var(--purple);background:rgba(124,58,237,.22)}
+.perm-novo{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;margin:14px 0}
+@media(max-width:820px){
+  .sidebar{display:none!important}
+  #appView{grid-template-columns:minmax(0,1fr)}
+  .main{padding:16px 12px calc(104px + env(safe-area-inset-bottom))}
+  .topbar{margin-bottom:16px;gap:10px}.topbar h1{font-size:24px}
+  .btn,.chip,.nav-item{min-height:48px}
+  input,select,textarea{font-size:16px;min-height:48px}
+  .panel{padding:16px;border-radius:18px}
+  .folder{min-height:112px}
+  .bottom-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:90;background:rgba(13,17,30,.97);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:2px}
+  .bottom-nav button{flex:1;min-width:0;background:none;color:var(--muted);font-weight:700;font-size:10px;line-height:1.15;padding:7px 2px;border-radius:12px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+  .bottom-nav button .ic{font-size:20px;line-height:1}
+  .bottom-nav button.active{color:#fff;background:linear-gradient(135deg,var(--purple),#5b21b6)}
+  .perm-novo{grid-template-columns:1fr}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+button,.btn,.chip,.folder{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.panel,.folder{content-visibility:auto;contain-intrinsic-size:auto 300px}
 </style>
 </head>
 <body>
@@ -443,14 +487,26 @@ input,select,textarea{min-width:0;max-width:100%}
   <div class="login-card">
     <div class="logo"><div class="logo-mark">///</div><div><div class="logo-name">GVG</div><div class="logo-sub">ESQUADRIAS</div></div></div>
     <h1>WEB RM — Romaneios</h1>
-    <p>Entre com seu e-mail e senha para acessar o sistema.</p>
+    <p id="loginSub">Entre com seu login e senha para acessar o sistema.</p>
+    <div class="login-tabs" id="loginTabs">
+      <button type="button" id="loginTabEntrar" class="active" onclick="alternarModoLogin('entrar')">Entrar</button>
+      <button type="button" id="loginTabCriar" onclick="alternarModoLogin('criar')">Criar conta</button>
+    </div>
     <div class="error" id="loginError"></div>
+    <div class="info" id="loginInfo"></div>
     <form id="loginForm">
-      <div class="field"><label>E-mail</label><input type="email" id="loginEmail" required autocomplete="username" placeholder="seu@email.com"></div>
-      <div class="field"><label>Senha</label><input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="field"><label>Login ou e-mail</label><input type="text" id="loginEmail" required autocomplete="username" autocapitalize="none" placeholder="Ex.: iran ou seu@email.com"></div>
+      <div class="field"><label>Senha</label><input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Sua senha"></div>
       <button class="btn primary block" type="submit" id="loginBtn">Entrar</button>
     </form>
-    <p style="margin-top:16px;font-size:13px">Primeiro acesso? Peça ao administrador para criar seu usuário no Supabase (Authentication &gt; Users).</p>
+    <p id="loginAjuda" style="margin-top:16px;font-size:13px;line-height:1.6">Primeiro acesso? Toque em <b>Criar conta</b> — pode ser um login simples (ex.: iran) e uma senha simples (ex.: 12345).</p>
+    <div id="loginPendente">
+      <div class="icone">⏳</div>
+      <h2>Aguardando autorização</h2>
+      <p id="loginPendenteTexto">Sua conta foi criada e está aguardando a autorização do administrador. Você ainda não tem acesso a nenhuma aba — assim que ele aprovar e liberar suas abas em Administração, é só verificar aqui.</p>
+      <button class="btn primary block" type="button" id="verificarAutorizacaoBtn">Já fui autorizado — verificar</button>
+      <button class="btn block" type="button" id="sairPendenteBtn">Sair</button>
+    </div>
   </div>
 </section>
 
@@ -472,6 +528,7 @@ input,select,textarea{min-width:0;max-width:100%}
     <div class="topbar">
       <div><h1 id="pageTitle">Elaboração de Romaneio</h1><div class="sub" id="pageSub">Monte seu romaneio de forma rápida e prática</div></div>
       <div class="grow"></div>
+      <button class="btn sm danger" id="logoutBtnMobile" style="display:none">Sair</button>
       <div class="user-chip"><div class="avatar" id="userAvatar">H</div><div><div id="userName" style="font-weight:700">Usuário</div><div style="color:var(--muted);font-size:12px" id="userRole">Administrador</div></div></div>
     </div>
 
@@ -679,8 +736,13 @@ input,select,textarea{min-width:0;max-width:100%}
         </div>
       </div>
       <div class="panel">
-        <h2>Usuários e permissões</h2>
-        <p style="color:var(--muted);line-height:1.7">O acesso é controlado pelo Supabase Auth: crie usuários em <b>Authentication &gt; Users</b> no painel do projeto WEB RM. Somente usuários autenticados acessam os dados (políticas RLS ativas em todas as tabelas). Perfis ficam na tabela <b>perfis</b> (admin/usuário).</p>
+        <h2>👥 Usuários e abas liberadas</h2>
+        <p style="color:var(--muted);line-height:1.7">A pessoa cria a conta na tela de login (login simples e senha simples) e fica <b>aguardando autorização</b> — sem acesso a nenhuma aba. Aqui você marca <b>só as abas</b> que ela pode mexer e salva para aprovar. Exemplo: o <b>Iran (motorista)</b> só com <b>Romaneios Assinados</b> — depois de aprovado, ele entra e já cai nessa aba para colocar o romaneio assinado por foto. <b>Administrador vê tudo.</b></p>
+        <div class="perm-novo">
+          <div><label>Nome da pessoa</label><input id="permNovoNome" placeholder="Ex.: Iran"></div>
+          <div><label>Login ou e-mail</label><input id="permNovoEmail" type="text" autocapitalize="none" placeholder="Ex.: iran ou email@exemplo.com"></div>
+          <button class="btn primary" onclick="adicionarUsuarioPermissao()">＋ Adicionar usuário</button>
+        </div>
         <div id="listaPerfis" style="margin-top:14px"></div>
       </div>
       <div class="panel">
@@ -700,6 +762,14 @@ input,select,textarea{min-width:0;max-width:100%}
       </div>
     </section>
   </main>
+  <nav class="bottom-nav" id="bottomNav" aria-label="Menu do aplicativo">
+    <button data-view="dashboard"><span class="ic">▦</span>Início</button>
+    <button data-view="romaneio"><span class="ic">▤</span>Elaborar</button>
+    <button data-view="historico"><span class="ic">◷</span>Romaneios</button>
+    <button data-view="assinados"><span class="ic">✓</span>Assinados</button>
+    <button data-view="catalogo"><span class="ic">▦</span>Catálogo</button>
+    <button data-view="admin"><span class="ic">⚙</span>Admin</button>
+  </nav>
 </div>
 
 <!-- MODAL MATERIAL -->
@@ -1090,7 +1160,36 @@ const DB={
       return{remoto:true};
     }catch(e){ console.warn('Pasta criada só neste navegador; marcador não salvo no Supabase.',e); return{remoto:false,erro:(e&&e.message)||String(e)}; }
   },
-  async perfis(){ if(sb){const{data,error}=await sb.from('perfis').select('*'); if(error)return[]; return data;} return []; }
+  async perfis(){
+    if(sb){ const{data,error}=await sb.from('perfis').select('*'); if(!error&&Array.isArray(data))return data; }
+    try{ return JSON.parse(localStorage.getItem('webrm-perfis')||'[]'); }catch(e){ return []; }
+  },
+  async permissoesMarcadores(){
+    if(!sb){ try{ return JSON.parse(localStorage.getItem('webrm-permissoes')||'[]'); }catch(e){ return []; } }
+    try{
+      const{data,error}=await sb.storage.from('romaneios-assinados').list('permissoes',{limit:1000});
+      if(error)throw error; const out=[];
+      for(const f of (data||[]).filter(f=>f&&f.name&&f.name.endsWith('.json'))){
+        try{ const{data:blob,error:e2}=await sb.storage.from('romaneios-assinados').download('permissoes/'+f.name);
+          if(e2||!blob)continue; const o=JSON.parse(await blob.text()); if(o&&o.email)out.push(o);
+        }catch(e){}
+      }
+      return out;
+    }catch(e){ console.warn('Permissões do Supabase indisponíveis.',e); return []; }
+  },
+  async salvarPermissao(p){
+    // 1) tenta a coluna perfis.abas (SQL recomendado); 2) marcador no Storage
+    // (funciona já, sem SQL) casando pelo e-mail do login.
+    if(sb&&p.id){ try{ await sb.from('perfis').update({abas:p.abas,papel:p.papel||'usuario',nome:p.nome||'',email:p.email}).eq('id',p.id); }catch(e){} }
+    if(!sb){
+      const lista=JSON.parse(localStorage.getItem('webrm-permissoes')||'[]').filter(x=>norm(x.email)!==norm(p.email));
+      lista.push(p); localStorage.setItem('webrm-permissoes',JSON.stringify(lista)); return;
+    }
+    const blob=new Blob([JSON.stringify(p,null,2)],{type:'application/json'});
+    const caminho='permissoes/'+norm(p.email).replace(/[^a-z0-9]+/g,'-')+'.json';
+    const{error}=await sb.storage.from('romaneios-assinados').upload(caminho,blob,{contentType:'application/json',upsert:true});
+    if(error)throw error;
+  }
 };
 
 /* ================= estado ================= */
@@ -1130,16 +1229,59 @@ function preencherNumeroAutomatico(){ numeroDigitadoManual=false; $('#romNumeroI
 function atualizarTituloNumero(){ const n=numeroDoCampo()||atual.numero; $('#romNumero').textContent=n?'· '+numeroRM(n):'· novo'; }
 $('#romNumeroInput').addEventListener('input',()=>{ numeroDigitadoManual=true; atualizarTituloNumero(); });
 $('#romNumeroInput').addEventListener('blur',()=>{ const n=numeroDoCampo(); if(n)$('#romNumeroInput').value=numeroRM(n); });
+
+/* ===== permissões por aba =====
+   Admin (papel admin ou e-mail do administrador) vê tudo. Conta nova fica
+   AGUARDANDO AUTORIZAÇÃO: não entra em nenhuma aba até o admin aprovar em
+   Administração e liberar as abas. Usuário aprovado só vê/mexe nas abas
+   liberadas (ex.: Iran/motorista só Romaneios Assinados). */
+const ABAS_MENU=[['dashboard','Dashboard'],['romaneio','Elaboração de Romaneio'],['historico','Romaneios'],['assinados','Romaneios Assinados'],['catalogo','Catálogo'],['admin','Administração']];
+const EMAIL_ADMIN='higorjose.gvgesquadrias@gmail.com';
+let usuarioAtual=null, souAdmin=false, abasLiberadas=[], aguardandoAutorizacao=false, perfisCache=[];
+function abaPermitida(v){ return !aguardandoAutorizacao&&(souAdmin||abasLiberadas.includes(v)); }
+function aplicarPermissoes(){
+  $$('.nav-item,#bottomNav button').forEach(el=>{ el.style.display=abaPermitida(el.dataset.view)?'':'none'; });
+  $('#userRole').textContent=souAdmin?'Administrador':(aguardandoAutorizacao?'Aguardando autorização':('Acesso: '+ABAS_MENU.filter(a=>abasLiberadas.includes(a[0])).map(a=>a[1]).join(', ')));
+  const sair=$('#logoutBtnMobile'); if(sair)sair.style.display=window.innerWidth<=820?'':'none';
+}
+async function carregarPermissoes(usuario){
+  usuarioAtual=usuario||null;
+  const email=norm(usuario&&usuario.email||'');
+  const [perfis,marcadores]=await Promise.all([DB.perfis().catch(()=>[]),DB.permissoesMarcadores().catch(()=>[])]);
+  perfisCache=perfis;
+  const meu=perfis.find(p=>(usuario&&p.id&&p.id===usuario.id)||norm(p.email)===email);
+  const marcador=marcadores.find(p=>norm(p.email)===email);
+  souAdmin=email===EMAIL_ADMIN||(meu&&meu.papel==='admin')||(marcador&&marcador.papel==='admin');
+  if(souAdmin){ aguardandoAutorizacao=false; abasLiberadas=ABAS_MENU.map(a=>a[0]); aplicarPermissoes(); return; }
+  if(!usaSupabase&&!(usuario&&usuario.localConta)&&!marcador&&!meu){
+    // Modo local sem Supabase (teste neste navegador): entrada antiga segue
+    // como admin local. Conta criada na tela de login (localConta) e quem já
+    // tem liberação/pendência registrada seguem a regra de autorização.
+    souAdmin=true; aguardandoAutorizacao=false; abasLiberadas=ABAS_MENU.map(a=>a[0]); aplicarPermissoes(); return;
+  }
+  // O marcador é a decisão mais recente do admin (aprovação/pendência);
+  // sem marcador, vale o perfil. Registro antigo com abas e sem status
+  // continua aprovado; sem liberação nenhuma = aguardando autorização.
+  const registro=marcador||meu||null;
+  const abas=(registro&&Array.isArray(registro.abas))?registro.abas.filter(v=>ABAS_MENU.some(a=>a[0]===v)):[];
+  aguardandoAutorizacao=!registro||registro.status==='pendente'||!abas.length;
+  abasLiberadas=aguardandoAutorizacao?[]:abas;
+  aplicarPermissoes();
+}
 const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Elaboração de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Romaneios','Todos os documentos salvos'],assinados:['Romaneios Assinados','Foto, scan ou PDF assinado de cada romaneio'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
 
 function setView(v){
+  if(aguardandoAutorizacao)return; // sem autorização do admin, nenhuma aba abre
+  if(!abaPermitida(v))v=abasLiberadas[0]||'assinados';
   $$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));
-  $$('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===v));
+  $$('.nav-item,#bottomNav button').forEach(el=>el.classList.toggle('active',el.dataset.view===v));
+  window.scrollTo({top:0});
   $('#pageTitle').textContent=TITULOS[v][0]; $('#pageSub').textContent=TITULOS[v][1];
   if(v==='dashboard')renderDashboard(); if(v==='historico')renderHistorico(); if(v==='assinados')renderAssinados();
   if(v==='catalogo')renderCatalogo(); if(v==='admin')renderAdmin(); if(v==='romaneio')renderRomStats();
 }
-$$('.nav-item').forEach(el=>el.onclick=()=>setView(el.dataset.view));
+$$('.nav-item,#bottomNav button').forEach(el=>el.onclick=()=>setView(el.dataset.view));
+window.addEventListener('resize',aplicarPermissoes);
 
 async function carregarTudo(){
   // Cada tabela carrega independente: se uma falhar (ex.: romaneios),
@@ -1151,7 +1293,7 @@ async function carregarTudo(){
   romaneios=(rRom.status==='fulfilled'&&Array.isArray(rRom.value))?rRom.value:[];
   if(rRom.status==='rejected')console.warn('Romaneios indisponíveis no carregamento.',rRom.reason);
   pastasCriadasAssinados=(rPastas.status==='fulfilled'&&Array.isArray(rPastas.value))?rPastas.value:cachePastasAssinadosLer();
-  preencherSelects(); renderDashboard(); renderHistorico(); renderAssinados(); renderCatalogo(); renderAdmin(); renderItens(); renderRomStats();
+  preencherSelects(); renderItens(); renderRomStats(); /* telas renderizam ao abrir (setView): não travar a entrada com muitos romaneios */
   if(!atual.id)preencherNumeroAutomatico();
   // obras atuais da GVG (mesma lista do catálogo) + obras já usadas em romaneios; pode digitar obra nova
   const usadas=romaneios.map(r=>(r.obra||'').trim()).filter(Boolean);
@@ -1194,6 +1336,7 @@ function renderDashboard(){
 
 /* ================= autocomplete ================= */
 const acInput=$('#acInput'), acList=$('#acList');
+function debounce(fn,ms){ let t; return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms||180);}; }
 function norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
 function mostrarSugestoes(){
   if(!materiais.length)materiais=SEED_MATERIAIS.map(m=>({...m}));
@@ -1713,7 +1856,7 @@ function emailAtual(){
 function emailSalvo(id){ const r=acharRom(id); if(r)enviarEmail(r,r.itens||[]); }
 /* ================= histórico ================= */
 $$('[data-periodo]').forEach(b=>b.onclick=()=>{periodoHist=b.dataset.periodo;$$('[data-periodo]').forEach(x=>x.classList.toggle('active',x===b));renderHistorico();});
-['histBusca','histSituacao','histDe','histAte'].forEach(id=>$('#'+id).addEventListener('input',renderHistorico));
+['histBusca','histSituacao','histDe','histAte'].forEach(id=>$('#'+id).addEventListener('input',debounce(renderHistorico)));
 let pastaObraAberta=null; // nome da obra (pasta) aberta no histórico; null = lista de pastas
 function abrirPastaObra(obra){ pastaObraAberta=obra; renderHistorico(); }
 function fecharPastaObra(){ pastaObraAberta=null; renderHistorico(); }
@@ -1961,8 +2104,8 @@ async function salvarNovaPastaAssinados(){
   finally{ btn.disabled=false; btn.textContent='Criar pasta'; }
 }
 ['novaPastaNome','novaPastaCliente'].forEach(id=>$('#'+id).addEventListener('keydown',e=>{ if(e.key==='Enter')salvarNovaPastaAssinados(); }));
-$('#assinadosBusca').addEventListener('input',()=>{ assinadosLimite=ASSINADOS_POR_PAGINA; renderAssinados(); });
-$('#assinadosPastaBusca').addEventListener('input',renderAssinados);
+$('#assinadosBusca').addEventListener('input',debounce(()=>{ assinadosLimite=ASSINADOS_POR_PAGINA; renderAssinados(); }));
+$('#assinadosPastaBusca').addEventListener('input',debounce(renderAssinados));
 function acharRom(id){ return romaneios.find(r=>String(r.id)===String(id)); }
 function verRomaneio(id){
   const r=acharRom(id); if(!r)return;
@@ -2423,7 +2566,7 @@ $('#scannerVideo').addEventListener('loadedmetadata',posicionarGuiaScanner);
 
 
 /* ================= catálogo ================= */
-['catBusca','catCategoria'].forEach(id=>$('#'+id).addEventListener('input',renderCatalogo));
+['catBusca','catCategoria'].forEach(id=>$('#'+id).addEventListener('input',debounce(renderCatalogo)));
 function renderCatalogo(){
   const q=norm($('#catBusca').value), cat=$('#catCategoria').value;
   const rows=materiais.filter(m=>(!cat||m.categoria===cat)&&(!q||norm(m.nome+' '+m.descricao+' '+m.categoria).includes(q)));
@@ -2478,9 +2621,45 @@ async function excluirMaterial(id){
 async function renderAdmin(){
   $('#listaCategorias').innerHTML=categorias.map(c=>`<div class="summary-row"><span>${esc(c.nome)}</span><button class="icon-btn del" onclick="excluirCategoria('${c.id}')">🗑</button></div>`).join('')||'<div class="empty">Sem categorias.</div>';
   $('#listaUnidades').innerHTML=unidades.map(u=>`<div class="summary-row"><span>${esc(u.sigla)}${u.nome&&u.nome!==u.sigla?' — '+esc(u.nome):''}</span><button class="icon-btn del" onclick="excluirUnidade('${u.id}')">🗑</button></div>`).join('')||'<div class="empty">Sem unidades.</div>';
-  const perfis=await DB.perfis();
-  $('#listaPerfis').innerHTML=perfis.length?perfis.map(p=>`<div class="summary-row"><span>${esc(p.nome||p.email||p.id)}</span><span class="badge finalizado">${esc(p.papel||'usuario')}</span></div>`).join(''):'';
+  const [perfis,marcadores]=await Promise.all([DB.perfis(),DB.permissoesMarcadores()]);
+  perfisCache=perfis;
+  const pessoas=new Map();
+  perfis.forEach(p=>{ if(p.email)pessoas.set(norm(p.email),{id:p.id,nome:p.nome||'',login:p.login||'',email:p.email,papel:p.papel||'usuario',status:p.status||'',abas:Array.isArray(p.abas)?p.abas:null}); });
+  marcadores.forEach(p=>{ const k=norm(p.email), atual=pessoas.get(k)||{}; pessoas.set(k,{...atual,nome:p.nome||atual.nome||'',login:p.login||atual.login||'',email:p.email,papel:p.papel||atual.papel||'usuario',status:p.status||atual.status||'',abas:Array.isArray(p.abas)?p.abas:atual.abas}); });
+  if(!usaSupabase&&!pessoas.size)pessoas.set('iran@exemplo.com',{nome:'Iran (exemplo)',email:'iran@exemplo.com',papel:'usuario',status:'aprovado',abas:['assinados']});
+  const ehPendente=p=>!(p.papel==='admin'||norm(p.email)===EMAIL_ADMIN)&&(p.status==='pendente'||!(p.abas&&p.abas.length));
+  const lista=[...pessoas.values()].sort((a,b)=>(ehPendente(b)?1:0)-(ehPendente(a)?1:0));
+  $('#listaPerfis').innerHTML=lista.length?lista.map(p=>{
+    const admin=p.papel==='admin'||norm(p.email)===EMAIL_ADMIN;
+    const pendente=ehPendente(p);
+    const abas=admin?ABAS_MENU.map(a=>a[0]):(pendente?[]:(p.abas||[]));
+    const loginExibido=p.login||p.email;
+    return `<div class="perm-user" data-email="${esc(p.email)}" data-login="${esc(p.login||'')}" data-id="${esc(p.id||'')}">
+      <div class="cab"><b>${esc(p.nome||loginExibido)}</b><span>${esc(loginExibido)}</span><span class="badge ${admin?'finalizado':(pendente?'rascunho':'assinado')}">${admin?'Administrador — vê tudo':(pendente?'⏳ Aguardando autorização':'Usuário autorizado')}</span></div>
+      ${pendente?'<p style="color:var(--muted);font-size:14px;margin:8px 0">Conta criada, ainda sem acesso a nenhuma aba. Marque as abas e aprove:</p>':''}
+      <div class="perm-abas">${ABAS_MENU.map(([v,rotulo])=>`<label class="perm-aba ${abas.includes(v)?'on':''}"><input type="checkbox" value="${v}" ${abas.includes(v)?'checked':''} ${admin?'disabled':''} onchange="this.closest('.perm-aba').classList.toggle('on',this.checked)"> ${rotulo}</label>`).join('')}</div>
+      ${admin?'':`<div style="margin-top:12px"><button class="btn primary sm" onclick="salvarPermissaoUsuario(this)">${pendente?'✅ Aprovar e liberar abas':'💾 Salvar abas liberadas'}</button></div>`}
+    </div>`;}).join(''):'<div class="empty">Nenhum usuário ainda. Quem criar conta na tela de login aparece aqui aguardando autorização.</div>';
   atualizarStatusBackupAuto();
+}
+async function salvarPermissaoUsuario(btn){
+  const caixa=btn.closest('.perm-user'), email=caixa.dataset.email;
+  const abas=[...caixa.querySelectorAll('input[type=checkbox]:checked')].map(i=>i.value);
+  if(!abas.length){ toast('Libere pelo menos uma aba para '+email+'.',true); return; }
+  const nome=caixa.querySelector('.cab b').textContent.trim();
+  try{ await DB.salvarPermissao({id:caixa.dataset.id||null,nome,login:caixa.dataset.login||'',email,papel:'usuario',status:'aprovado',abas});
+    toast(nome+' autorizado(a) com '+abas.length+' aba(s) liberada(s).'); renderAdmin();
+  }catch(e){ toast('Erro ao salvar permissões: '+(e.message||e),true); }
+}
+async function adicionarUsuarioPermissao(){
+  const nome=$('#permNovoNome').value.trim(), login=$('#permNovoEmail').value.trim();
+  if(!nome||!login){ toast('Preencha nome e login (ou e-mail) da pessoa.',true); return; }
+  const {email}=loginInterno(login);
+  try{ await DB.salvarPermissao({nome,login,email,papel:'usuario',status:'aprovado',abas:['assinados']});
+    $('#permNovoNome').value=''; $('#permNovoEmail').value='';
+    toast(nome+' pré-autorizado(a) só com Romaneios Assinados. Marque as outras abas e salve, se precisar.');
+    renderAdmin();
+  }catch(e){ toast('Erro ao adicionar usuário: '+(e.message||e),true); }
 }
 async function addCategoria(){
   const nome=$('#novaCategoria').value.trim(); if(!nome)return;
@@ -2707,39 +2886,203 @@ async function restaurarBackupAutomatico(){
   }catch(e){toast('Erro ao restaurar backup automático: '+(e.message||e),true);}
 }
 
-/* ================= autenticação ================= */
+/* ================= autenticação =================
+   Login simples ou e-mail, senha simples (ex.: 12345), sem muitas
+   restrições: por trás, login simples vira um e-mail interno e a senha
+   ganha um complemento fixo para o Supabase aceitar senha fraca.
+   Conta nova fica AGUARDANDO AUTORIZAÇÃO — não entra em nenhuma aba até
+   o admin aprovar em Administração e liberar as abas. */
+let modoLogin='entrar';
+function loginInterno(login){
+  const original=String(login||'').trim();
+  const minusculo=original.toLowerCase();
+  if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(minusculo))return{email:minusculo,login:original,simples:false};
+  const slug=norm(original).replace(/[^a-z0-9._-]+/g,'-').replace(/^[._-]+|[._-]+$/g,'');
+  return{email:(slug||'usuario')+'@web-rm.app',login:original,simples:true};
+}
+function senhaInterna(senha){ return 'WebRM!'+String(senha||'')+'#2026'; }
+function nomeDoUsuario(usuario){
+  const meta=(usuario&&usuario.user_metadata)||{};
+  if(meta.nome)return meta.nome;
+  if(meta.login)return meta.login;
+  if(usuario&&usuario.nome)return usuario.nome;
+  const email=(usuario&&usuario.email)||'Usuário';
+  return email.endsWith('@web-rm.app')?email.split('@')[0]:email;
+}
+function mostrarErroLogin(texto){
+  const erro=$('#loginError'), info=$('#loginInfo');
+  info.style.display='none'; erro.textContent=texto; erro.style.display='block';
+}
+function mostrarInfoLogin(texto){
+  const erro=$('#loginError'), info=$('#loginInfo');
+  erro.style.display='none'; info.textContent=texto; info.style.display='block';
+}
+function alternarModoLogin(modo){
+  modoLogin=modo==='criar'?'criar':'entrar';
+  $('#loginTabEntrar').classList.toggle('active',modoLogin==='entrar');
+  $('#loginTabCriar').classList.toggle('active',modoLogin==='criar');
+  $('#loginBtn').textContent=modoLogin==='criar'?'Criar conta':'Entrar';
+  $('#loginPassword').autocomplete=modoLogin==='criar'?'new-password':'current-password';
+  $('#loginSub').textContent=modoLogin==='criar'
+    ?'Crie sua conta com um login simples e uma senha simples.'
+    :'Entre com seu login e senha para acessar o sistema.';
+  $('#loginAjuda').innerHTML=modoLogin==='criar'
+    ?'Pode ser um login simples (ex.: <b>iran</b>) ou seu e-mail, e uma senha simples (ex.: <b>12345</b>). Depois de criar, a conta fica <b>aguardando a autorização do administrador</b> — sem acesso a nenhuma aba até ele aprovar e liberar suas abas.'
+    :'Primeiro acesso? Toque em <b>Criar conta</b> — pode ser um login simples (ex.: iran) e uma senha simples (ex.: 12345).';
+  $('#loginError').style.display='none'; $('#loginInfo').style.display='none';
+}
+function mostrarTelaLogin(){
+  alternarModoLogin('entrar');
+  $('#loginPassword').value='';
+  $('#appView').style.display='none'; $('#loginView').style.display='grid';
+  $('#loginPendente').style.display='none';
+  $('#loginTabs').style.display='grid'; $('#loginForm').style.display='block';
+  $('#loginSub').style.display='block'; $('#loginAjuda').style.display='block';
+}
+function mostrarAguardandoAutorizacao(usuario){
+  $('#appView').style.display='none'; $('#loginView').style.display='grid';
+  $('#loginTabs').style.display='none'; $('#loginForm').style.display='none';
+  $('#loginSub').style.display='none'; $('#loginAjuda').style.display='none';
+  $('#loginError').style.display='none'; $('#loginInfo').style.display='none';
+  $('#loginPendenteTexto').textContent='Olá, '+nomeDoUsuario(usuario)+'! Sua conta está aguardando a autorização do administrador. Você ainda não tem acesso a nenhuma aba — assim que ele aprovar e liberar suas abas em Administração, toque em verificar aqui.';
+  $('#loginPendente').style.display='block';
+}
+async function registrarContaPendente(usuario,login){
+  // Se o admin já pré-autorizou este login, não volta para pendente.
+  try{
+    const [perfis,marcadores]=await Promise.all([DB.perfis().catch(()=>[]),DB.permissoesMarcadores().catch(()=>[])]);
+    const email=norm(usuario.email);
+    const registro=marcadores.find(p=>norm(p.email)===email)||perfis.find(p=>norm(p.email)===email)||null;
+    const aprovado=registro&&registro.status!=='pendente'&&Array.isArray(registro.abas)&&registro.abas.length;
+    if(aprovado)return{registrado:true,jaAutorizado:true};
+    await DB.salvarPermissao({id:usuario.id||null,nome:login,login,email:usuario.email,papel:'usuario',status:'pendente',abas:[],criado_em:new Date().toISOString()});
+    return{registrado:true,jaAutorizado:false};
+  }catch(e){
+    console.warn('Pedido de autorização não registrado para o admin.',e);
+    return{registrado:false,jaAutorizado:false,erro:(e&&e.message)||String(e)};
+  }
+}
 async function entrarApp(usuario){
-  $('#loginView').style.display='none'; $('#appView').style.display='grid';
-  const nome=(usuario&&(usuario.user_metadata?.nome||usuario.email))||'Usuário';
-  $('#userName').textContent=nome; $('#userAvatar').textContent=nome.trim()[0].toUpperCase();
+  const nome=nomeDoUsuario(usuario);
+  $('#userName').textContent=nome; $('#userAvatar').textContent=(nome.trim()[0]||'U').toUpperCase();
   $('#romData').value=hojeISO();
+  try{ await carregarPermissoes(usuario); }
+  catch(e){ console.warn('Permissões indisponíveis.',e); aguardandoAutorizacao=!souAdmin; abasLiberadas=souAdmin?ABAS_MENU.map(a=>a[0]):[]; aplicarPermissoes(); }
+  if(aguardandoAutorizacao){ mostrarAguardandoAutorizacao(usuario); return; }
+  $('#loginView').style.display='none'; $('#appView').style.display='grid';
   try{ await carregarTudo(); }catch(e){ toast('Erro ao carregar dados: '+(e.message||e),true); }
-  setView('romaneio');
-  // backup automático diário, sem clique e sem travar a tela
-  verificarBackupAutomatico();
-  if(!window.__webrmBackupAutoTimer)window.__webrmBackupAutoTimer=setInterval(verificarBackupAutomatico,60*60*1000);
+  setView(abaPermitida('romaneio')?'romaneio':(abasLiberadas[0]||'assinados'));
+  // backup automático diário (só admin), sem clique e sem travar a tela
+  if(souAdmin)verificarBackupAutomatico();
+  if(souAdmin&&!window.__webrmBackupAutoTimer)window.__webrmBackupAutoTimer=setInterval(verificarBackupAutomatico,60*60*1000);
+}
+/* contas do modo local (sem Supabase): só para teste neste navegador */
+function contasLocaisLer(){ try{ return JSON.parse(localStorage.getItem('webrm-contas-locais')||'[]'); }catch(e){ return []; } }
+function senhaLocalHash(email,senha){
+  let h=5381; const s=email+'|'+senha;
+  for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;
+  return h.toString(16);
+}
+async function loginModoLocal(login,senha,criar){
+  const {email}=loginInterno(login);
+  const contas=contasLocaisLer();
+  const conta=contas.find(c=>norm(c.email)===norm(email));
+  if(criar){
+    if(conta){ mostrarErroLogin('Essa conta já existe. Toque em Entrar e use seu login e senha.'); return; }
+    contas.push({login,email,senha:senhaLocalHash(email,senha),criado_em:new Date().toISOString()});
+    localStorage.setItem('webrm-contas-locais',JSON.stringify(contas));
+    const usuario={email,nome:login,localConta:true};
+    await registrarContaPendente(usuario,login);
+    localStorage.setItem('webrm-user',JSON.stringify(usuario));
+    entrarApp(usuario);
+    return;
+  }
+  if(conta){
+    if(conta.senha!==senhaLocalHash(email,senha)){ mostrarErroLogin('Login ou senha incorretos.'); return; }
+    const usuario={email,nome:conta.login,localConta:true};
+    localStorage.setItem('webrm-user',JSON.stringify(usuario));
+    entrarApp(usuario);
+    return;
+  }
+  // Sem Supabase e sem conta criada: entrada local antiga (admin de teste).
+  localStorage.setItem('webrm-user',JSON.stringify({email:login}));
+  entrarApp({email:login});
+  toast('Modo local: preencha config.js para usar o Supabase.');
 }
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const email=$('#loginEmail').value.trim(), senha=$('#loginPassword').value;
-  const erro=$('#loginError'); erro.style.display='none';
-  if(!usaSupabase){
-    // Sem config do Supabase: modo local (dados neste navegador) para uso/teste imediato.
-    localStorage.setItem('webrm-user',JSON.stringify({email}));
-    entrarApp({email}); toast('Modo local: preencha config.js para usar o Supabase.');
-    return;
+  const login=$('#loginEmail').value.trim(), senha=$('#loginPassword').value;
+  $('#loginError').style.display='none'; $('#loginInfo').style.display='none';
+  if(!login||!senha){ mostrarErroLogin('Preencha o login e a senha.'); return; }
+  if(!usaSupabase){ await loginModoLocal(login,senha,modoLogin==='criar'); return; }
+  const {email,simples}=loginInterno(login);
+  const btn=$('#loginBtn');
+  btn.disabled=true;
+  try{
+    if(modoLogin==='criar'){
+      btn.textContent='Criando conta...';
+      const {data,error}=await sb.auth.signUp({email,password:senhaInterna(senha),options:{data:{nome:login,login}}});
+      if(error){
+        const msg=String(error.message||error);
+        mostrarErroLogin(/already|registered|exists/i.test(msg)
+          ?'Essa conta já existe. Toque em Entrar e use seu login e senha.'
+          :'Não foi possível criar a conta: '+msg);
+        return;
+      }
+      if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){
+        mostrarErroLogin('Essa conta já existe. Toque em Entrar e use seu login e senha.');
+        return;
+      }
+      if(data.session&&data.user){
+        const pedido=await registrarContaPendente(data.user,login);
+        await entrarApp(data.user);
+        if(aguardandoAutorizacao&&!pedido.registrado)
+          mostrarInfoLogin('Conta criada, mas o pedido de autorização não chegou ao administrador. Avise ele para liberar seu login em Administração.');
+        return;
+      }
+      // Sem sessão imediata: o Supabase está exigindo confirmação de e-mail.
+      alternarModoLogin('entrar');
+      mostrarInfoLogin('Conta criada! Ela fica aguardando a autorização do administrador. Se o Supabase pedir confirmação de e-mail, confirme e depois entre — o acesso só abre depois que o admin aprovar e liberar suas abas.');
+      return;
+    }
+    btn.textContent='Entrando...';
+    // Conta criada aqui usa a senha com complemento; usuário antigo do
+    // Supabase usa a senha como foi cadastrada. Tenta dos dois jeitos.
+    const tentativas=simples?[senhaInterna(senha)]:[senha,senhaInterna(senha)];
+    let ultimoErro=null;
+    for(const password of tentativas){
+      const {data,error}=await sb.auth.signInWithPassword({email,password});
+      if(!error&&data.user){ await entrarApp(data.user); return; }
+      ultimoErro=error;
+    }
+    const msg=String((ultimoErro&&ultimoErro.message)||ultimoErro||'');
+    mostrarErroLogin(/invalid|credentials/i.test(msg)
+      ?'Login ou senha incorretos. Confira e tente de novo — se ainda não tem conta, toque em Criar conta.'
+      :'Não foi possível entrar: '+msg);
+  }finally{
+    btn.disabled=false;
+    btn.textContent=modoLogin==='criar'?'Criar conta':'Entrar';
   }
-  $('#loginBtn').textContent='Entrando...';
-  const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
-  $('#loginBtn').textContent='Entrar';
-  if(error){ erro.textContent='Não foi possível entrar: '+error.message; erro.style.display='block'; return; }
-  entrarApp(data.user);
 });
-$('#logoutBtn').onclick=async()=>{
+$('#verificarAutorizacaoBtn').onclick=async()=>{
+  if(!usuarioAtual)return;
+  const btn=$('#verificarAutorizacaoBtn');
+  btn.disabled=true; btn.textContent='Verificando...';
+  try{
+    await entrarApp(usuarioAtual);
+    if(aguardandoAutorizacao)toast('Ainda aguardando a autorização do administrador.',true);
+    else toast('Autorizado! Bem-vindo(a), '+nomeDoUsuario(usuarioAtual)+'.');
+  }finally{ btn.disabled=false; btn.textContent='Já fui autorizado — verificar'; }
+};
+async function sairDoApp(){
   if(sb)await sb.auth.signOut();
   localStorage.removeItem('webrm-user');
-  $('#appView').style.display='none'; $('#loginView').style.display='grid';
-};
+  usuarioAtual=null; souAdmin=false; abasLiberadas=[]; aguardandoAutorizacao=false;
+  mostrarTelaLogin();
+}
+$('#sairPendenteBtn').onclick=sairDoApp;
+$('#logoutBtnMobile').onclick=()=>$('#logoutBtn').click();
+$('#logoutBtn').onclick=sairDoApp;
 (async()=>{
   if(usaSupabase){
     const {data}=await sb.auth.getSession();
