@@ -545,7 +545,7 @@ input,select,textarea{min-width:0;max-width:100%}
             <button class="btn" onclick="imprimirAtual()">🖨 Imprimir</button>
             <button class="btn" onclick="baixarExcelAtual()">⬇ Baixar Excel</button>
             <button class="btn" onclick="guardarEmPastaLocalAtual()">📁 Guardar em pasta local</button>
-            <div class="send-note">Imprimir abre a tela de impressão com as 2 vias na mesma folha. Baixar Excel gera o arquivo .xlsx editável. Guardar em pasta local salva esse Excel numa pasta do seu PC. Salvar só guarda no histórico, sem baixar nada. WhatsApp compartilha o Excel quando o aparelho permite; senão baixa o Excel e abre o WhatsApp para anexar. E-mail abre o Gmail preenchido e baixa o Excel para anexar.</div>
+            <div class="send-note">Imprimir abre a tela de impressão com as 2 vias na mesma folha. Baixar Excel gera o arquivo .xlsx editável. Guardar em pasta local salva esse Excel numa pasta do seu PC. Salvar só guarda no histórico, sem baixar nada. WhatsApp abre direto no WhatsApp Web com a mensagem preenchida para escolher grupo ou privado, sem baixar arquivo. E-mail abre direto o Gmail preenchido, sem baixar arquivo.</div>
             <button class="btn" onclick="salvarRomaneio('rascunho')">💾 Salvar rascunho</button>
             <button class="btn danger" onclick="limparRomaneio()">🗑 Limpar Romaneio</button>
             <button class="btn primary" onclick="salvarRomaneio('finalizado')">✓ Finalizar Romaneio</button>
@@ -1681,16 +1681,10 @@ function textoRomaneio(rom,itens,whats=false){
   return `${titulo}\nData: ${dataBR(rom.data)}\nObra: ${rom.obra||'—'}${rom.cliente?'\nCliente: '+rom.cliente:''}${rom.motorista?'\nMotorista: '+rom.motorista:''}${rom.placa?'\nPlaca: '+rom.placa:''}\n\n${linhas}\n\n${total}`;
 }
 function textoWhats(rom,itens){ return textoRomaneio(rom,itens,true); }
-async function whatsapp(rom,itens){
+function whatsapp(rom,itens){
   const texto=textoWhats(rom,itens);
-  const arquivo=new File([gerarXLSXBlob(rom,itens)],nomeArquivoExcel(rom),{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
-    try{ await navigator.share({title:'Romaneio GVG',text:texto,files:[arquivo]}); return; }
-    catch(e){ if(e.name==='AbortError')return; }
-  }
-  baixarBlob(arquivo,arquivo.name);
-  window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');
-  toast('Excel baixado ('+arquivo.name+'). No WhatsApp, escolha a pessoa ou grupo e anexe esse Excel.');
+  window.open('https://web.whatsapp.com/send?text='+encodeURIComponent(texto),'_blank');
+  toast('WhatsApp Web aberto com a mensagem preenchida. Escolha o grupo ou a pessoa para enviar.');
 }
 function whatsappAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de enviar.',true);return;}
@@ -1701,12 +1695,11 @@ function enviarEmail(rom,itens){
   if(para===null)return;
   const destino=para.trim();
   if(destino&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)){toast('Digite um e-mail válido.',true);return;}
-  baixarExcel(rom,itens);
   const assunto=`Romaneio ${numeroExibido(rom)?numeroRM(numeroExibido(rom)):''} — ${rom.obra||''}${rom.cliente?' ('+rom.cliente+')':''}`;
-  const corpo='Segue o romaneio em Excel (anexo '+nomeArquivoExcel(rom)+').\n\n'+textoRomaneio(rom,itens);
+  const corpo=textoRomaneio(rom,itens);
   const gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(destino)+'&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
   window.open(gmail,'_blank');
-  toast('Gmail aberto já preenchido. Anexe o Excel baixado ('+nomeArquivoExcel(rom)+') antes de enviar.');
+  toast('Gmail aberto já preenchido, sem baixar arquivo.');
 }
 function emailAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de enviar.',true);return;}
