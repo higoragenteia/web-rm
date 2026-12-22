@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WEB RM — GVG Romaneios</title>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#0b0e17;--panel:#141927;--panel2:#1a2033;--line:#262f47;--text:#eef1f8;--muted:#93a0bb;--purple:#7c3aed;--purple2:#8b5cf6;--orange:#f97316;--green:#16a34a;--red:#ef4444;--radius:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,#2a1b52 0,var(--bg) 55%);color:var(--text);min-height:100vh}
+button{font-family:inherit;cursor:pointer;border:0}
+input,select,textarea{font-family:inherit;background:#0f1422;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 13px;font-size:15px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--purple);border-color:transparent}
+label{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);text-transform:uppercase;display:block;margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:12px;font-weight:700;font-size:15px;background:var(--panel2);color:var(--text);border:1px solid var(--line);transition:.15s}
+.btn:hover{filter:brightness(1.15)}
+.btn.primary{background:linear-gradient(135deg,var(--purple),#5b21b6);border-color:transparent}
+.btn.green{background:linear-gradient(135deg,#22c55e,var(--green));border-color:transparent}
+.btn.orange{background:linear-gradient(135deg,var(--orange),#ea580c);border-color:transparent}
+.btn.danger{background:#2a1420;color:#fca5a5;border-color:#4c1d2d}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+/* login */
+#loginView{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:36px 32px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-mark{font-size:34px;font-weight:900;font-style:italic;color:var(--orange);letter-spacing:-2px}
+.logo-name{font-size:26px;font-weight:900;line-height:1}
+.logo-sub{font-size:10px;letter-spacing:3px;color:var(--muted)}
+.login-card h1{font-size:24px;margin:22px 0 4px}
+.login-card p{color:var(--muted);font-size:14px;margin-bottom:22px}
+.field{margin-bottom:16px}
+.error{background:#2a1420;border:1px solid #4c1d2d;color:#fca5a5;border-radius:10px;padding:11px 13px;font-size:14px;margin-bottom:16px;display:none}
+/* layout */
+#appView{display:none;grid-template-columns:250px 1fr;min-height:100vh}
+.sidebar{background:linear-gradient(180deg,#101527,#0b0e17);border-right:1px solid var(--line);padding:26px 18px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.nav-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:12px;color:var(--muted);font-weight:600;font-size:15px;background:none;text-align:left;width:100%}
+.nav-item:hover{color:var(--text);background:var(--panel2)}
+.nav-item.active{background:linear-gradient(135deg,var(--purple),#5b21b6);color:#fff}
+.sidebar .spacer{flex:1}
+.sidebar-foot{font-size:12px;color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:16px}
+.sidebar-foot b{color:var(--text);font-size:15px}
+.main{padding:28px 32px 60px;max-width:1500px;width:100%;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:18px;margin-bottom:24px;flex-wrap:wrap}
+.topbar h1{font-size:30px}
+.topbar .sub{color:var(--muted);font-size:14px}
+.topbar .grow{flex:1}
+.user-chip{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 6px;font-size:14px}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--purple));display:grid;place-items:center;font-weight:800}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.stat .label{color:var(--muted);font-size:13px;font-weight:600}
+.stat .value{font-size:34px;font-weight:900;margin-top:6px}
+.stat .hint{color:#4ade80;font-size:13px;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:20px}
+.panel h2{font-size:18px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.grid-editor{display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.actions-col{display:flex;flex-direction:column;gap:12px}
+.summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.summary-row.total{border:0;background:linear-gradient(135deg,#2a1b52,#1a2033);border-radius:12px;padding:16px;margin-top:12px}
+.summary-row.total b{font-size:24px;color:#c4b5fd}
+/* autocomplete */
+.ac-wrap{position:relative}
+.ac-list{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;color:#111827;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:50;overflow:hidden;display:none;max-height:340px;overflow-y:auto}
+.ac-item{display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer;border-bottom:1px solid #eef2f7}
+.ac-item:hover,.ac-item.sel{background:#ede9fe}
+.ac-item .thumb{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#e5e7eb;flex:0 0 52px;display:grid;place-items:center;font-size:24px}
+.ac-item .name{font-weight:800;font-size:15px}
+.ac-item .desc{color:#6b7280;font-size:13px}
+.ac-item.new{color:var(--purple);font-weight:800}
+/* table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th{text-align:left;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:12px 10px;border-bottom:1px solid var(--line)}
+td{padding:13px 10px;border-bottom:1px solid #1e2740;font-size:15px;vertical-align:middle}
+tr:hover td{background:#171e31}
+td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-size:22px}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800}
+.badge.finalizado{background:#052e16;color:#4ade80}
+.badge.rascunho{background:#3a2a05;color:#fbbf24}
+.badge.assinado{background:#052e16;color:#4ade80;border:1px solid #166534}
+.foto-assinado-thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;cursor:pointer;border:2px solid #166534;vertical-align:middle}
+.foto-assinado-box{margin-top:16px;border:1px dashed var(--line);border-radius:14px;padding:16px}
+.foto-assinado-box img{max-width:100%;max-height:320px;border-radius:12px;cursor:pointer;display:block;margin:12px 0}
+.icon-btn{background:none;color:var(--muted);font-size:17px;padding:6px;border-radius:8px}
+.icon-btn:hover{color:var(--text);background:var(--panel2)}
+.icon-btn.del:hover{color:#fca5a5}
+.qty-ctrl{display:flex;align-items:center;gap:8px}
+.qty-ctrl button{width:42px;height:46px;border-radius:10px;background:var(--panel2);color:var(--text);font-size:20px;border:1px solid var(--line)}
+.qty-ctrl input{text-align:center}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar .grow{flex:1;min-width:220px}
+.chip{padding:9px 16px;border-radius:999px;background:var(--panel2);color:var(--muted);font-weight:700;border:1px solid var(--line)}
+.chip.active{background:var(--purple);color:#fff;border-color:transparent}
+.folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:6px}
+.folder{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:22px;text-align:left;color:var(--text);transition:.15s;width:100%}
+.folder:hover{border-color:var(--purple2);transform:translateY(-2px)}
+.folder .fic{font-size:40px;line-height:1}
+.folder .fname{font-size:19px;font-weight:900;margin-top:12px;word-break:break-word}
+.folder .fcount{color:var(--muted);font-size:14px;margin-top:5px}
+.folder .fcount b{color:#c4b5fd}
+.hist-mes{margin-top:22px}
+.hist-mes:first-child{margin-top:6px}
+.hist-mes-titulo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900;margin-bottom:10px;text-transform:capitalize}
+.hist-mes-titulo .fcount{color:var(--muted);font-size:14px;font-weight:400;text-transform:none}
+.empty{color:var(--muted);text-align:center;padding:36px 10px;font-size:15px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#052e16;color:#bbf7d0;border:1px solid #166534;padding:14px 22px;border-radius:12px;font-weight:700;z-index:200;transition:.25s;opacity:0}
+.toast.show{transform:translateX(-50%);opacity:1}
+.toast.err{background:#2a1420;color:#fecaca;border-color:#7f1d1d}
+.modal-bg{position:fixed;inset:0;background:rgba(3,5,12,.75);display:none;place-items:center;z-index:100;padding:18px}
+.modal-bg.show{display:grid}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:28px;width:min(560px,100%);max-height:92vh;overflow-y:auto}
+.modal h2{margin-bottom:18px;font-size:21px}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;text-transform:none;letter-spacing:0;color:var(--text)}
+.check input{width:auto}
+.view{display:none}.view.active{display:block}
+#printArea{display:none}
+@media(max-width:980px){
+  #appView{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;padding:10px;z-index:60;border-right:0;border-top:1px solid var(--line);overflow-x:auto}
+  .sidebar .logo,.sidebar .spacer,.sidebar-foot{display:none}
+  .nav-item{flex-direction:column;gap:4px;font-size:11px;padding:9px 10px;white-space:nowrap}
+  .main{padding:20px 16px 110px}
+  .cards{grid-template-columns:1fr 1fr}
+  .grid-editor,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+/* impressão A4 */
+@media print{
+  body{background:#fff}
+  #appView,#loginView,.toast,.modal-bg{display:none!important}
+  #printArea{display:block;color:#111;font-family:Arial,sans-serif}
+  @page{size:A4;margin:14mm}
+}
+.print-doc .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #111;padding-bottom:12px;margin-bottom:16px}
+.print-doc h1{font-size:30px;letter-spacing:2px}
+.print-doc table{min-width:0}
+.print-doc th,.print-doc td{color:#111;border-bottom:1px solid #ccc;padding:8px 6px;font-size:13px}
+.print-doc .totals{margin-top:16px;text-align:right;font-size:16px}
+.print-doc .totals .grand{font-size:22px;font-weight:900}
+.print-doc .foot{margin-top:36px;display:flex;justify-content:space-between;font-size:12px;color:#444}
+.print-doc .via{display:inline-block;border:2px solid #111;border-radius:8px;padding:4px 14px;font-size:15px;font-weight:900;letter-spacing:2px;margin-top:8px}
+.print-doc .assinatura{margin-top:48px;font-size:13px;color:#111}
+.print-doc .assinatura .linha{display:inline-block;border-bottom:1px solid #111;min-width:320px}
+.print-doc + .print-doc{page-break-before:always}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<section id="loginView">
+  <div class="login-card">
+    <div class="logo"><div class="logo-mark">///</div><div><div class="logo-name">GVG</div><div class="logo-sub">ESQUADRIAS</div></div></div>
+    <h1>WEB RM — Romaneios</h1>
+    <p>Entre com seu e-mail e senha para acessar o sistema.</p>
+    <div class="error" id="loginError"></div>
+    <form id="loginForm">
+      <div class="field"><label>E-mail</label><input type="email" id="loginEmail" required autocomplete="username" placeholder="seu@email.com"></div>
+      <div class="field"><label>Senha</label><input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••"></div>
+      <button class="btn primary block" type="submit" id="loginBtn">Entrar</button>
+    </form>
+    <p style="margin-top:16px;font-size:13px">Primeiro acesso? Peça ao administrador para criar seu usuário no Supabase (Authentication &gt; Users).</p>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="appView">
+  <aside class="sidebar">
+    <div class="logo" style="margin-bottom:26px"><div class="logo-mark">///</div><div><div class="logo-name">GVG</div><div class="logo-sub">ESQUADRIAS</div></div></div>
+    <button class="nav-item" data-view="dashboard">▦ Dashboard</button>
+    <button class="nav-item" data-view="romaneio">▤ Romaneio</button>
+    <button class="nav-item" data-view="historico">◷ Histórico</button>
+    <button class="nav-item" data-view="catalogo">▦ Catálogo</button>
+    <button class="nav-item" data-view="admin">⚙ Administração</button>
+    <div class="spacer"></div>
+    <div class="sidebar-foot"><b>GVG ESQUADRIAS</b><br>Qualidade em cada detalhe.<br><br><button class="btn sm danger" id="logoutBtn">Sair</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="pageTitle">Gerador de Romaneio</h1><div class="sub" id="pageSub">Monte seu romaneio de forma rápida e prática</div></div>
+      <div class="grow"></div>
+      <div class="user-chip"><div class="avatar" id="userAvatar">H</div><div><div id="userName" style="font-weight:700">Usuário</div><div style="color:var(--muted);font-size:12px" id="userRole">Administrador</div></div></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="view" id="view-dashboard">
+      <div class="cards">
+        <div class="card stat"><div class="label">Total de Romaneios</div><div class="value" id="statTotal">0</div></div>
+        <div class="card stat"><div class="label">Romaneios Finalizados</div><div class="value" id="statFinalizados">0</div></div>
+        <div class="card stat"><div class="label">Em andamento (rascunhos)</div><div class="value" id="statRascunhos">0</div></div>
+        <div class="card stat"><div class="label">Total de M² registrado</div><div class="value" id="statM2">0,00</div><div class="hint" id="statItens"></div></div>
+      </div>
+      <div class="toolbar">
+        <button class="btn orange" onclick="novoRomaneio()">+ Novo romaneio</button>
+        <button class="btn" onclick="setView('historico')">Consultar histórico</button>
+        <button class="btn" onclick="setView('catalogo')">Acessar catálogo</button>
+      </div>
+      <div class="panel"><h2>◷ Últimos romaneios</h2><div id="dashUltimos"></div></div>
+    </section>
+
+    <!-- ROMANEIO -->
+    <section class="view" id="view-romaneio">
+      <div class="cards" id="romStats"></div>
+      <div class="grid-editor">
+        <div>
+          <div class="panel">
+            <h2>▤ Dados do romaneio <span id="romNumero" style="color:var(--purple2)"></span></h2>
+            <div class="grid-3">
+              <div><label>Obra / destino *</label><input id="romObra" placeholder="Selecione ou digite a obra" list="obrasList" autocomplete="off"><datalist id="obrasList"></datalist></div>
+              <div><label>Responsável</label><input id="romResponsavel" placeholder="Ex.: Iran"></div>
+              <div><label>Data</label><input id="romData" type="date"></div>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>＋ Adicionar item</h2>
+            <div class="grid-2">
+              <div class="ac-wrap">
+                <label>Material (digite para buscar)</label>
+                <input id="acInput" placeholder="Ex.: perfil de alumínio" autocomplete="off">
+                <div class="ac-list" id="acList"></div>
+                <div id="acSelected" style="margin-top:10px;color:var(--muted);font-size:14px"></div>
+              </div>
+              <div>
+                <label>Quantidade</label>
+                <div class="qty-ctrl">
+                  <button type="button" onclick="stepQty(-1)">−</button>
+                  <input id="itemQtd" type="text" inputmode="decimal" value="1">
+                  <button type="button" onclick="stepQty(1)">+</button>
+                  <select id="itemUnidade" style="width:110px"></select>
+                </div>
+              </div>
+            </div>
+            <div id="medidasBox" style="display:none;margin-top:16px">
+              <div class="grid-4">
+                <div><label>Altura</label><input id="itemAltura" type="text" inputmode="decimal" placeholder="0,80"></div>
+                <div><label>Largura</label><input id="itemLargura" type="text" inputmode="decimal" placeholder="0,20"></div>
+                <div><label>Medidas em</label><select id="itemMedidaUn"><option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option></select></div>
+                <div><label>M² da linha</label><input id="itemM2Preview" readonly value="0,00 m²" style="font-weight:900;color:#c4b5fd"></div>
+              </div>
+            </div>
+            <button class="btn primary block" style="margin-top:18px" id="addItemBtn">+ Adicionar ao Romaneio</button>
+          </div>
+          <div class="panel">
+            <h2>☰ Itens do Romaneio</h2>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Item</th><th>Descrição</th><th>Quantidade</th><th>Unidade</th><th>Altura</th><th>Largura</th><th>M² unit.</th><th>M² total</th><th>Ações</th></tr></thead>
+              <tbody id="itensBody"></tbody>
+            </table></div>
+            <div class="empty" id="itensEmpty">Nenhum item ainda. Busque um material acima e adicione.</div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <h2>▦ Resumo do Romaneio</h2>
+            <div class="summary-row"><span>Itens</span><b id="sumItens">0</b></div>
+            <div class="summary-row"><span>Quantidade Total</span><b id="sumQtd">0 un.</b></div>
+            <div class="summary-row total"><span>M² Total</span><b id="sumM2">0,00 m²</b></div>
+          </div>
+          <div class="actions-col">
+            <button class="btn primary" onclick="imprimirAtual()">🖨 Imprimir Romaneio</button>
+            <button class="btn green" onclick="whatsappAtual()">✆ Enviar pelo WhatsApp</button>
+            <button class="btn" onclick="imprimirAtual()">⬇ Exportar PDF</button>
+            <button class="btn" onclick="salvarRomaneio('rascunho')">💾 Salvar rascunho</button>
+            <button class="btn danger" onclick="limparRomaneio()">🗑 Limpar Romaneio</button>
+            <button class="btn primary" onclick="salvarRomaneio('finalizado')">✓ Finalizar Romaneio</button>
+          </div>
+          <div class="panel" style="margin-top:20px">
+            <div style="line-height:2;font-size:14px">
+              ✓ Busca inteligente de materiais<br>✓ Cálculo automático de M²<br>✓ Histórico completo<br>✓ Impressão e WhatsApp<br>✓ Cadastro de novos itens
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTÓRICO -->
+    <section class="view" id="view-historico">
+      <div class="panel">
+        <h2>◷ Histórico de Romaneios</h2>
+        <div class="toolbar">
+          <div class="grow"><input id="histBusca" placeholder="Buscar por número, obra, material ou responsável..."></div>
+          <button class="chip active" data-periodo="todos">Todos</button>
+          <button class="chip" data-periodo="hoje">Hoje</button>
+          <button class="chip" data-periodo="semana">Esta Semana</button>
+          <button class="chip" data-periodo="mes">Este Mês</button>
+          <select id="histSituacao" style="width:180px"><option value="">Todas as situações</option><option value="finalizado">Finalizado</option><option value="rascunho">Rascunho</option></select>
+        </div>
+        <div class="toolbar">
+          <div style="width:200px"><label>De</label><input type="date" id="histDe"></div>
+          <div style="width:200px"><label>Até</label><input type="date" id="histAte"></div>
+        </div>
+        <div id="histPastas">
+          <div class="folder-grid" id="histFolderGrid"></div>
+          <div class="empty" id="histFolderEmpty" style="display:none">Nenhum romaneio encontrado.</div>
+        </div>
+        <div id="histObraAberta" style="display:none">
+          <div class="toolbar">
+            <button class="btn" onclick="fecharPastaObra()">← Voltar para as pastas</button>
+            <h3 id="histObraTitulo" style="font-size:20px"></h3>
+          </div>
+          <div id="histMeses"></div>
+          <div class="empty" id="histEmpty" style="display:none">Nenhum romaneio encontrado.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="view" id="view-catalogo">
+      <div class="panel">
+        <h2>▦ Catálogo de Materiais</h2>
+        <div class="toolbar">
+          <div class="grow"><input id="catBusca" placeholder="Pesquisar material..."></div>
+          <select id="catCategoria" style="width:220px"><option value="">Todas as categorias</option></select>
+          <button class="btn primary" onclick="abrirMaterial()">+ Novo material</button>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Imagem</th><th>Nome</th><th>Categoria</th><th>Unidade</th><th>Usa M²</th><th>Status</th><th>Ações</th></tr></thead>
+          <tbody id="catBody"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="view" id="view-admin">
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Categorias</h2>
+          <div class="toolbar"><div class="grow"><input id="novaCategoria" placeholder="Nova categoria"></div><button class="btn primary" onclick="addCategoria()">Adicionar</button></div>
+          <div id="listaCategorias"></div>
+        </div>
+        <div class="panel">
+          <h2>Unidades de medida</h2>
+          <div class="toolbar"><div class="grow"><input id="novaUnidade" placeholder="Sigla (ex.: un, m², kg)"></div><button class="btn primary" onclick="addUnidade()">Adicionar</button></div>
+          <div id="listaUnidades"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Usuários e permissões</h2>
+        <p style="color:var(--muted);line-height:1.7">O acesso é controlado pelo Supabase Auth: crie usuários em <b>Authentication &gt; Users</b> no painel do projeto WEB RM. Somente usuários autenticados acessam os dados (políticas RLS ativas em todas as tabelas). Perfis ficam na tabela <b>perfis</b> (admin/usuário).</p>
+        <div id="listaPerfis" style="margin-top:14px"></div>
+      </div>
+      <div class="panel">
+        <h2>Backup dos dados</h2>
+        <p style="color:var(--muted);line-height:1.7">Exporte uma cópia completa (materiais, categorias, unidades, romaneios e itens) em arquivo JSON datado para guardar. Para voltar os dados, use <b>Restaurar backup</b> e selecione esse arquivo — a restauração substitui os dados atuais.</p>
+        <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn primary" onclick="exportarBackup()">⬇ Backup</button>
+          <button class="btn" onclick="document.getElementById('backupInput').click()">⬆ Restaurar backup</button>
+          <input type="file" id="backupInput" accept="application/json,.json" style="display:none" onchange="restaurarBackup(event)">
+        </div>
+        <div id="backupStatus" style="margin-top:12px;color:var(--muted);font-size:14px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- MODAL MATERIAL -->
+<div class="modal-bg" id="materialModal">
+  <div class="modal">
+    <h2 id="materialModalTitle">Novo material</h2>
+    <input type="hidden" id="matId">
+    <div class="field"><label>Nome *</label><input id="matNome" placeholder="Ex.: Perfil de alumínio 25mm"></div>
+    <div class="field"><label>Descrição</label><input id="matDescricao" placeholder="Ex.: Esquadrias | Perfis"></div>
+    <div class="grid-2">
+      <div class="field"><label>Categoria</label><select id="matCategoria"></select></div>
+      <div class="field"><label>Unidade</label><select id="matUnidade"></select></div>
+    </div>
+    <div class="field"><label>Imagem (URL, opcional)</label><input id="matImagem" placeholder="https://..."></div>
+    <div class="field"><label class="check"><input type="checkbox" id="matUsaM2"> Utiliza cálculo de M² (altura × largura)</label></div>
+    <div class="field"><label class="check"><input type="checkbox" id="matAtivo" checked> Material ativo</label></div>
+    <div style="display:flex;gap:12px;margin-top:8px">
+      <button class="btn" style="flex:1" onclick="fecharModal('materialModal')">Cancelar</button>
+      <button class="btn primary" style="flex:1" onclick="salvarMaterial()">Salvar material</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VER ROMANEIO -->
+<div class="modal-bg" id="verModal">
+  <div class="modal" style="width:min(760px,100%)">
+    <h2 id="verTitulo">Romaneio</h2>
+    <div id="verConteudo"></div>
+    <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn" onclick="fecharModal('verModal')">Fechar</button>
+      <button class="btn primary" id="verImprimir">🖨 Imprimir / PDF</button>
+      <button class="btn green" id="verWhats">✆ WhatsApp</button>
+      <button class="btn" id="verEditar">Editar</button>
+      <button class="btn primary" id="verDuplicar">⧉ Duplicar romaneio</button>
+      <button class="btn green" id="verFoto">📷 Foto do assinado</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fotoAssinadoInput" accept="image/*" capture="environment" style="display:none">
+<div class="modal-bg" id="fotoModal"><div class="modal" style="width:min(900px,100%)">
+  <h2 id="fotoTitulo">Romaneio assinado</h2>
+  <img id="fotoGrande" alt="Foto do romaneio assinado" style="width:100%;max-height:75vh;object-fit:contain;border-radius:12px;background:#000">
+  <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+    <button class="btn" onclick="fecharModal('fotoModal')">Fechar</button>
+    <button class="btn" id="fotoTrocar">📷 Trocar foto</button>
+    <button class="btn danger" id="fotoRemover">Remover foto</button>
+  </div>
+</div></div>
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= utilidades / cálculo M² ================= */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function parseNum(v){ if(v==null) return 0; const n=parseFloat(String(v).trim().replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; }
+function fmt(n,d=2){ return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function fmtQtd(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:3}); }
+function round2(n){ return Math.round((Number(n)+Number.EPSILON)*100)/100; }
+/* M² da linha = altura × largura × quantidade (medidas em metros) */
+function m2Linha(altura,largura,quantidade){ return round2((altura||0)*(largura||0)*(quantidade||0)); }
+function paraMetros(valor,unidade){ return unidade==='cm' ? valor/100 : valor; }
+function totalM2(itens){ return round2(itens.reduce((s,i)=>s+(i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0),0)); }
+function totalQtd(itens){ return itens.reduce((s,i)=>s+Number(i.quantidade||0),0); }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function dataBR(iso){ if(!iso) return '—'; const [y,m,d]=String(iso).slice(0,10).split('-'); return d+'/'+m+'/'+y; }
+function hojeISO(){ return new Date().toISOString().slice(0,10); }
+function numeroRM(n){ return 'RM-'+String(n||0).padStart(4,'0'); }
+function toast(msg,err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); setTimeout(()=>t.className='toast',3200); }
+function fecharModal(id){ $('#'+id).classList.remove('show'); }
+function abrirModal(id){ $('#'+id).classList.add('show'); }
+
+/* ================= camada de dados (Supabase ou local) ================= */
+const CFG=window.WEBRM_CONFIG||{};
+const usaSupabase=!!(CFG.SUPABASE_URL&&CFG.SUPABASE_ANON_KEY&&window.supabase);
+const sb=usaSupabase?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+
+const SEED_MATERIAIS=[
+ ['Marco','Marco de esquadria','Esquadrias','un',true],['Folha','Folha de janela/porta','Esquadrias','un',true],
+ ['Contramarco','Contramarco de alumínio','Esquadrias','un',true],['Travessa','Travessa de alumínio','Perfis','un',false],
+ ['Montante','Montante de alumínio','Perfis','un',false],['Arremate','Arremate de acabamento','Perfis','un',false],
+ ['Perfil de alumínio','Perfil de alumínio','Perfis','un',true],['Perfil de alumínio 25mm','Esquadrias | Perfis','Perfis','un',false],
+ ['Perfil de alumínio 32mm','Esquadrias | Perfis','Perfis','un',false],['Perfil de alumínio 45mm','Esquadrias | Perfis','Perfis','un',false],
+ ['Trilho','Trilho de correr','Perfis','un',false],['Guarnição','Guarnição de vedação','Borrachas e vedações','un',false],
+ ['Borracha','Borracha de vedação','Borrachas e vedações','m',false],['Escova','Escova de vedação','Borrachas e vedações','m',false],
+ ['Fechadura','Fechadura externa/interna','Ferragens','un',false],['Dobradiça','Dobradiça de esquadria','Ferragens','un',false],
+ ['Roldana','Roldana de correr','Ferragens','un',false],['Puxador','Puxador de porta/janela','Ferragens','un',false],
+ ['Vidro temperado 8mm','Vidro temperado','Vidros','m²',true],['Vidro comum','Vidro comum','Vidros','m²',true],
+ ['Maxim-ar','Janela maxim-ar','Esquadrias','un',true],['Placa de ACM','Placa de ACM','Esquadrias','m²',true],
+ ['Acessório de montagem','Acessórios diversos','Acessórios','un',false],['Ferragem','Ferragens diversas','Ferragens','un',false]
+].map((m,i)=>({id:'seed-'+i,nome:m[0],descricao:m[1],categoria:m[2],unidade:m[3],usa_m2:m[4],medidas:m[4]?'altura+largura':'',imagem:'',ativo:true}));
+const SEED_CATEGORIAS=['Perfis','Esquadrias','Vidros','Ferragens','Acessórios','Borrachas e vedações','Geral'];
+const SEED_UNIDADES=['un','m²','m','kg','cx','par'];
+
+const localDB={
+  read(){ try{return JSON.parse(localStorage.getItem('webrm-db'))}catch(e){return null} },
+  write(db){ localStorage.setItem('webrm-db',JSON.stringify(db)); },
+  init(){ let db=this.read(); if(!db){ db={materiais:SEED_MATERIAIS,categorias:SEED_CATEGORIAS.map((nome,i)=>({id:'cat-'+i,nome,ativo:true})),unidades:SEED_UNIDADES.map((sigla,i)=>({id:'un-'+i,sigla,nome:sigla,ativo:true})),romaneios:[],itens:[],seq:0}; this.write(db);} return db; }
+};
+
+const DB={
+  async materiais(){ if(sb){const{data,error}=await sb.from('materiais').select('*').order('nome'); if(error)throw error; return data;} return localDB.init().materiais; },
+  async salvarMaterial(m){
+    if(sb){ const payload={nome:m.nome,descricao:m.descricao,categoria:m.categoria,unidade:m.unidade,usa_m2:m.usa_m2,medidas:m.usa_m2?'altura+largura':'',imagem:m.imagem||'',ativo:m.ativo,atualizado_em:new Date().toISOString()};
+      if(m.id&&!String(m.id).startsWith('seed-')){const{data,error}=await sb.from('materiais').update(payload).eq('id',m.id).select().single(); if(error)throw error; return data;}
+      const{data,error}=await sb.from('materiais').insert(payload).select().single(); if(error)throw error; return data; }
+    const db=localDB.init(); if(m.id&&db.materiais.some(x=>x.id===m.id)){Object.assign(db.materiais.find(x=>x.id===m.id),m);} else {m.id='mat-'+Date.now(); db.materiais.push(m);} localDB.write(db); return m;
+  },
+  async excluirMaterial(id){ if(sb){const{error}=await sb.from('materiais').delete().eq('id',id); if(error)throw error; return;} const db=localDB.init(); db.materiais=db.materiais.filter(x=>x.id!==id); localDB.write(db); },
+  async categorias(){ if(sb){const{data,error}=await sb.from('categorias').select('*').order('nome'); if(error)throw error; return data;} return localDB.init().categorias; },
+  async addCategoria(nome){ if(sb){const{error}=await sb.from('categorias').insert({nome}); if(error)throw error; return;} const db=localDB.init(); db.categorias.push({id:'cat-'+Date.now(),nome,ativo:true}); localDB.write(db); },
+  async excluirCategoria(id){ if(sb){const{error}=await sb.from('categorias').delete().eq('id',id); if(error)throw error; return;} const db=localDB.init(); db.categorias=db.categorias.filter(x=>x.id!==id); localDB.write(db); },
+  async unidades(){ if(sb){const{data,error}=await sb.from('unidades').select('*').order('sigla'); if(error)throw error; return data;} return localDB.init().unidades; },
+  async addUnidade(sigla){ if(sb){const{error}=await sb.from('unidades').insert({sigla,nome:sigla}); if(error)throw error; return;} const db=localDB.init(); db.unidades.push({id:'un-'+Date.now(),sigla,nome:sigla,ativo:true}); localDB.write(db); },
+  async excluirUnidade(id){ if(sb){const{error}=await sb.from('unidades').delete().eq('id',id); if(error)throw error; return;} const db=localDB.init(); db.unidades=db.unidades.filter(x=>x.id!==id); localDB.write(db); },
+  async romaneios(){ if(sb){const{data,error}=await sb.from('romaneios').select('*, romaneio_itens(*)').order('numero',{ascending:false}); if(error)throw error;
+      return data.map(r=>({...r,itens:(r.romaneio_itens||[]).sort((a,b)=>a.ordem-b.ordem)}));}
+    const db=localDB.init(); return db.romaneios.slice().sort((a,b)=>b.numero-a.numero).map(r=>({...r,itens:db.itens.filter(i=>i.romaneio_id===r.id)})); },
+  async salvarRomaneio(rom,itens){
+    const payload={obra:rom.obra,responsavel:rom.responsavel,data:rom.data,situacao:rom.situacao,total_quantidades:totalQtd(itens),total_m2:totalM2(itens),atualizado_em:new Date().toISOString()};
+    if(sb){
+      let salvo;
+      if(rom.id){const{data,error}=await sb.from('romaneios').update(payload).eq('id',rom.id).select().single(); if(error)throw error; salvo=data;
+        const{error:e2}=await sb.from('romaneio_itens').delete().eq('romaneio_id',rom.id); if(e2)throw e2;}
+      else{const{data,error}=await sb.from('romaneios').insert(payload).select().single(); if(error)throw error; salvo=data;}
+      if(itens.length){const rows=itens.map((i,idx)=>({romaneio_id:salvo.id,material_id:(i.material_id&&!String(i.material_id).startsWith('seed-'))?i.material_id:null,nome:i.nome,descricao:i.descricao||'',categoria:i.categoria||'',unidade:i.unidade,usa_m2:!!i.usa_m2,imagem:i.imagem||'',quantidade:i.quantidade,altura:i.usa_m2?i.altura:null,largura:i.usa_m2?i.largura:null,m2_linha:i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0,ordem:idx}));
+        const{error}=await sb.from('romaneio_itens').insert(rows); if(error)throw error;}
+      return salvo;
+    }
+    const db=localDB.init();
+    if(rom.id){ Object.assign(db.romaneios.find(x=>x.id===rom.id),payload); db.itens=db.itens.filter(i=>i.romaneio_id!==rom.id);
+      itens.forEach((i,idx)=>db.itens.push({...i,id:'item-'+Date.now()+'-'+idx,romaneio_id:rom.id,ordem:idx,m2_linha:i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0}));
+      localDB.write(db); return db.romaneios.find(x=>x.id===rom.id); }
+    db.seq=(db.seq||0)+1; const novo={id:'rom-'+Date.now(),numero:db.seq,...payload,criado_em:new Date().toISOString()};
+    db.romaneios.push(novo);
+    itens.forEach((i,idx)=>db.itens.push({...i,id:'item-'+Date.now()+'-'+idx,romaneio_id:novo.id,ordem:idx,m2_linha:i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0}));
+    localDB.write(db); return novo;
+  },
+  async excluirRomaneio(id){ if(sb){const{error}=await sb.from('romaneios').delete().eq('id',id); if(error)throw error; return;}
+    const db=localDB.init(); db.romaneios=db.romaneios.filter(x=>x.id!==id); db.itens=db.itens.filter(i=>i.romaneio_id!==id); localDB.write(db); },
+  async salvarFotoAssinado(id,valor){
+    if(sb){const{error}=await sb.from('romaneios').update({foto_assinado:valor||null,atualizado_em:new Date().toISOString()}).eq('id',id); if(error)throw error; return;}
+    const db=localDB.init(); const r=db.romaneios.find(x=>String(x.id)===String(id)); if(r)r.foto_assinado=valor||''; localDB.write(db);
+  },
+  async exportarDados(){
+    if(sb){
+      const tabelas=['materiais','categorias','unidades','romaneios','romaneio_itens'];
+      const dados={};
+      for(const t of tabelas){ const{data,error}=await sb.from(t).select('*'); if(error)throw error; dados[t==='romaneio_itens'?'itens':t]=data; }
+      return dados;
+    }
+    const db=localDB.init();
+    return {materiais:db.materiais,categorias:db.categorias,unidades:db.unidades,romaneios:db.romaneios,itens:db.itens};
+  },
+  async restaurarDados(dados){
+    if(!sb){
+      const seq=(dados.romaneios||[]).reduce((m,r)=>Math.max(m,Number(r.numero)||0),0);
+      localDB.write({materiais:dados.materiais||[],categorias:dados.categorias||[],unidades:dados.unidades||[],romaneios:dados.romaneios||[],itens:dados.itens||[],seq});
+      return;
+    }
+    const uuidOk=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''));
+    const novoId=()=>crypto.randomUUID?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&0x3|0x8)).toString(16);});
+    const mapMat={},mapRom={};
+    const materiais=(dados.materiais||[]).map(m=>{ const id=uuidOk(m.id)?m.id:novoId(); mapMat[m.id]=id;
+      return {id,nome:m.nome,descricao:m.descricao||'',categoria:m.categoria||'Geral',unidade:m.unidade||'un',usa_m2:!!m.usa_m2,medidas:m.medidas||(m.usa_m2?'altura+largura':''),imagem:m.imagem||'',ativo:m.ativo!==false}; });
+    const categorias=(dados.categorias||[]).map(c=>({...(uuidOk(c.id)?{id:c.id}:{}),nome:c.nome,ativo:c.ativo!==false}));
+    const unidades=(dados.unidades||[]).map(u=>({...(uuidOk(u.id)?{id:u.id}:{}),sigla:u.sigla,nome:u.nome||u.sigla,ativo:u.ativo!==false}));
+    const romaneios=(dados.romaneios||[]).map(r=>{ const id=uuidOk(r.id)?r.id:novoId(); mapRom[r.id]=id;
+      return {id,numero:r.numero,obra:r.obra||'',responsavel:r.responsavel||'',data:r.data||hojeISO(),situacao:r.situacao==='finalizado'?'finalizado':'rascunho',total_quantidades:r.total_quantidades||0,total_m2:r.total_m2||0,observacoes:r.observacoes||'',foto_assinado:r.foto_assinado||null,criado_por:null}; });
+    const itens=(dados.itens||[]).filter(i=>mapRom[i.romaneio_id]).map(i=>({...(uuidOk(i.id)?{id:i.id}:{}),romaneio_id:mapRom[i.romaneio_id],material_id:mapMat[i.material_id]||null,nome:i.nome,descricao:i.descricao||'',categoria:i.categoria||'',unidade:i.unidade||'un',usa_m2:!!i.usa_m2,imagem:i.imagem||'',quantidade:i.quantidade||1,altura:i.usa_m2?(i.altura??null):null,largura:i.usa_m2?(i.largura??null):null,m2_linha:i.m2_linha||0,ordem:i.ordem||0}));
+    // limpa na ordem das dependências e reinsere o backup
+    for(const t of ['romaneio_itens','romaneios','materiais','categorias','unidades']){
+      const{error}=await sb.from(t).delete().not('id','is',null); if(error)throw error;
+    }
+    const inserir=async(t,rows)=>{ if(!rows.length)return; const{error}=await sb.from(t).insert(rows); if(error)throw error; };
+    await inserir('categorias',categorias);
+    await inserir('unidades',unidades);
+    await inserir('materiais',materiais);
+    await inserir('romaneios',romaneios);
+    await inserir('romaneio_itens',itens);
+  },
+  async perfis(){ if(sb){const{data,error}=await sb.from('perfis').select('*'); if(error)return[]; return data;} return []; }
+};
+
+/* ================= estado ================= */
+let materiais=[],categorias=[],unidades=[],romaneios=[];
+let atual={id:null,numero:null,itens:[]};
+let materialSelecionado=null, editandoItem=-1, periodoHist='todos';
+const OBRAS_GVG=['CONCEPT PINA','CASA BOA VIAGEM','CASA MAR','TIVO STUDIO','PIAZZA','MIRAGE','CASA MOSER','AYMÊ','EVOKE','VILA CONVIDA','WAVE','NATURÊ','EDF RUY CARNEIRO'];
+const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Gerador de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Histórico de Romaneios','Todos os documentos salvos'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
+
+function setView(v){
+  $$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));
+  $$('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===v));
+  $('#pageTitle').textContent=TITULOS[v][0]; $('#pageSub').textContent=TITULOS[v][1];
+  if(v==='dashboard')renderDashboard(); if(v==='historico')renderHistorico();
+  if(v==='catalogo')renderCatalogo(); if(v==='admin')renderAdmin(); if(v==='romaneio')renderRomStats();
+}
+$$('.nav-item').forEach(el=>el.onclick=()=>setView(el.dataset.view));
+
+async function carregarTudo(){
+  [materiais,categorias,unidades,romaneios]=await Promise.all([DB.materiais(),DB.categorias(),DB.unidades(),DB.romaneios()]);
+  preencherSelects(); renderDashboard(); renderHistorico(); renderCatalogo(); renderAdmin(); renderItens(); renderRomStats();
+  // obras atuais da GVG (mesma lista do catálogo) + obras já usadas em romaneios; pode digitar obra nova
+  const usadas=romaneios.map(r=>(r.obra||'').trim()).filter(Boolean);
+  const obras=[...OBRAS_GVG,...usadas.filter(o=>!OBRAS_GVG.some(g=>norm(g)===norm(o)))];
+  $('#obrasList').innerHTML=[...new Set(obras)].map(o=>`<option value="${esc(o)}">`).join('');
+}
+function preencherSelects(){
+  const cats=categorias.filter(c=>c.ativo!==false).map(c=>c.nome);
+  $('#catCategoria').innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#matCategoria').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  const uns=unidades.filter(u=>u.ativo!==false).map(u=>u.sigla);
+  $('#matUnidade').innerHTML=uns.map(u=>`<option>${esc(u)}</option>`).join('');
+  $('#itemUnidade').innerHTML=uns.map(u=>`<option>${esc(u)}</option>`).join('');
+}
+
+/* ================= dashboard ================= */
+function statCardsHTML(){
+  const total=romaneios.length, fin=romaneios.filter(r=>r.situacao==='finalizado').length;
+  const ultimo=romaneios[0], itens=romaneios.reduce((s,r)=>s+(r.itens?r.itens.length:0),0);
+  return `<div class="card stat"><div class="label">Total de Romaneios</div><div class="value">${total}</div></div>
+  <div class="card stat"><div class="label">Romaneios Finalizados</div><div class="value">${fin}</div></div>
+  <div class="card stat"><div class="label">Último Romaneio</div><div class="value" style="font-size:26px">${ultimo?dataBR(ultimo.data):'—'}</div><div class="hint">${ultimo?numeroRM(ultimo.numero):''}</div></div>
+  <div class="card stat"><div class="label">Total de Itens</div><div class="value">${itens}</div></div>`;
+}
+function renderRomStats(){ $('#romStats').innerHTML=statCardsHTML(); }
+function renderDashboard(){
+  $('#statTotal').textContent=romaneios.length;
+  $('#statFinalizados').textContent=romaneios.filter(r=>r.situacao==='finalizado').length;
+  $('#statRascunhos').textContent=romaneios.filter(r=>r.situacao!=='finalizado').length;
+  $('#statM2').textContent=fmt(romaneios.reduce((s,r)=>s+Number(r.total_m2||0),0));
+  $('#statItens').textContent=romaneios.reduce((s,r)=>s+(r.itens?r.itens.length:0),0)+' itens registrados';
+  $('#dashUltimos').innerHTML=romaneios.length?romaneios.slice(0,6).map(r=>
+    `<div class="summary-row"><span><b>${numeroRM(r.numero)}</b> · ${esc(r.obra||'—')} · ${dataBR(r.data)}</span><span>${fmt(r.total_m2)} m² <span class="badge ${r.situacao}">${r.situacao}</span></span></div>`).join('')
+    :'<div class="empty">Nenhum romaneio ainda. Clique em “+ Novo romaneio”.</div>';
+}
+
+/* ================= autocomplete ================= */
+const acInput=$('#acInput'), acList=$('#acList');
+function norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+acInput.addEventListener('input',()=>{
+  materialSelecionado=null; $('#acSelected').textContent=''; atualizarMedidasBox();
+  const q=norm(acInput.value.trim());
+  if(!q){acList.style.display='none';return;}
+  const achados=materiais.filter(m=>m.ativo!==false&&(norm(m.nome).includes(q)||norm(m.descricao).includes(q)||norm(m.categoria).includes(q))).slice(0,8);
+  acList.innerHTML=achados.map(m=>`<div class="ac-item" data-id="${m.id}">
+      ${m.imagem?`<img class="thumb" src="${esc(m.imagem)}" alt="">`:'<div class="thumb">▦</div>'}
+      <div><div class="name">${esc(m.nome)}</div><div class="desc">${esc(m.descricao||m.categoria)} | ${esc(m.categoria)}${m.usa_m2?' · calcula M²':''}</div></div></div>`).join('')
+    +`<div class="ac-item new" data-novo="1">＋ Cadastrar novo material “${esc(acInput.value.trim())}”</div>`;
+  acList.style.display='block';
+  acList.querySelectorAll('.ac-item').forEach(el=>el.onclick=()=>{
+    if(el.dataset.novo){ acList.style.display='none'; abrirMaterial(null,acInput.value.trim(),true); return; }
+    selecionarMaterial(materiais.find(m=>m.id===el.dataset.id));
+  });
+});
+document.addEventListener('click',e=>{ if(!e.target.closest('.ac-wrap'))acList.style.display='none'; });
+function selecionarMaterial(m){
+  materialSelecionado=m; acInput.value=m.nome; acList.style.display='none';
+  $('#acSelected').innerHTML=`Selecionado: <b style="color:var(--text)">${esc(m.nome)}</b> · ${esc(m.categoria)} · unidade ${esc(m.unidade)}${m.usa_m2?' · <b style="color:#c4b5fd">calcula M² (altura × largura)</b>':''}`;
+  $('#itemUnidade').value=m.unidade; atualizarMedidasBox(); atualizarPreviewM2();
+}
+function atualizarMedidasBox(){ $('#medidasBox').style.display=(materialSelecionado&&materialSelecionado.usa_m2)?'block':'none'; }
+function stepQty(d){ const el=$('#itemQtd'); el.value=fmtQtd(Math.max(0,parseNum(el.value)+d)); atualizarPreviewM2(); }
+function medidasAtuais(){
+  const un=$('#itemMedidaUn').value;
+  return {altura:paraMetros(parseNum($('#itemAltura').value),un),largura:paraMetros(parseNum($('#itemLargura').value),un)};
+}
+function atualizarPreviewM2(){
+  if(!materialSelecionado||!materialSelecionado.usa_m2)return;
+  const {altura,largura}=medidasAtuais();
+  $('#itemM2Preview').value=fmt(m2Linha(altura,largura,parseNum($('#itemQtd').value)))+' m²';
+}
+['itemQtd','itemAltura','itemLargura','itemMedidaUn'].forEach(id=>$('#'+id).addEventListener('input',atualizarPreviewM2));
+
+$('#addItemBtn').onclick=()=>{
+  if(!materialSelecionado){toast('Busque e selecione um material primeiro.',true);acInput.focus();return;}
+  const qtd=parseNum($('#itemQtd').value);
+  if(!(qtd>0)){toast('Informe uma quantidade maior que zero.',true);return;}
+  const {altura,largura}=medidasAtuais();
+  if(materialSelecionado.usa_m2&&(!(altura>0)||!(largura>0))){toast('Informe altura e largura para calcular o M².',true);return;}
+  const item={material_id:materialSelecionado.id,nome:materialSelecionado.nome,descricao:materialSelecionado.descricao||'',categoria:materialSelecionado.categoria,unidade:$('#itemUnidade').value,usa_m2:!!materialSelecionado.usa_m2,imagem:materialSelecionado.imagem||'',quantidade:qtd,altura:materialSelecionado.usa_m2?altura:null,largura:materialSelecionado.usa_m2?largura:null};
+  if(editandoItem>=0){atual.itens[editandoItem]=item;editandoItem=-1;$('#addItemBtn').textContent='+ Adicionar ao Romaneio';toast('Item atualizado.');}
+  else atual.itens.push(item);
+  renderItens();
+  acInput.value='';materialSelecionado=null;$('#acSelected').textContent='';$('#itemAltura').value='';$('#itemLargura').value='';atualizarMedidasBox();acInput.focus();
+};
+
+function renderItens(){
+  const tb=$('#itensBody');
+  tb.innerHTML=atual.itens.map((i,idx)=>`<tr>
+    <td>${i.imagem?`<img class="thumb" src="${esc(i.imagem)}" alt="">`:'<div class="thumb">▦</div>'}</td>
+    <td><b>${esc(i.nome)}</b>${i.descricao?`<div style="color:var(--muted);font-size:13px">${esc(i.descricao)}</div>`:''}</td>
+    <td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td>
+    <td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td>
+    <td>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,1)):'—'}</td>
+    <td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td>
+    <td style="white-space:nowrap">
+      <button class="icon-btn" title="Editar" onclick="editarItem(${idx})">✎</button>
+      <button class="icon-btn" title="Duplicar" onclick="duplicarItem(${idx})">⧉</button>
+      <button class="icon-btn del" title="Excluir" onclick="excluirItem(${idx})">🗑</button>
+    </td></tr>`).join('');
+  $('#itensEmpty').style.display=atual.itens.length?'none':'block';
+  $('#sumItens').textContent=atual.itens.length;
+  $('#sumQtd').textContent=fmtQtd(totalQtd(atual.itens))+' un.';
+  $('#sumM2').textContent=fmt(totalM2(atual.itens))+' m²';
+  $('#romNumero').textContent=atual.numero?'· '+numeroRM(atual.numero):'· novo';
+}
+function editarItem(idx){
+  const i=atual.itens[idx]; editandoItem=idx;
+  materialSelecionado=materiais.find(m=>m.id===i.material_id)||{id:i.material_id,nome:i.nome,descricao:i.descricao,categoria:i.categoria,unidade:i.unidade,usa_m2:i.usa_m2,imagem:i.imagem};
+  acInput.value=i.nome; $('#itemQtd').value=fmtQtd(i.quantidade); $('#itemUnidade').value=i.unidade;
+  $('#itemMedidaUn').value='m'; $('#itemAltura').value=i.altura?fmt(i.altura):''; $('#itemLargura').value=i.largura?fmt(i.largura):'';
+  atualizarMedidasBox(); atualizarPreviewM2();
+  $('#addItemBtn').textContent='✓ Salvar alteração do item';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function duplicarItem(idx){ atual.itens.splice(idx+1,0,{...atual.itens[idx]}); renderItens(); }
+function excluirItem(idx){ atual.itens.splice(idx,1); renderItens(); }
+function limparRomaneio(){
+  if(!atual.itens.length&&!$('#romObra').value)return;
+  if(!confirm('Limpar o romaneio atual? Os itens não salvos serão perdidos.'))return;
+  novoRomaneio(false);
+}
+function novoRomaneio(irParaTela=true){
+  atual={id:null,numero:null,itens:[]}; editandoItem=-1; materialSelecionado=null;
+  $('#romObra').value='';$('#romResponsavel').value='';$('#romData').value=hojeISO();
+  acInput.value='';$('#acSelected').textContent='';$('#itemQtd').value='1';
+  $('#itemAltura').value='';$('#itemLargura').value='';atualizarMedidasBox();renderItens();
+  if(irParaTela)setView('romaneio');
+}
+async function salvarRomaneio(situacao){
+  const obra=$('#romObra').value.trim();
+  if(!obra){toast('Informe a obra / destino.',true);$('#romObra').focus();return;}
+  if(!atual.itens.length){toast('Adicione pelo menos um item.',true);return;}
+  try{
+    const salvo=await DB.salvarRomaneio({id:atual.id,obra,responsavel:$('#romResponsavel').value.trim(),data:$('#romData').value||hojeISO(),situacao},atual.itens);
+    atual.id=salvo.id; atual.numero=salvo.numero;
+    romaneios=await DB.romaneios(); renderItens(); renderRomStats(); renderDashboard(); renderHistorico();
+    toast(`Romaneio ${numeroRM(salvo.numero)} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m².`);
+    return salvo;
+  }catch(e){ toast('Erro ao salvar: '+(e.message||e),true); }
+}
+
+/* ================= impressão / PDF / WhatsApp ================= */
+function docHTML(rom,itens,via){
+  const linhas=itens.map((i,idx)=>`<tr><td>${idx+1}</td><td>${esc(i.nome)}</td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</td></tr>`).join('');
+  return `<div class="print-doc">
+    <div class="head"><div><div style="font-size:24px;font-weight:900"><span style="color:#f97316;font-style:italic">///</span> GVG <span style="font-size:11px;letter-spacing:3px">ESQUADRIAS</span></div>
+    <div style="margin-top:8px">Nº: <b>${rom.numero?numeroRM(rom.numero):'—'}</b><br>Data: ${dataBR(rom.data)}<br>Obra: <b>${esc(rom.obra||'—')}</b>${rom.responsavel?'<br>Responsável: '+esc(rom.responsavel):''}</div></div>
+    <div style="text-align:right"><h1>ROMANEIO</h1><span class="via">${via}</span></div></div>
+    <table><thead><tr><th>Item</th><th>Descrição</th><th>Qtd.</th><th>Un.</th><th>Altura (m)</th><th>Largura (m)</th><th>M² Total</th></tr></thead><tbody>${linhas}</tbody></table>
+    <div class="totals">Total de quantidades: <b>${fmtQtd(totalQtd(itens))}</b><br><span class="grand">TOTAL GERAL: ${fmt(totalM2(itens))} m²</span></div>
+    <div class="assinatura">Assinatura de quem recebeu: <span class="linha">&nbsp;</span><br><br>Nome: <span class="linha">&nbsp;</span></div>
+    <div class="foot"><span>GVG ESQUADRIAS — Qualidade em cada detalhe.</span><span>${via}</span></div></div>`;
+}
+/* impressão/PDF sempre em 2 vias: 1ª fica com o Higor, 2ª com a outra pessoa */
+function imprimir(rom,itens){ $('#printArea').innerHTML=docHTML(rom,itens,'1ª VIA')+docHTML(rom,itens,'2ª VIA'); window.print(); }
+function romAtualObj(){ return {numero:atual.numero,obra:$('#romObra').value.trim(),responsavel:$('#romResponsavel').value.trim(),data:$('#romData').value||hojeISO()}; }
+function imprimirAtual(){
+  if(!atual.itens.length){toast('Adicione itens antes de imprimir.',true);return;}
+  imprimir(romAtualObj(),atual.itens);
+}
+function textoWhats(rom,itens){
+  const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade}${i.usa_m2?` — ${fmt(i.altura)} x ${fmt(i.largura)} m = ${fmt(m2Linha(i.altura,i.largura,i.quantidade))} m²`:''}`).join('\n');
+  return `*GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}*\nData: ${dataBR(rom.data)}\nObra: ${rom.obra||'—'}${rom.responsavel?'\nResponsável: '+rom.responsavel:''}\n\n${linhas}\n\nTotal de quantidades: ${fmtQtd(totalQtd(itens))}\n*TOTAL GERAL: ${fmt(totalM2(itens))} m²*`;
+}
+async function whatsapp(rom,itens){
+  const texto=textoWhats(rom,itens);
+  if(navigator.share){ try{ await navigator.share({title:'Romaneio GVG',text:texto}); return; }catch(e){ if(e.name==='AbortError')return; } }
+  window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');
+}
+function whatsappAtual(){
+  if(!atual.itens.length){toast('Adicione itens antes de enviar.',true);return;}
+  whatsapp(romAtualObj(),atual.itens);
+}
+
+/* ================= histórico ================= */
+$$('[data-periodo]').forEach(b=>b.onclick=()=>{periodoHist=b.dataset.periodo;$$('[data-periodo]').forEach(x=>x.classList.toggle('active',x===b));renderHistorico();});
+['histBusca','histSituacao','histDe','histAte'].forEach(id=>$('#'+id).addEventListener('input',renderHistorico));
+let pastaObraAberta=null; // nome da obra (pasta) aberta no histórico; null = lista de pastas
+function abrirPastaObra(obra){ pastaObraAberta=obra; renderHistorico(); }
+function fecharPastaObra(){ pastaObraAberta=null; renderHistorico(); }
+function renderHistorico(){
+  const q=norm($('#histBusca').value), sit=$('#histSituacao').value, de=$('#histDe').value, ate=$('#histAte').value;
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const filtrados=romaneios.filter(r=>{
+    if(sit&&r.situacao!==sit)return false;
+    if(de&&r.data<de)return false; if(ate&&r.data>ate)return false;
+    const d=new Date(r.data+'T00:00:00');
+    if(periodoHist==='hoje'&&d.getTime()!==hoje.getTime())return false;
+    if(periodoHist==='semana'&&(hoje-d)>6*864e5)return false;
+    if(periodoHist==='mes'&&(d.getMonth()!==hoje.getMonth()||d.getFullYear()!==hoje.getFullYear()))return false;
+    if(q){const alvo=norm(numeroRM(r.numero)+' '+r.numero+' '+r.obra+' '+r.responsavel+' '+(r.itens||[]).map(i=>i.nome).join(' ')); if(!alvo.includes(q))return false;}
+    return true;
+  });
+  // pastas por obra: agrupa os romaneios (já com busca/filtros) pelo nome da obra
+  const pastas={};
+  filtrados.forEach(r=>{ const nome=(r.obra||'').trim()||'Sem obra'; (pastas[nome]=pastas[nome]||[]).push(r); });
+  const nomesPastas=Object.keys(pastas).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  if(pastaObraAberta!==null&&!pastas[pastaObraAberta])pastaObraAberta=null;
+  $('#histPastas').style.display=pastaObraAberta===null?'block':'none';
+  $('#histObraAberta').style.display=pastaObraAberta===null?'none':'block';
+  if(pastaObraAberta===null){
+    $('#histFolderGrid').innerHTML=nomesPastas.map(nome=>`<button class="folder" onclick="abrirPastaObra(this.dataset.obra)" data-obra="${esc(nome)}">
+      <div class="fic">📁</div><div class="fname">${esc(nome)}</div>
+      <div class="fcount"><b>${pastas[nome].length}</b> romaneio${pastas[nome].length===1?'':'s'} · ${fmt(pastas[nome].reduce((s,r)=>s+(+r.total_m2||0),0))} m²</div>
+    </button>`).join('');
+    $('#histFolderEmpty').style.display=nomesPastas.length?'none':'block';
+    return;
+  }
+  const rows=pastas[pastaObraAberta]||[];
+  $('#histObraTitulo').textContent='📁 '+pastaObraAberta+' — '+rows.length+' romaneio'+(rows.length===1?'':'s');
+  // dentro da pasta da obra: separa por mês/ano (mais recente primeiro)
+  const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const porMes={};
+  rows.forEach(r=>{ const chave=String(r.data||'').slice(0,7)||'sem-data'; (porMes[chave]=porMes[chave]||[]).push(r); });
+  const chavesMes=Object.keys(porMes).sort().reverse();
+  const linhaRom=r=>`<tr>
+    <td><b>${numeroRM(r.numero)}</b></td><td>${dataBR(r.data)}</td><td>${esc(r.obra||'—')}</td><td>${esc(r.responsavel||'—')}</td>
+    <td>${r.itens?r.itens.length:0}</td><td><b>${fmt(r.total_m2)} m²</b></td>
+    <td><span class="badge ${r.situacao}">${r.situacao==='finalizado'?'Finalizado':'Rascunho'}</span>${r.foto_assinado?' <span class="badge assinado">Assinado ✓</span>':''}</td>
+    <td>${r.foto_assinado?`<img class="foto-assinado-thumb" src="${esc(r.foto_assinado)}" alt="Assinado" title="Ver foto do assinado" onclick="abrirFotoAssinado('${r.id}')">`:'—'}</td>
+    <td style="white-space:nowrap">
+      <button class="icon-btn" title="Visualizar" onclick="verRomaneio('${r.id}')">👁</button>
+      <button class="icon-btn" title="Editar novamente" onclick="editarRomaneio('${r.id}')">✎</button>
+      <button class="icon-btn" title="Imprimir / PDF" onclick="imprimirSalvo('${r.id}')">🖨</button>
+      <button class="icon-btn" title="WhatsApp" onclick="whatsSalvo('${r.id}')">✆</button>
+      <button class="btn sm primary" title="Duplicar romaneio" onclick="duplicarRomaneio('${r.id}')">⧉ Duplicar</button>
+      <button class="icon-btn" title="📷 Foto do assinado" onclick="pedirFotoAssinado('${r.id}')">📷</button>
+      <button class="icon-btn del" title="Excluir" onclick="excluirRomaneio('${r.id}')">🗑</button>
+    </td></tr>`;
+  $('#histMeses').innerHTML=chavesMes.map(chave=>{
+    const doMes=porMes[chave].slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))||(+b.numero-+a.numero));
+    const rotulo=chave==='sem-data'?'Sem data':MESES[+chave.slice(5,7)-1]+'/'+chave.slice(0,4);
+    return `<div class="hist-mes">
+      <div class="hist-mes-titulo">🗓 ${rotulo} <span class="fcount">${doMes.length} romaneio${doMes.length===1?'':'s'} · ${fmt(doMes.reduce((s,r)=>s+(+r.total_m2||0),0))} m²</span></div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Nº Romaneio</th><th>Data</th><th>Obra</th><th>Responsável</th><th>Itens</th><th>M² Total</th><th>Status</th><th>Assinado</th><th>Ações</th></tr></thead>
+        <tbody>${doMes.map(linhaRom).join('')}</tbody>
+      </table></div>
+    </div>`;
+  }).join('');
+  $('#histEmpty').style.display=rows.length?'none':'block';
+}
+function acharRom(id){ return romaneios.find(r=>String(r.id)===String(id)); }
+function verRomaneio(id){
+  const r=acharRom(id); if(!r)return;
+  $('#verTitulo').textContent='Romaneio '+numeroRM(r.numero);
+  $('#verConteudo').innerHTML=`<p style="color:var(--muted);margin-bottom:14px">Obra: <b style="color:var(--text)">${esc(r.obra||'—')}</b> · Data: ${dataBR(r.data)} · Responsável: ${esc(r.responsavel||'—')} · <span class="badge ${r.situacao}">${r.situacao}</span></p>
+  <div class="table-wrap"><table style="min-width:0"><thead><tr><th>Material</th><th>Qtd</th><th>Un.</th><th>Altura</th><th>Largura</th><th>M²</th></tr></thead>
+  <tbody>${(r.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b></td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td></tr>`).join('')}</tbody></table></div>
+  ${r.foto_assinado?`<div class="foto-assinado-box"><span class="badge assinado">Assinado ✓</span><img src="${esc(r.foto_assinado)}" alt="Foto do romaneio assinado" onclick="abrirFotoAssinado('${r.id}')"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" onclick="pedirFotoAssinado('${r.id}')">📷 Trocar foto</button><button class="btn sm danger" onclick="removerFotoAssinado('${r.id}')">Remover foto</button></div></div>`:`<div class="foto-assinado-box"><b>Romaneio assinado:</b> nenhuma foto ainda.<div style="margin-top:10px"><button class="btn sm green" onclick="pedirFotoAssinado('${r.id}')">📷 Foto do assinado</button></div></div>`}
+  <p style="text-align:right;margin-top:14px">Total de quantidades: <b>${fmtQtd(totalQtd(r.itens||[]))}</b><br><span style="font-size:20px;font-weight:900;color:#c4b5fd">TOTAL GERAL: ${fmt(totalM2(r.itens||[]))} m²</span></p>`;
+  $('#verImprimir').onclick=()=>imprimir(r,r.itens||[]);
+  $('#verWhats').onclick=()=>whatsapp(r,r.itens||[]);
+  $('#verFoto').onclick=()=>pedirFotoAssinado(r.id);
+  $('#verEditar').onclick=()=>{fecharModal('verModal');carregarNoEditor(r);};
+  $('#verDuplicar').onclick=()=>{fecharModal('verModal');duplicarRomaneio(r.id);};
+  abrirModal('verModal');
+}
+function editarRomaneio(id){ const r=acharRom(id); if(r)carregarNoEditor(r); }
+function carregarNoEditor(r){
+  atual={id:r.id,numero:r.numero,itens:(r.itens||[]).map(i=>({...i}))};
+  $('#romObra').value=r.obra||'';$('#romResponsavel').value=r.responsavel||'';$('#romData').value=r.data||hojeISO();
+  renderItens(); setView('romaneio');
+}
+function imprimirSalvo(id){ const r=acharRom(id); if(r)imprimir(r,r.itens||[]); }
+function whatsSalvo(id){ const r=acharRom(id); if(r)whatsapp(r,r.itens||[]); }
+/* duplicar: abre cópia editável no editor (mesma obra/itens); novo número só ao salvar como rascunho/finalizar */
+function duplicarRomaneio(id){
+  const r=acharRom(id); if(!r)return;
+  atual={id:null,numero:null,itens:(r.itens||[]).map(i=>({...i}))};
+  $('#romObra').value=r.obra||'';$('#romResponsavel').value=r.responsavel||'';$('#romData').value=hojeISO();
+  renderItens(); setView('romaneio');
+  toast('Cópia do romaneio '+numeroRM(r.numero)+' aberta — edite o que precisar e salve: ganha número novo como rascunho.');
+}
+async function excluirRomaneio(id){
+  const r=acharRom(id); if(!r)return;
+  if(!confirm(`Excluir o romaneio ${numeroRM(r.numero)} (${r.obra||''})? Essa ação não pode ser desfeita.`))return;
+  try{ await DB.excluirRomaneio(id); romaneios=await DB.romaneios(); renderHistorico(); renderDashboard(); renderRomStats(); toast('Romaneio excluído.'); }
+  catch(e){toast('Erro ao excluir: '+(e.message||e),true);}
+}
+
+
+/* ================= foto do romaneio assinado ================= */
+let fotoRomaneioId=null;
+function pedirFotoAssinado(id){ fotoRomaneioId=id; const inp=$('#fotoAssinadoInput'); inp.value=''; inp.click(); }
+function abrirFotoAssinado(id){
+  const r=acharRom(id); if(!r||!r.foto_assinado)return;
+  fotoRomaneioId=id;
+  $('#fotoTitulo').textContent='Romaneio assinado — '+numeroRM(r.numero)+' · '+(r.obra||'');
+  $('#fotoGrande').src=r.foto_assinado;
+  $('#fotoTrocar').onclick=()=>{fecharModal('fotoModal');pedirFotoAssinado(id);};
+  $('#fotoRemover').onclick=()=>removerFotoAssinado(id);
+  abrirModal('fotoModal');
+}
+function reduzirImagem(file,maxLado=1600,qualidade=0.82){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file); const img=new Image();
+    img.onload=()=>{ const escala=Math.min(1,maxLado/Math.max(img.width,img.height));
+      const c=document.createElement('canvas'); c.width=Math.round(img.width*escala); c.height=Math.round(img.height*escala);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      c.toBlob(b=>b?resolve(b):reject(new Error('Não foi possível processar a foto.')),'image/jpeg',qualidade); };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Arquivo de imagem inválido.'));};
+    img.src=url;
+  });
+}
+async function removerFotoAssinado(id){
+  const r=acharRom(id); if(!r||!r.foto_assinado)return;
+  if(!confirm(`Remover a foto do romaneio assinado ${numeroRM(r.numero)}?`))return;
+  try{
+    if(sb&&!String(r.foto_assinado).startsWith('data:')){
+      const marcador='/romaneios-assinados/'; const pos=r.foto_assinado.indexOf(marcador);
+      if(pos>=0)await sb.storage.from('romaneios-assinados').remove([decodeURIComponent(r.foto_assinado.slice(pos+marcador.length).split('?')[0])]);
+    }
+    await DB.salvarFotoAssinado(id,'');
+    romaneios=await DB.romaneios(); fecharModal('fotoModal'); renderHistorico();
+    if($('#verModal').classList.contains('show'))verRomaneio(id);
+    toast('Foto do assinado removida.');
+  }catch(e){toast('Erro ao remover foto: '+(e.message||e),true);}
+}
+$('#fotoAssinadoInput').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0]; const id=fotoRomaneioId;
+  if(!file||!id)return;
+  const r=acharRom(id); if(!r)return;
+  try{
+    toast('Enviando foto do assinado...');
+    const blob=await reduzirImagem(file);
+    let valor;
+    if(sb){
+      // foto vai para o Storage; no banco fica só a URL (banco leve)
+      const caminho=`${r.id}/${Date.now()}.jpg`;
+      const {error}=await sb.storage.from('romaneios-assinados').upload(caminho,blob,{contentType:'image/jpeg',upsert:true});
+      if(error)throw error;
+      valor=sb.storage.from('romaneios-assinados').getPublicUrl(caminho).data.publicUrl;
+      if(r.foto_assinado&&!String(r.foto_assinado).startsWith('data:')){
+        const marcador='/romaneios-assinados/'; const pos=r.foto_assinado.indexOf(marcador);
+        if(pos>=0)await sb.storage.from('romaneios-assinados').remove([decodeURIComponent(r.foto_assinado.slice(pos+marcador.length).split('?')[0])]);
+      }
+    }else{
+      // modo local (teste): dataURL reduzido
+      valor=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob);});
+    }
+    await DB.salvarFotoAssinado(id,valor);
+    romaneios=await DB.romaneios(); renderHistorico();
+    if($('#verModal').classList.contains('show'))verRomaneio(id);
+    toast(`Foto do assinado guardada no ${numeroRM(r.numero)} ✓`);
+  }catch(err){toast('Erro ao enviar foto: '+(err.message||err),true);}
+});
+
+/* ================= catálogo ================= */
+['catBusca','catCategoria'].forEach(id=>$('#'+id).addEventListener('input',renderCatalogo));
+function renderCatalogo(){
+  const q=norm($('#catBusca').value), cat=$('#catCategoria').value;
+  const rows=materiais.filter(m=>(!cat||m.categoria===cat)&&(!q||norm(m.nome+' '+m.descricao+' '+m.categoria).includes(q)));
+  $('#catBody').innerHTML=rows.map(m=>`<tr>
+    <td>${m.imagem?`<img class="thumb" src="${esc(m.imagem)}" alt="">`:'<div class="thumb">▦</div>'}</td>
+    <td><b>${esc(m.nome)}</b>${m.descricao?`<div style="color:var(--muted);font-size:13px">${esc(m.descricao)}</div>`:''}</td>
+    <td>${esc(m.categoria)}</td><td>${esc(m.unidade)}</td><td>${m.usa_m2?'Sim':'Não'}</td>
+    <td><span class="badge ${m.ativo!==false?'finalizado':'rascunho'}">${m.ativo!==false?'Ativo':'Inativo'}</span></td>
+    <td style="white-space:nowrap"><button class="icon-btn" title="Editar" onclick="abrirMaterial('${m.id}')">✎</button>
+    <button class="icon-btn del" title="Excluir" onclick="excluirMaterial('${m.id}')">🗑</button></td></tr>`).join('')
+    ||'<tr><td colspan="7"><div class="empty">Nenhum material encontrado.</div></td></tr>';
+}
+let materialRapido=false;
+function abrirMaterial(id,nomePreenchido,rapido){
+  materialRapido=!!rapido;
+  const m=id?materiais.find(x=>String(x.id)===String(id)):null;
+  $('#materialModalTitle').textContent=m?'Editar material':'Novo material';
+  $('#matId').value=m?m.id:''; $('#matNome').value=m?m.nome:(nomePreenchido||'');
+  $('#matDescricao').value=m?(m.descricao||''):'';
+  $('#matCategoria').value=m?m.categoria:($('#matCategoria').options[0]?.value||'Geral');
+  $('#matUnidade').value=m?m.unidade:'un';
+  $('#matImagem').value=m?(m.imagem||''):'';
+  $('#matUsaM2').checked=m?!!m.usa_m2:false;
+  $('#matAtivo').checked=m?m.ativo!==false:true;
+  abrirModal('materialModal');
+}
+async function salvarMaterial(){
+  const nome=$('#matNome').value.trim();
+  if(!nome){toast('Informe o nome do material.',true);return;}
+  const m={id:$('#matId').value||null,nome,descricao:$('#matDescricao').value.trim(),categoria:$('#matCategoria').value,unidade:$('#matUnidade').value,imagem:$('#matImagem').value.trim(),usa_m2:$('#matUsaM2').checked,ativo:$('#matAtivo').checked};
+  try{
+    const salvo=await DB.salvarMaterial(m);
+    materiais=await DB.materiais(); renderCatalogo(); fecharModal('materialModal');
+    toast('Material salvo: '+salvo.nome);
+    if(materialRapido){ selecionarMaterial(materiais.find(x=>String(x.id)===String(salvo.id))||salvo); materialRapido=false; }
+  }catch(e){toast('Erro ao salvar material: '+(e.message||e),true);}
+}
+async function excluirMaterial(id){
+  const m=materiais.find(x=>String(x.id)===String(id)); if(!m)return;
+  if(!confirm(`Excluir o material "${m.nome}" do catálogo? Romaneios antigos mantêm o registro.`))return;
+  try{ await DB.excluirMaterial(id); materiais=await DB.materiais(); renderCatalogo(); toast('Material excluído.'); }
+  catch(e){toast('Erro ao excluir: '+(e.message||e),true);}
+}
+
+/* ================= administração ================= */
+async function renderAdmin(){
+  $('#listaCategorias').innerHTML=categorias.map(c=>`<div class="summary-row"><span>${esc(c.nome)}</span><button class="icon-btn del" onclick="excluirCategoria('${c.id}')">🗑</button></div>`).join('')||'<div class="empty">Sem categorias.</div>';
+  $('#listaUnidades').innerHTML=unidades.map(u=>`<div class="summary-row"><span>${esc(u.sigla)}${u.nome&&u.nome!==u.sigla?' — '+esc(u.nome):''}</span><button class="icon-btn del" onclick="excluirUnidade('${u.id}')">🗑</button></div>`).join('')||'<div class="empty">Sem unidades.</div>';
+  const perfis=await DB.perfis();
+  $('#listaPerfis').innerHTML=perfis.length?perfis.map(p=>`<div class="summary-row"><span>${esc(p.nome||p.email||p.id)}</span><span class="badge finalizado">${esc(p.papel||'usuario')}</span></div>`).join(''):'';
+}
+async function addCategoria(){
+  const nome=$('#novaCategoria').value.trim(); if(!nome)return;
+  try{ await DB.addCategoria(nome); $('#novaCategoria').value=''; categorias=await DB.categorias(); preencherSelects(); renderAdmin(); toast('Categoria adicionada.'); }
+  catch(e){toast('Erro: '+(e.message||e),true);}
+}
+async function excluirCategoria(id){
+  if(!confirm('Excluir esta categoria?'))return;
+  try{ await DB.excluirCategoria(id); categorias=await DB.categorias(); preencherSelects(); renderAdmin(); }
+  catch(e){toast('Erro: '+(e.message||e),true);}
+}
+async function addUnidade(){
+  const sigla=$('#novaUnidade').value.trim(); if(!sigla)return;
+  try{ await DB.addUnidade(sigla); $('#novaUnidade').value=''; unidades=await DB.unidades(); preencherSelects(); renderAdmin(); toast('Unidade adicionada.'); }
+  catch(e){toast('Erro: '+(e.message||e),true);}
+}
+async function excluirUnidade(id){
+  if(!confirm('Excluir esta unidade?'))return;
+  try{ await DB.excluirUnidade(id); unidades=await DB.unidades(); preencherSelects(); renderAdmin(); }
+  catch(e){toast('Erro: '+(e.message||e),true);}
+}
+
+/* ================= backup ================= */
+async function exportarBackup(){
+  try{
+    const dados=await DB.exportarDados();
+    const backup={app:'WEB RM',versao:1,exportado_em:new Date().toISOString(),dados};
+    const agora=new Date(), p=n=>String(n).padStart(2,'0');
+    const nome=`web-rm-backup-${agora.getFullYear()}-${p(agora.getMonth()+1)}-${p(agora.getDate())}-${p(agora.getHours())}${p(agora.getMinutes())}.json`;
+    const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}));
+    const a=document.createElement('a'); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    $('#backupStatus').textContent=`Backup exportado: ${nome} — ${(dados.romaneios||[]).length} romaneio(s), ${(dados.materiais||[]).length} material(is). Guarde esse arquivo.`;
+    toast('Backup exportado.');
+  }catch(e){toast('Erro ao exportar backup: '+(e.message||e),true);}
+}
+async function restaurarBackup(event){
+  const arquivo=event.target.files&&event.target.files[0];
+  event.target.value='';
+  if(!arquivo)return;
+  try{
+    const backup=JSON.parse(await arquivo.text());
+    const dados=backup&&backup.dados?backup.dados:backup;
+    if(!dados||!Array.isArray(dados.materiais)||!Array.isArray(dados.romaneios)||!Array.isArray(dados.itens))
+      throw new Error('arquivo inválido — selecione um backup do WEB RM (.json).');
+    const resumo=`${dados.romaneios.length} romaneio(s), ${dados.itens.length} item(ns), ${dados.materiais.length} material(is)`;
+    if(!confirm(`Restaurar este backup (${resumo})?\n\nIsso SUBSTITUI todos os dados atuais do sistema.`))return;
+    await DB.restaurarDados(dados);
+    await carregarTudo(); renderAdmin(); renderDashboard(); renderHistorico();
+    $('#backupStatus').textContent=`Backup restaurado de ${arquivo.name}: ${resumo}.`;
+    toast('Backup restaurado.');
+  }catch(e){toast('Erro ao restaurar backup: '+(e.message||e),true);}
+}
+
+/* ================= autenticação ================= */
+async function entrarApp(usuario){
+  $('#loginView').style.display='none'; $('#appView').style.display='grid';
+  const nome=(usuario&&(usuario.user_metadata?.nome||usuario.email))||'Usuário';
+  $('#userName').textContent=nome; $('#userAvatar').textContent=nome.trim()[0].toUpperCase();
+  $('#romData').value=hojeISO();
+  try{ await carregarTudo(); }catch(e){ toast('Erro ao carregar dados: '+(e.message||e),true); }
+  setView('romaneio');
+}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const email=$('#loginEmail').value.trim(), senha=$('#loginPassword').value;
+  const erro=$('#loginError'); erro.style.display='none';
+  if(!usaSupabase){
+    // Sem config do Supabase: modo local (dados neste navegador) para uso/teste imediato.
+    localStorage.setItem('webrm-user',JSON.stringify({email}));
+    entrarApp({email}); toast('Modo local: preencha config.js para usar o Supabase.');
+    return;
+  }
+  $('#loginBtn').textContent='Entrando...';
+  const {data,error}=await sb.auth.signInWithPassword({email,password:senha});
+  $('#loginBtn').textContent='Entrar';
+  if(error){ erro.textContent='Não foi possível entrar: '+error.message; erro.style.display='block'; return; }
+  entrarApp(data.user);
+});
+$('#logoutBtn').onclick=async()=>{
+  if(sb)await sb.auth.signOut();
+  localStorage.removeItem('webrm-user');
+  $('#appView').style.display='none'; $('#loginView').style.display='grid';
+};
+(async()=>{
+  if(usaSupabase){
+    const {data}=await sb.auth.getSession();
+    if(data.session)entrarApp(data.session.user);
+  }else{
+    const u=localStorage.getItem('webrm-user');
+    if(u)entrarApp(JSON.parse(u));
+  }
+})();
+</script>
+</body>
+</html>
