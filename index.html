@@ -459,7 +459,7 @@ input,select,textarea{min-width:0;max-width:100%}
   <aside class="sidebar">
     <div class="logo" style="margin-bottom:26px"><div class="logo-mark">///</div><div><div class="logo-name">GVG</div><div class="logo-sub">ESQUADRIAS</div></div></div>
     <button class="nav-item" data-view="dashboard">▦ Dashboard</button>
-    <button class="nav-item" data-view="romaneio">▤ Romaneio</button>
+    <button class="nav-item" data-view="romaneio">▤ Elaboração de Romaneio</button>
     <button class="nav-item" data-view="historico">◷ Romaneios</button>
     <button class="nav-item" data-view="assinados">✓ Romaneios Assinados</button>
     <button class="nav-item" data-view="catalogo">▦ Catálogo</button>
@@ -470,7 +470,7 @@ input,select,textarea{min-width:0;max-width:100%}
 
   <main class="main">
     <div class="topbar">
-      <div><h1 id="pageTitle">Gerador de Romaneio</h1><div class="sub" id="pageSub">Monte seu romaneio de forma rápida e prática</div></div>
+      <div><h1 id="pageTitle">Elaboração de Romaneio</h1><div class="sub" id="pageSub">Monte seu romaneio de forma rápida e prática</div></div>
       <div class="grow"></div>
       <div class="user-chip"><div class="avatar" id="userAvatar">H</div><div><div id="userName" style="font-weight:700">Usuário</div><div style="color:var(--muted);font-size:12px" id="userRole">Administrador</div></div></div>
     </div>
@@ -1125,7 +1125,7 @@ function preencherNumeroAutomatico(){ numeroDigitadoManual=false; $('#romNumeroI
 function atualizarTituloNumero(){ const n=numeroDoCampo()||atual.numero; $('#romNumero').textContent=n?'· '+numeroRM(n):'· novo'; }
 $('#romNumeroInput').addEventListener('input',()=>{ numeroDigitadoManual=true; atualizarTituloNumero(); });
 $('#romNumeroInput').addEventListener('blur',()=>{ const n=numeroDoCampo(); if(n)$('#romNumeroInput').value=numeroRM(n); });
-const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Gerador de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Romaneios','Todos os documentos salvos'],assinados:['Romaneios Assinados','Foto, scan ou PDF assinado de cada romaneio'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
+const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Elaboração de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Romaneios','Todos os documentos salvos'],assinados:['Romaneios Assinados','Foto, scan ou PDF assinado de cada romaneio'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
 
 function setView(v){
   $$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));
