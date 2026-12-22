@@ -148,8 +148,10 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 @media print{
   body{background:#fff}
   #appView,#loginView,.toast,.modal-bg{display:none!important}
-  #printArea{display:block;color:#111;font-family:Arial,sans-serif}
-  @page{size:A4;margin:10mm}
+  /* margem zero: sem ela o navegador não desenha URL/data/título no rodapé/cabeçalho;
+     o respiro da folha vai no padding interno, mantendo o mesmo layout */
+  #printArea{display:block;color:#111;font-family:Arial,sans-serif;padding:10mm}
+  @page{size:A4;margin:0}
 }
 .print-doc{height:132mm;overflow:hidden;box-sizing:border-box;padding:2mm 0}
 .print-doc .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #111;padding-bottom:7px;margin-bottom:8px}
@@ -799,6 +801,10 @@ function docHTML(rom,itens,via){
 /* impressão em 2 vias na MESMA folha A4: 1ª em cima, linha de corte no meio, 2ª embaixo */
 function imprimir(rom,itens){
   $('#printArea').innerHTML=docHTML(rom,itens,'1ª VIA')+'<div class="print-cut">✂ cortar aqui</div>'+docHTML(rom,itens,'2ª VIA');
+  /* título vazio durante a impressão: nada de nome/link no cabeçalho/rodapé do navegador */
+  const tituloOriginal=document.title;
+  document.title='';
+  window.addEventListener('afterprint',()=>{document.title=tituloOriginal;},{once:true});
   window.print();
 }
 function romAtualObj(){ return {numero:numeroDoCampo()||atual.numero||proximoNumeroRomaneio(),obra:$('#romObra').value.trim(),cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO()}; }
