@@ -776,7 +776,7 @@ function docHTML(rom,itens,via){
     <div style="margin-top:6px">Nº: <b>${rom.numero?numeroRM(rom.numero):'—'}</b> · Data: ${dataBR(rom.data)}<br>Obra: <b>${esc(rom.obra||'—')}</b>${rom.cliente?' · Cliente: <b>'+esc(rom.cliente)+'</b>':''}<br>Motorista: ${esc(rom.motorista||'—')}</div></div>
     <div style="text-align:right"><h1>ROMANEIO</h1><span class="via">${via}</span></div></div>
     <table><thead><tr><th>Item</th><th>Qtd.</th><th>Medida 1</th><th>Medida 2</th><th>Soma</th></tr></thead><tbody>${linhas}</tbody></table>
-    <div class="totals">Total de quantidades: <b>${fmtQtd(totalQtd(itens))}</b><span class="grand">TOTAL m²&nbsp; ${fmt(totalM2(itens))} m²</span></div>
+    <div class="totals"><span class="grand">TOTAL m²&nbsp; ${fmt(totalM2(itens))} m²</span></div>
     <div class="assinatura">Assinatura de quem recebeu: <span class="linha">&nbsp;</span>&nbsp;&nbsp; Nome: <span class="linha" style="min-width:180px">&nbsp;</span></div>
     <div class="foot"><span>GVG ESQUADRIAS — Qualidade em cada detalhe.</span><span>${via}</span></div></div>`;
 }
@@ -842,7 +842,6 @@ function gerarPDFBlob(rom,itens){
       linha(M,y+4,W-M,y+4,[226,232,240],0.5);
     });
     const totalY=y0+viaH-58;
-    texto(M,totalY+18,'Total de quantidades: '+fmtQtd(totalQtd(itens)),10);
     ret(W-M-176,totalY,176,32,null,[17,24,39],1.6);
     texto(W-M-162,totalY+21,'TOTAL m²',12,true);
     texto(W-M-12,totalY+21,fmt(totalM2(itens))+' m²',15,true,[249,115,22],'right');
@@ -892,7 +891,7 @@ function textoRomaneio(rom,itens,whats=false){
   const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade||''}${i.usa_m2?` — ${fmtMedida(i.altura)} x ${fmtMedida(i.largura)} · soma ${fmtMedida((+i.altura||0)+(+i.largura||0))}`:''}`).join('\n');
   const titulo=whats?`*GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}*`:`GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}`;
   const total=whats?`*TOTAL m²: ${fmt(totalM2(itens))} m²*`:`TOTAL m²: ${fmt(totalM2(itens))} m²`;
-  return `${titulo}\nData: ${dataBR(rom.data)}\nObra: ${rom.obra||'—'}${rom.cliente?'\nCliente: '+rom.cliente:''}${rom.motorista?'\nMotorista: '+rom.motorista:''}\n\n${linhas}\n\nTotal de quantidades: ${fmtQtd(totalQtd(itens))}\n${total}`;
+  return `${titulo}\nData: ${dataBR(rom.data)}\nObra: ${rom.obra||'—'}${rom.cliente?'\nCliente: '+rom.cliente:''}${rom.motorista?'\nMotorista: '+rom.motorista:''}\n\n${linhas}\n\n${total}`;
 }
 function textoWhats(rom,itens){ return textoRomaneio(rom,itens,true); }
 async function whatsapp(rom,itens){
@@ -1004,7 +1003,7 @@ function verRomaneio(id){
   <div class="table-wrap"><table style="min-width:0"><thead><tr><th>Material</th><th>Qtd</th><th>Un.</th><th>Altura</th><th>Largura</th><th>M²</th></tr></thead>
   <tbody>${(r.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b></td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td></tr>`).join('')}</tbody></table></div>
   ${r.foto_assinado?`<div class="foto-assinado-box"><span class="badge assinado">Assinado ✓</span><img src="${esc(r.foto_assinado)}" alt="Foto do romaneio assinado" onclick="abrirFotoAssinado('${r.id}')"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" onclick="pedirFotoAssinado('${r.id}')">📷 Trocar foto</button><button class="btn sm danger" onclick="removerFotoAssinado('${r.id}')">Remover foto</button></div></div>`:`<div class="foto-assinado-box"><b>Romaneio assinado:</b> nenhuma foto ainda.<div style="margin-top:10px"><button class="btn sm green" onclick="pedirFotoAssinado('${r.id}')">📷 Foto do assinado</button></div></div>`}
-  <p style="text-align:right;margin-top:14px">Total de quantidades: <b>${fmtQtd(totalQtd(r.itens||[]))}</b><br><span style="font-size:20px;font-weight:900;color:#c4b5fd">TOTAL GERAL: ${fmt(totalM2(r.itens||[]))} m²</span></p>`;
+  <p style="text-align:right;margin-top:14px"><span style="font-size:20px;font-weight:900;color:#c4b5fd">TOTAL GERAL: ${fmt(totalM2(r.itens||[]))} m²</span></p>`;
   $('#verImprimir').onclick=()=>imprimir(r,r.itens||[]);
   $('#verWhats').onclick=()=>whatsapp(r,r.itens||[]);
   $('#verEmail').onclick=()=>enviarEmail(r,r.itens||[]);
