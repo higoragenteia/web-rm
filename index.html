@@ -116,12 +116,21 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 .hist-mes-titulo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900;margin-bottom:10px;text-transform:capitalize}
 .hist-mes-titulo .fcount{color:var(--muted);font-size:14px;font-weight:400;text-transform:none}
 .empty{color:var(--muted);text-align:center;padding:36px 10px;font-size:15px}
-/* itens tipo planilha: caixinhas editáveis */
-.sheet-table{min-width:680px}
-.sheet-box{width:118px;text-align:center;font-weight:800;padding:9px 8px;border:2px solid var(--purple);background:#0f1422;border-radius:8px}
-.sheet-box.qtd{width:92px}
-.sheet-box.soma{border-color:var(--line);color:#c4b5fd}
-.sheet-box:disabled{opacity:.55;border-color:var(--line);cursor:not-allowed}
+/* itens em grade tipo Excel: células editáveis com navegação por teclado */
+.sheet-table{min-width:760px;border:1px solid var(--line);border-collapse:separate;border-spacing:0}
+.sheet-table th{background:#1a2033;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:8px 6px}
+.sheet-table th .col-letter{display:block;font-size:10px;color:#c4b5fd;letter-spacing:1px}
+.sheet-table td{padding:0;border-right:1px solid #1e2740;border-bottom:1px solid #1e2740;background:#0f1422}
+.sheet-table tr:hover td{background:#121a2e}
+.sheet-table td.row-num{width:42px;text-align:center;color:var(--muted);font-size:12px;font-weight:800;background:#1a2033}
+.sheet-table td.acoes{width:76px;text-align:center;background:transparent;border-right:0}
+.sheet-box{width:100%;min-width:104px;text-align:center;font-weight:800;padding:11px 8px;border:0;background:transparent;border-radius:0}
+.sheet-box.qtd{min-width:84px}
+.sheet-box.item{min-width:220px;text-align:left;font-weight:700}
+.sheet-box.soma{color:#c4b5fd;background:#151b2e}
+.sheet-box:focus{outline:2px solid var(--purple2);outline-offset:-2px;background:#1b1440}
+.sheet-box[readonly]{cursor:default}
+.sheet-hint{color:var(--muted);font-size:12px;margin-top:10px}
 .sheet-total{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:16px;font-weight:900;font-size:18px}
 .sheet-total input{width:180px;text-align:center;font-size:20px;font-weight:900;color:var(--orange);border:2px solid var(--orange);background:#0f1422;border-radius:8px;padding:10px 8px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#052e16;color:#bbf7d0;border:1px solid #166534;padding:14px 22px;border-radius:12px;font-weight:700;z-index:200;transition:.25s;opacity:0}
@@ -254,10 +263,11 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
           </div>
           <div class="panel">
             <h2>☰ Itens do Romaneio</h2>
-            <div class="table-wrap"><table class="sheet-table">
-              <thead><tr><th>Item</th><th>Qtd.</th><th>Medida 1</th><th>Medida 2</th><th>Soma</th><th>Ações</th></tr></thead>
+            <div class="table-wrap"><table class="sheet-table" aria-label="Planilha de itens do romaneio">
+              <thead><tr><th aria-label="Linha"></th><th><span class="col-letter">A</span>Item</th><th><span class="col-letter">B</span>Qtd.</th><th><span class="col-letter">C</span>Medida 1</th><th><span class="col-letter">D</span>Medida 2</th><th><span class="col-letter">E</span>Soma</th><th>Ações</th></tr></thead>
               <tbody id="itensBody"></tbody>
             </table></div>
+            <div class="sheet-hint">Grade editável tipo Excel: Tab avança, Enter desce e as setas movem entre as células.</div>
             <div class="empty" id="itensEmpty">Nenhum item ainda. Busque um material acima e adicione.</div>
             <div class="sheet-total"><span>TOTAL m²</span><input id="sheetTotalM2" readonly value="0,00 m²" aria-label="Total de metros quadrados do romaneio"></div>
           </div>
@@ -273,6 +283,7 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
             <button class="btn primary" onclick="emailAtual()">✉ Enviar por e-mail</button>
             <button class="btn" onclick="imprimirAtual()">🖨 Imprimir / PDF</button>
             <button class="btn" onclick="baixarPDFAtual()">⬇ Baixar PDF</button>
+            <button class="btn" onclick="baixarExcelAtual()">⬇ Baixar Excel</button>
             <div class="send-note">WhatsApp: compartilha o PDF quando o aparelho permite; senão baixa o PDF e abre o WhatsApp para anexar. E-mail: abre o Gmail preenchido e baixa o PDF para anexar.</div>
             <button class="btn" onclick="salvarRomaneio('rascunho')">💾 Salvar rascunho</button>
             <button class="btn danger" onclick="limparRomaneio()">🗑 Limpar Romaneio</button>
@@ -725,26 +736,57 @@ function atualizarTotaisItens(){
 function renderItens(){
   const tb=$('#itensBody');
   tb.innerHTML=atual.itens.map((i,idx)=>`<tr>
-    <td><b>${esc(i.nome)}</b>${i.descricao?`<div style="color:var(--muted);font-size:13px">${esc(i.descricao)}</div>`:''}<div style="color:var(--muted);font-size:12px">${esc(i.unidade||'')}</div></td>
-    <td><input class="sheet-box qtd" type="text" inputmode="decimal" data-idx="${idx}" data-campo="quantidade" value="${fmtQtd(i.quantidade)}" aria-label="Quantidade"></td>
-    <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-campo="altura" value="${i.altura?fmtMedida(i.altura):''}" placeholder="0,00" aria-label="Medida 1">`:'<input class="sheet-box" value="—" disabled aria-label="Sem medida">'}</td>
-    <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-campo="largura" value="${i.largura?fmtMedida(i.largura):''}" placeholder="0,00" aria-label="Medida 2">`:'<input class="sheet-box" value="—" disabled aria-label="Sem medida">'}</td>
-    <td><input class="sheet-box soma" readonly data-soma="${idx}" value="${i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'—'}" aria-label="Soma das medidas"></td>
-    <td style="white-space:nowrap">
-      <button class="icon-btn" title="Duplicar" onclick="duplicarItem(${idx})">⧉</button>
-      <button class="icon-btn del" title="Excluir" onclick="excluirItem(${idx})">🗑</button>
+    <td class="row-num">${idx+1}</td>
+    <td><input class="sheet-box item" type="text" data-idx="${idx}" data-col="0" data-campo="nome" value="${esc(i.nome)}" title="${esc((i.descricao||'')+(i.unidade?' · '+i.unidade:''))}" aria-label="Item, linha ${idx+1}"></td>
+    <td><input class="sheet-box qtd" type="text" inputmode="decimal" data-idx="${idx}" data-col="1" data-campo="quantidade" value="${fmtQtd(i.quantidade)}" aria-label="Quantidade, linha ${idx+1}"></td>
+    <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-col="2" data-campo="altura" value="${i.altura?fmtMedida(i.altura):''}" placeholder="0,00" aria-label="Medida 1, linha ${idx+1}">`:`<input class="sheet-box" readonly data-idx="${idx}" data-col="2" value="—" aria-label="Sem medida, linha ${idx+1}">`}</td>
+    <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-col="3" data-campo="largura" value="${i.largura?fmtMedida(i.largura):''}" placeholder="0,00" aria-label="Medida 2, linha ${idx+1}">`:`<input class="sheet-box" readonly data-idx="${idx}" data-col="3" value="—" aria-label="Sem medida, linha ${idx+1}">`}</td>
+    <td><input class="sheet-box soma" readonly data-idx="${idx}" data-col="4" data-soma="${idx}" value="${i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'—'}" aria-label="Soma das medidas, linha ${idx+1}"></td>
+    <td class="acoes" style="white-space:nowrap">
+      <button class="icon-btn" tabindex="-1" title="Duplicar" onclick="duplicarItem(${idx})">⧉</button>
+      <button class="icon-btn del" tabindex="-1" title="Excluir" onclick="excluirItem(${idx})">🗑</button>
     </td></tr>`).join('');
   $('#itensEmpty').style.display=atual.itens.length?'none':'block';
   atualizarTotaisItens();
 }
-/* digitar direto nas caixinhas: soma (medida1+medida2) e total m² recalculam na hora, sem perder o foco */
+/* digitar direto nas células: soma (medida1+medida2) e total m² recalculam na hora, sem perder o foco */
 $('#itensBody').addEventListener('input',e=>{
   const caixa=e.target.closest('.sheet-box[data-campo]'); if(!caixa)return;
   const idx=+caixa.dataset.idx, campo=caixa.dataset.campo, item=atual.itens[idx]; if(!item)return;
-  item[campo]=parseNum(caixa.value);
+  item[campo]=campo==='nome'?caixa.value:parseNum(caixa.value);
   const soma=document.querySelector(`.sheet-box[data-soma="${idx}"]`);
   if(soma&&item.usa_m2)soma.value=fmtMedida((+item.altura||0)+(+item.largura||0));
   atualizarTotaisItens();
+});
+/* navegação tipo Excel: Tab/Shift+Tab anda na linha, Enter/Shift+Enter desce/sobe, setas movem entre células */
+function celulaGrade(idx,col){ return document.querySelector(`#itensBody .sheet-box[data-idx="${idx}"][data-col="${col}"]`); }
+function focarCelula(idx,col){
+  const celula=celulaGrade(idx,col); if(!celula)return false;
+  celula.focus(); celula.select(); return true;
+}
+$('#itensBody').addEventListener('keydown',e=>{
+  const caixa=e.target.closest('.sheet-box[data-col]'); if(!caixa)return;
+  const idx=+caixa.dataset.idx, col=+caixa.dataset.col, ultimaLinha=atual.itens.length-1, ultimaCol=4;
+  let destino=null;
+  if(e.key==='Tab'){
+    destino=e.shiftKey?(col>0?[idx,col-1]:idx>0?[idx-1,ultimaCol]:null):(col<ultimaCol?[idx,col+1]:idx<ultimaLinha?[idx+1,0]:null);
+  }else if(e.key==='Enter'){
+    destino=e.shiftKey?(idx>0?[idx-1,col]:null):(idx<ultimaLinha?[idx+1,col]:null);
+  }else if(e.key==='ArrowDown'){
+    destino=idx<ultimaLinha?[idx+1,col]:null;
+  }else if(e.key==='ArrowUp'){
+    destino=idx>0?[idx-1,col]:null;
+  }else if(e.key==='ArrowRight'&&(caixa.readOnly||caixa.selectionStart===caixa.value.length||(caixa.selectionStart===0&&caixa.selectionEnd===caixa.value.length))){
+    destino=col<ultimaCol?[idx,col+1]:null;
+  }else if(e.key==='ArrowLeft'&&(caixa.readOnly||caixa.selectionStart===0)){
+    destino=col>0?[idx,col-1]:null;
+  }
+  if(destino&&focarCelula(destino[0],destino[1]))e.preventDefault();
+  else if(['Enter','ArrowDown','ArrowUp'].includes(e.key))e.preventDefault();
+});
+/* ao clicar/entrar numa célula, seleciona o conteúdo como no Excel (pronto para digitar por cima) */
+$('#itensBody').addEventListener('focusin',e=>{
+  const caixa=e.target.closest('.sheet-box[data-col]'); if(caixa)caixa.select();
 });
 /* sem re-render no blur: recriar as caixinhas roubaria o clique/foco da próxima caixinha */
 function editarItem(idx){
@@ -908,6 +950,114 @@ function baixarPDFAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de gerar o PDF.',true);return;}
   baixarPDF(romAtualObj(),atual.itens);
   toast('PDF gerado: '+nomeArquivoPDF(romAtualObj()));
+}
+/* Excel (.xlsx) editável gerado no navegador, sem biblioteca externa:
+   monta o pacote OOXML (XMLs dentro de um ZIP sem compressão) com fórmulas vivas */
+function nomeArquivoExcel(rom){ return 'romaneio-'+(rom.numero?numeroRM(rom.numero):'sem-numero')+'.xlsx'; }
+function gerarXLSXBlob(rom,itens){
+  const xmlEsc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const colLetra=n=>String.fromCharCode(65+n);
+  /* estilos: 0 normal · 1 título · 2 rótulo · 3 cabeçalho da tabela · 4 número 2 casas · 5 total · 6 data · 7 célula com borda */
+  const celulas={};
+  const porTexto=(ref,valor,estilo=0)=>{ celulas[ref]=`<c r="${ref}" s="${estilo}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(valor)}</t></is></c>`; };
+  const porNumero=(ref,valor,estilo=7)=>{ celulas[ref]=`<c r="${ref}" s="${estilo}"><v>${Number(valor||0)}</v></c>`; };
+  const porFormula=(ref,formula,valorCache,estilo=4)=>{ celulas[ref]=`<c r="${ref}" s="${estilo}"><f>${xmlEsc(formula)}</f><v>${Number(valorCache||0)}</v></c>`; };
+  porTexto('A1','GVG ESQUADRIAS',1);
+  porTexto('A2','ROMANEIO '+(rom.numero?numeroRM(rom.numero):''),2);
+  const cabecalho=[['Número',rom.numero?numeroRM(rom.numero):'—'],['Obra',rom.obra||'—'],['Cliente',rom.cliente||'—'],['Motorista',rom.motorista||'—']];
+  cabecalho.forEach(([rotulo,valor],i)=>{ porTexto('A'+(4+i),rotulo,2); porTexto('B'+(4+i),valor,0); });
+  porTexto('A8','Data',2);
+  const dataSerial=(()=>{ const [y,m,d]=String(rom.data||hojeISO()).slice(0,10).split('-').map(Number);
+    return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5); })();
+  porNumero('B8',dataSerial,6);
+  const linhaCab=10;
+  ['Item','Qtd.','Medida 1','Medida 2','Soma'].forEach((t,c)=>porTexto(colLetra(c)+linhaCab,t,3));
+  itens.forEach((i,idx)=>{
+    const r=linhaCab+1+idx;
+    porTexto('A'+r,i.nome,7);
+    porNumero('B'+r,Number(i.quantidade||0),7);
+    if(i.usa_m2){
+      porNumero('C'+r,Number(i.altura||0),4);
+      porNumero('D'+r,Number(i.largura||0),4);
+      porFormula('E'+r,`C${r}+D${r}`,(+i.altura||0)+(+i.largura||0),4);
+    }else{
+      porTexto('C'+r,'—',7); porTexto('D'+r,'—',7); porTexto('E'+r,'—',7);
+    }
+  });
+  const linhaTotal=linhaCab+1+itens.length;
+  porTexto('D'+linhaTotal,'TOTAL m²',5);
+  const parcelas=itens.map((i,idx)=>{ const r=linhaCab+1+idx;
+    return i.usa_m2?`ROUND(B${r}*C${r}*D${r},2)`:'0'; }).join('+')||'0';
+  porFormula('E'+linhaTotal,`ROUND(${parcelas},2)`,totalM2(itens),5);
+  const linhas={};
+  Object.entries(celulas).forEach(([ref,xml])=>{ const r=+ref.replace(/^[A-Z]+/,''); (linhas[r]=linhas[r]||[]).push([ref,xml]); });
+  const sheetRows=Object.keys(linhas).sort((a,b)=>a-b).map(r=>
+    `<row r="${r}">`+linhas[r].sort((a,b)=>a[0].localeCompare(b[0])).map(([,xml])=>xml).join('')+'</row>').join('');
+  const arquivos={
+    '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+    '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Romaneio" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      +'<numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/></numFmts>'
+      +'<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="16"/><color rgb="FFF97316"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
+      +'<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1A2033"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE7D6"/></patternFill></fill></fills>'
+      +'<borders count="2"><border/><border><left style="thin"><color rgb="FFB6C0D6"/></left><right style="thin"><color rgb="FFB6C0D6"/></right><top style="thin"><color rgb="FFB6C0D6"/></top><bottom style="thin"><color rgb="FFB6C0D6"/></bottom></border></borders>'
+      +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
+      +'<cellXfs count="8">'
+      +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+      +'<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>'
+      +'<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment horizontal="left"/></xf>'
+      +'<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="164" fontId="0" fillId="3" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+      +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
+      +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+    'xl/worksheets/sheet1.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+      +`<dimension ref="A1:E${linhaTotal}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="${linhaCab}" topLeftCell="A${linhaCab+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`
+      +'<cols><col min="1" max="1" width="38"/><col min="2" max="2" width="14"/><col min="3" max="5" width="16"/></cols>'
+      +`<sheetData>${sheetRows}</sheetData></worksheet>`
+  };
+  return zipSemCompressao(arquivos,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+/* ZIP mínimo (método stored, sem compressão) para empacotar o .xlsx */
+function zipSemCompressao(arquivos,tipo){
+  const enc=new TextEncoder();
+  const tabelaCRC=(()=>{ const t=[]; for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1; t[n]=c>>>0; } return t; })();
+  const crc32=bytes=>{ let c=0xFFFFFFFF; for(const b of bytes)c=tabelaCRC[(c^b)&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+  const partes=[],central=[]; let deslocamento=0;
+  const agora=new Date();
+  const horaDOS=((agora.getHours()<<11)|(agora.getMinutes()<<5)|(agora.getSeconds()>>1))&0xFFFF;
+  const dataDOS=(((Math.max(0,agora.getFullYear()-1980))<<9)|((agora.getMonth()+1)<<5)|agora.getDate())&0xFFFF;
+  Object.entries(arquivos).forEach(([nome,conteudo])=>{
+    const nomeBytes=enc.encode(nome), dados=enc.encode(conteudo), crc=crc32(dados);
+    const local=new DataView(new ArrayBuffer(30));
+    local.setUint32(0,0x04034b50,true); local.setUint16(4,20,true); local.setUint16(6,0x0800,true);
+    local.setUint16(8,0,true); local.setUint16(10,horaDOS,true); local.setUint16(12,dataDOS,true);
+    local.setUint32(14,crc,true); local.setUint32(18,dados.length,true); local.setUint32(22,dados.length,true);
+    local.setUint16(26,nomeBytes.length,true); local.setUint16(28,0,true);
+    partes.push(new Uint8Array(local.buffer),nomeBytes,dados);
+    const cen=new DataView(new ArrayBuffer(46));
+    cen.setUint32(0,0x02014b50,true); cen.setUint16(4,20,true); cen.setUint16(6,20,true); cen.setUint16(8,0x0800,true);
+    cen.setUint16(10,0,true); cen.setUint16(12,horaDOS,true); cen.setUint16(14,dataDOS,true);
+    cen.setUint32(16,crc,true); cen.setUint32(20,dados.length,true); cen.setUint32(24,dados.length,true);
+    cen.setUint16(28,nomeBytes.length,true); cen.setUint32(42,deslocamento,true);
+    central.push(new Uint8Array(cen.buffer),nomeBytes);
+    deslocamento+=30+nomeBytes.length+dados.length;
+  });
+  const tamanhoCentral=central.reduce((s,p)=>s+p.length,0);
+  const fim=new DataView(new ArrayBuffer(22));
+  fim.setUint32(0,0x06054b50,true);
+  fim.setUint16(8,Object.keys(arquivos).length,true); fim.setUint16(10,Object.keys(arquivos).length,true);
+  fim.setUint32(12,tamanhoCentral,true); fim.setUint32(16,deslocamento,true);
+  return new Blob([...partes,...central,new Uint8Array(fim.buffer)],{type:tipo});
+}
+function baixarExcelAtual(){
+  if(!atual.itens.length){toast('Adicione itens antes de gerar o Excel.',true);return;}
+  const rom=romAtualObj();
+  baixarBlob(gerarXLSXBlob(rom,atual.itens),nomeArquivoExcel(rom));
+  toast('Excel gerado: '+nomeArquivoExcel(rom));
 }
 function textoRomaneio(rom,itens,whats=false){
   const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade||''}${i.usa_m2?` — ${fmtMedida(i.altura)} x ${fmtMedida(i.largura)} · soma ${fmtMedida((+i.altura||0)+(+i.largura||0))}`:''}`).join('\n');
