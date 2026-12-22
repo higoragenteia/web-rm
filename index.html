@@ -289,7 +289,7 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
             <button class="btn primary" onclick="emailAtual()">✉ Enviar por e-mail</button>
             <button class="btn" onclick="imprimirAtual()">🖨 Imprimir</button>
             <button class="btn" onclick="baixarExcelAtual()">⬇ Baixar Excel</button>
-            <div class="send-note">Imprimir abre a tela de impressão com as 2 vias na mesma folha. Baixar Excel e salvar geram o arquivo .xlsx editável. WhatsApp compartilha o Excel quando o aparelho permite; senão baixa o Excel e abre o WhatsApp para anexar. E-mail abre o Gmail preenchido e baixa o Excel para anexar.</div>
+            <div class="send-note">Imprimir abre a tela de impressão com as 2 vias na mesma folha. Baixar Excel gera o arquivo .xlsx editável. Salvar só guarda no histórico, sem baixar nada. WhatsApp compartilha o Excel quando o aparelho permite; senão baixa o Excel e abre o WhatsApp para anexar. E-mail abre o Gmail preenchido e baixa o Excel para anexar.</div>
             <button class="btn" onclick="salvarRomaneio('rascunho')">💾 Salvar rascunho</button>
             <button class="btn danger" onclick="limparRomaneio()">🗑 Limpar Romaneio</button>
             <button class="btn primary" onclick="salvarRomaneio('finalizado')">✓ Finalizar Romaneio</button>
@@ -829,9 +829,7 @@ async function salvarRomaneio(situacao){
     const salvo=await DB.salvarRomaneio({id:atual.id,numero,obra,cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO(),situacao},atual.itens);
     atual.id=salvo.id; atual.numero=salvo.numero; $('#romNumeroInput').value=numeroRM(salvo.numero);
     romaneios=await DB.romaneios(); renderItens(); renderRomStats(); renderDashboard(); renderHistorico();
-    const romSalvo={...romAtualObj(),numero:salvo.numero,situacao};
-    baixarExcel(romSalvo,atual.itens);
-    toast(`Romaneio ${numeroRM(salvo.numero)} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m². Excel baixado: ${nomeArquivoExcel(romSalvo)}`);
+    toast(`Romaneio ${numeroRM(salvo.numero)} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m².`);
     return salvo;
   }catch(e){ toast('Erro ao salvar: '+(e.message||e),true); }
 }
