@@ -81,8 +81,8 @@ label{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);text
 .ac-item .desc{color:#6b7280;font-size:13px}
 .ac-item.new{color:var(--purple);font-weight:800}
 /* table */
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:760px}
+.table-wrap{overflow-x:hidden}
+table{width:100%;border-collapse:collapse;min-width:0}
 th{text-align:left;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:12px 10px;border-bottom:1px solid var(--line)}
 td{padding:13px 10px;border-bottom:1px solid #1e2740;font-size:15px;vertical-align:middle}
 tr:hover td{background:#171e31}
@@ -134,7 +134,7 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 .assinados-intro{color:var(--muted);font-size:14px;margin:-6px 0 16px;line-height:1.5}
 /* Dentro da pasta: lista compacta p/ muitos romaneios (ex.: 100), em
    ordem de numeração, com o arquivo Excel e o renomear de cada RM. */
-#assinadosTabela table{min-width:940px}
+#assinadosTabela table{min-width:0}
 #assinadosTabela th{padding:9px 8px}
 #assinadosTabela td{padding:8px;font-size:14px}
 #assinadosTabela .btn.sm{padding:7px 9px;font-size:12px}
@@ -163,7 +163,7 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 .hist-mes-titulo .fcount{color:var(--muted);font-size:14px;font-weight:400;text-transform:none}
 .empty{color:var(--muted);text-align:center;padding:36px 10px;font-size:15px}
 /* itens em grade tipo Excel: células editáveis com navegação por teclado */
-.sheet-table{min-width:1180px;border:1px solid var(--line);border-collapse:separate;border-spacing:0}
+.sheet-table{min-width:0;border:1px solid var(--line);border-collapse:separate;border-spacing:0}
 .sheet-table th{background:#1a2033;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:center;padding:8px 6px}
 .sheet-table th .col-letter{display:block;font-size:10px;color:#c4b5fd;letter-spacing:1px}
 .sheet-table td{padding:0;border-right:1px solid #1e2740;border-bottom:1px solid #1e2740;background:#0f1422}
@@ -267,6 +267,114 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:560px){
   #view-romaneio .actions-col{grid-template-columns:minmax(0,1fr)}
   #view-romaneio .grid-3>div{grid-column:span 12!important}
+}
+/* projeto inteiro: nenhuma tela/tabela/grade/modal rola para o lado;
+   tudo se ajusta e cabe na largura disponível */
+html,body{width:100%;max-width:100%;overflow-x:clip}
+#appView,.main,.view,.panel,.card,.modal,.modal-bg,.topbar,.toolbar,.folder-grid,.pasta-assinados,.importar-pastas{min-width:0;max-width:100%}
+img,video,iframe,canvas,svg{max-width:100%}
+input,select,textarea{min-width:0;max-width:100%}
+.btn,.chip{max-width:100%;white-space:normal;text-align:center;overflow-wrap:anywhere}
+.topbar>*{min-width:0}
+.topbar h1{font-size:clamp(24px,3vw,30px);overflow-wrap:anywhere}
+.user-chip{min-width:0;max-width:100%}
+.user-chip>div{min-width:0;overflow-wrap:anywhere}
+.nav-item{white-space:normal;overflow-wrap:anywhere}
+.cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.grid-editor{grid-template-columns:minmax(0,1fr) 300px}
+.card,.panel,.folder{min-width:0}
+.stat .value{overflow-wrap:anywhere}
+.summary-row{gap:12px;min-width:0}
+.summary-row>span,.summary-row>b{min-width:0;overflow-wrap:anywhere}
+.toolbar>*{min-width:0;max-width:100%}
+.toolbar .grow{flex:1 1 220px;min-width:min(220px,100%)}
+.toolbar select{flex:0 1 auto}
+.toolbar>div[style]{flex:0 1 auto}
+.folder-grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
+.folder .fname,.folder .fcliente,.folder .fcount,.pasta-assinados .fname,.pasta-assinados .fcount{overflow-wrap:anywhere}
+.pasta-assinados>*{min-width:0}
+.pasta-assinados .acoes{max-width:100%}
+.pasta-assinados .acoes .campo-rm{width:min(170px,100%);flex:0 1 170px}
+.importar-pastas .acoes .btn{flex:0 1 auto}
+.importar-resultado ul{overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere}
+.ac-item>*{min-width:0}
+.ac-item .name,.ac-item .desc{overflow-wrap:anywhere}
+.table-wrap{width:100%;max-width:100%;overflow-x:hidden}
+.table-wrap table{width:100%;max-width:100%;min-width:0;table-layout:fixed}
+.table-wrap th,.table-wrap td{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.table-wrap td[style]{white-space:normal!important}
+.table-wrap td .thumb{width:min(46px,100%);height:auto;aspect-ratio:1}
+.badge{white-space:normal;text-align:center;overflow-wrap:anywhere}
+#histMeses th:nth-child(1){width:10%}#histMeses th:nth-child(2){width:10%}
+#histMeses th:nth-child(3){width:15%}#histMeses th:nth-child(4){width:13%}
+#histMeses th:nth-child(5){width:6%}#histMeses th:nth-child(6){width:9%}
+#histMeses th:nth-child(7){width:11%}#histMeses th:nth-child(8){width:9%}
+#histMeses th:nth-child(9){width:17%}
+#view-catalogo th:nth-child(1){width:10%}#view-catalogo th:nth-child(2){width:30%}
+#view-catalogo th:nth-child(3){width:18%}#view-catalogo th:nth-child(4){width:10%}
+#view-catalogo th:nth-child(5){width:9%}#view-catalogo th:nth-child(6){width:11%}
+#view-catalogo th:nth-child(7){width:12%}
+#assinadosTabela table{min-width:0}
+#assinadosTabela th:nth-child(1){width:16%}#assinadosTabela th:nth-child(2){width:24%}
+#assinadosTabela th:nth-child(3){width:18%}#assinadosTabela th:nth-child(4){width:15%}
+#assinadosTabela th:nth-child(5){width:27%}
+.assinado-rm,.assinado-excel{flex-wrap:wrap;white-space:normal;min-width:0;max-width:100%}
+.assinado-excel .arquivo{overflow-wrap:anywhere;word-break:break-all}
+.assinado-acoes{min-width:0;max-width:100%}
+.assinado-acoes .btn{flex:1 1 92px}
+.foto-assinado-thumb,.pdf-assinado-thumb{max-width:100%}
+.scan-actions .btn{min-width:min(150px,100%)}
+.modal{overflow-x:hidden}
+.modal>*{min-width:0;max-width:100%}
+.modal .btn{flex:1 1 130px}
+.toast{max-width:calc(100vw - 32px);overflow-wrap:anywhere;text-align:center}
+@media(max-width:1120px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-4,.grid-5{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){
+  .grid-2{grid-template-columns:minmax(0,1fr)}
+  .table-wrap th,.table-wrap td{padding:9px 6px;font-size:13px}
+  #assinadosTabela th,#assinadosTabela td{padding:8px 5px;font-size:13px}
+  .pasta-assinados .acoes{margin-left:0}
+}
+@media(max-width:560px){
+  .panel{padding:16px}
+  .card{padding:16px}
+  .stat .value{font-size:27px}
+  .grid-3,.grid-4,.grid-5{grid-template-columns:minmax(0,1fr)}
+  .toolbar select,.toolbar>div[style]{flex:1 1 150px}
+  .toolbar .chip{flex:1 1 auto}
+  .folder-grid{grid-template-columns:minmax(0,1fr)}
+  .pasta-assinados{padding:16px}
+  .pasta-assinados .acoes{width:100%}
+  .pasta-assinados .acoes .campo-rm{flex:1 1 100%}
+  .pasta-assinados .acoes .btn{flex:1 1 130px}
+  .table-wrap th,.table-wrap td{padding:7px 4px;font-size:11px}
+  #assinadosTabela th,#assinadosTabela td{padding:7px 4px;font-size:11px}
+  .table-wrap .btn.sm{padding:6px 7px;font-size:11px}
+  .table-wrap .icon-btn{padding:4px 2px;font-size:15px}
+  .badge{padding:3px 7px;font-size:11px}
+  .modal-bg{padding:10px}
+  .modal{padding:20px}
+  .scan-actions .btn{flex:1 1 130px}
+  #view-romaneio .sheet-table th:nth-child(1),#view-romaneio .sheet-table td:nth-child(1){width:3.5%}
+  #view-romaneio .sheet-table th:nth-child(2),#view-romaneio .sheet-table td:nth-child(2){width:7%}
+  #view-romaneio .sheet-table th:nth-child(3),#view-romaneio .sheet-table td:nth-child(3){width:8%}
+  #view-romaneio .sheet-table th:nth-child(4),#view-romaneio .sheet-table td:nth-child(4){width:22%}
+  #view-romaneio .sheet-table th:nth-child(5),#view-romaneio .sheet-table td:nth-child(5),
+  #view-romaneio .sheet-table th:nth-child(6),#view-romaneio .sheet-table td:nth-child(6){width:9%}
+  #view-romaneio .sheet-table th:nth-child(7),#view-romaneio .sheet-table td:nth-child(7){width:7%}
+  #view-romaneio .sheet-table th:nth-child(8),#view-romaneio .sheet-table td:nth-child(8){width:8%}
+  #view-romaneio .sheet-table th:nth-child(9),#view-romaneio .sheet-table td:nth-child(9){width:11%}
+  #view-romaneio .sheet-table th:nth-child(10),#view-romaneio .sheet-table td:nth-child(10){width:5%}
+  #view-romaneio .sheet-table th:nth-child(11),#view-romaneio .sheet-table td:nth-child(11){width:10.5%}
+  #view-romaneio .sheet-box{font-size:10px;padding:7px 1px}
+  #view-romaneio .sheet-box.loc,#view-romaneio .sheet-box.item{padding-left:3px}
 }
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#052e16;color:#bbf7d0;border:1px solid #166534;padding:14px 22px;border-radius:12px;font-weight:700;z-index:200;transition:.25s;opacity:0}
 .toast.show{transform:translateX(-50%);opacity:1}
