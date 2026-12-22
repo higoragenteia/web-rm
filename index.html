@@ -60,12 +60,19 @@ label{font-size:12px;font-weight:700;letter-spacing:.4px;color:var(--muted);text
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
 .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-5{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
 .actions-col{display:flex;flex-direction:column;gap:12px}
 .summary-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:15px}
 .summary-row.total{border:0;background:linear-gradient(135deg,#2a1b52,#1a2033);border-radius:12px;padding:16px;margin-top:12px}
 .summary-row.total b{font-size:24px;color:#c4b5fd}
 /* autocomplete */
 .ac-wrap{position:relative}
+.ac-field{display:flex;gap:8px;align-items:stretch}
+.ac-input-wrap{position:relative;flex:1;min-width:0}
+.ac-input-wrap input{padding-right:48px}
+.ac-arrow{position:absolute;right:4px;top:4px;bottom:4px;width:40px;border-radius:8px;background:var(--purple);color:#fff;font-size:20px;font-weight:900}
+.ac-arrow:hover{filter:brightness(1.15)}
+.send-note{color:var(--muted);font-size:13px;line-height:1.55;margin-top:4px}
 .ac-list{position:absolute;left:0;right:0;top:calc(100% + 6px);background:#fff;color:#111827;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:50;overflow:hidden;display:none;max-height:340px;overflow-y:auto}
 .ac-item{display:flex;align-items:center;gap:14px;padding:12px 16px;cursor:pointer;border-bottom:1px solid #eef2f7}
 .ac-item:hover,.ac-item.sel{background:#ede9fe}
@@ -109,6 +116,14 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 .hist-mes-titulo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900;margin-bottom:10px;text-transform:capitalize}
 .hist-mes-titulo .fcount{color:var(--muted);font-size:14px;font-weight:400;text-transform:none}
 .empty{color:var(--muted);text-align:center;padding:36px 10px;font-size:15px}
+/* itens tipo planilha: caixinhas editáveis */
+.sheet-table{min-width:680px}
+.sheet-box{width:118px;text-align:center;font-weight:800;padding:9px 8px;border:2px solid var(--purple);background:#0f1422;border-radius:8px}
+.sheet-box.qtd{width:92px}
+.sheet-box.soma{border-color:var(--line);color:#c4b5fd}
+.sheet-box:disabled{opacity:.55;border-color:var(--line);cursor:not-allowed}
+.sheet-total{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:16px;font-weight:900;font-size:18px}
+.sheet-total input{width:180px;text-align:center;font-size:20px;font-weight:900;color:var(--orange);border:2px solid var(--orange);background:#0f1422;border-radius:8px;padding:10px 8px}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#052e16;color:#bbf7d0;border:1px solid #166534;padding:14px 22px;border-radius:12px;font-weight:700;z-index:200;transition:.25s;opacity:0}
 .toast.show{transform:translateX(-50%);opacity:1}
 .toast.err{background:#2a1420;color:#fecaca;border-color:#7f1d1d}
@@ -127,26 +142,28 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
   .nav-item{flex-direction:column;gap:4px;font-size:11px;padding:9px 10px;white-space:nowrap}
   .main{padding:20px 16px 110px}
   .cards{grid-template-columns:1fr 1fr}
-  .grid-editor,.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .grid-editor,.grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:1fr}
 }
 /* impressão A4 */
 @media print{
   body{background:#fff}
   #appView,#loginView,.toast,.modal-bg{display:none!important}
   #printArea{display:block;color:#111;font-family:Arial,sans-serif}
-  @page{size:A4;margin:14mm}
+  @page{size:A4;margin:10mm}
 }
-.print-doc .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #111;padding-bottom:12px;margin-bottom:16px}
-.print-doc h1{font-size:30px;letter-spacing:2px}
+.print-doc{height:132mm;overflow:hidden;box-sizing:border-box;padding:2mm 0}
+.print-doc .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #111;padding-bottom:7px;margin-bottom:8px}
+.print-doc h1{font-size:26px;letter-spacing:2px}
 .print-doc table{min-width:0}
-.print-doc th,.print-doc td{color:#111;border-bottom:1px solid #ccc;padding:8px 6px;font-size:13px}
-.print-doc .totals{margin-top:16px;text-align:right;font-size:16px}
-.print-doc .totals .grand{font-size:22px;font-weight:900}
-.print-doc .foot{margin-top:36px;display:flex;justify-content:space-between;font-size:12px;color:#444}
-.print-doc .via{display:inline-block;border:2px solid #111;border-radius:8px;padding:4px 14px;font-size:15px;font-weight:900;letter-spacing:2px;margin-top:8px}
-.print-doc .assinatura{margin-top:48px;font-size:13px;color:#111}
-.print-doc .assinatura .linha{display:inline-block;border-bottom:1px solid #111;min-width:320px}
-.print-doc + .print-doc{page-break-before:always}
+.print-doc th,.print-doc td{color:#111;border-bottom:1px solid #ccc;padding:4px 6px;font-size:12px}
+.print-doc .totals{margin-top:8px;text-align:right;font-size:14px}
+.print-doc .totals .grand{display:inline-block;border:2px solid #111;border-radius:8px;padding:6px 14px;font-size:20px;font-weight:900;margin-left:10px}
+.print-doc .foot{margin-top:10px;display:flex;justify-content:space-between;font-size:11px;color:#444}
+.print-doc .via{display:inline-block;border:2px solid #111;border-radius:8px;padding:3px 12px;font-size:14px;font-weight:900;letter-spacing:2px;margin-top:6px}
+.print-doc .assinatura{margin-top:20px;font-size:12px;color:#111}
+.print-doc .assinatura .linha{display:inline-block;border-bottom:1px solid #111;min-width:300px}
+.print-cut{height:9mm;display:flex;align-items:center;gap:10px;color:#555;font-size:11px}
+.print-cut:before,.print-cut:after{content:'';flex:1;border-top:2px dashed #777}
 </style>
 </head>
 <body>
@@ -210,48 +227,37 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
         <div>
           <div class="panel">
             <h2>▤ Dados do romaneio <span id="romNumero" style="color:var(--purple2)"></span></h2>
-            <div class="grid-3">
+            <div class="grid-5">
               <div><label>Obra / destino *</label><input id="romObra" placeholder="Selecione ou digite a obra" list="obrasList" autocomplete="off"><datalist id="obrasList"></datalist></div>
+              <div><label>Cliente</label><input id="romCliente" placeholder="Cliente da obra"></div>
               <div><label>Responsável</label><input id="romResponsavel" placeholder="Ex.: Iran"></div>
+              <div><label>Motorista</label><input id="romMotorista" placeholder="Nome do motorista"></div>
               <div><label>Data</label><input id="romData" type="date"></div>
             </div>
           </div>
           <div class="panel">
             <h2>＋ Adicionar item</h2>
-            <div class="grid-2">
-              <div class="ac-wrap">
-                <label>Material (digite para buscar)</label>
-                <input id="acInput" placeholder="Ex.: perfil de alumínio" autocomplete="off">
-                <div class="ac-list" id="acList"></div>
-                <div id="acSelected" style="margin-top:10px;color:var(--muted);font-size:14px"></div>
-              </div>
-              <div>
-                <label>Quantidade</label>
-                <div class="qty-ctrl">
-                  <button type="button" onclick="stepQty(-1)">−</button>
-                  <input id="itemQtd" type="text" inputmode="decimal" value="1">
-                  <button type="button" onclick="stepQty(1)">+</button>
-                  <select id="itemUnidade" style="width:110px"></select>
+            <div class="ac-wrap">
+              <label>Material</label>
+              <div class="ac-field">
+                <div class="ac-input-wrap">
+                  <input id="acInput" placeholder="Selecione o material ou digite para buscar" autocomplete="off" aria-label="Material">
+                  <button type="button" class="ac-arrow" id="acArrow" title="Mostrar materiais cadastrados" aria-label="Mostrar materiais cadastrados">▾</button>
                 </div>
+                <select id="acCategoria" title="Filtrar por categoria" style="width:210px"><option value="">Todas as categorias</option></select>
               </div>
+              <div class="ac-list" id="acList"></div>
+              <div id="acSelected" style="margin-top:10px;color:var(--muted);font-size:14px">Clique na setinha para ver os materiais cadastrados. Ao selecionar, abre uma linha nova na planilha para preencher quantidade e medidas.</div>
             </div>
-            <div id="medidasBox" style="display:none;margin-top:16px">
-              <div class="grid-4">
-                <div><label>Altura</label><input id="itemAltura" type="text" inputmode="decimal" placeholder="0,80"></div>
-                <div><label>Largura</label><input id="itemLargura" type="text" inputmode="decimal" placeholder="0,20"></div>
-                <div><label>Medidas em</label><select id="itemMedidaUn"><option value="m">Metros (m)</option><option value="cm">Centímetros (cm)</option></select></div>
-                <div><label>M² da linha</label><input id="itemM2Preview" readonly value="0,00 m²" style="font-weight:900;color:#c4b5fd"></div>
-              </div>
-            </div>
-            <button class="btn primary block" style="margin-top:18px" id="addItemBtn">+ Adicionar ao Romaneio</button>
           </div>
           <div class="panel">
             <h2>☰ Itens do Romaneio</h2>
-            <div class="table-wrap"><table>
-              <thead><tr><th>Item</th><th>Descrição</th><th>Quantidade</th><th>Unidade</th><th>Altura</th><th>Largura</th><th>M² unit.</th><th>M² total</th><th>Ações</th></tr></thead>
+            <div class="table-wrap"><table class="sheet-table">
+              <thead><tr><th>Item</th><th>Qtd.</th><th>Medida 1</th><th>Medida 2</th><th>Soma</th><th>Ações</th></tr></thead>
               <tbody id="itensBody"></tbody>
             </table></div>
             <div class="empty" id="itensEmpty">Nenhum item ainda. Busque um material acima e adicione.</div>
+            <div class="sheet-total"><span>TOTAL m²</span><input id="sheetTotalM2" readonly value="0,00 m²" aria-label="Total de metros quadrados do romaneio"></div>
           </div>
         </div>
         <div>
@@ -259,12 +265,13 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
             <h2>▦ Resumo do Romaneio</h2>
             <div class="summary-row"><span>Itens</span><b id="sumItens">0</b></div>
             <div class="summary-row"><span>Quantidade Total</span><b id="sumQtd">0 un.</b></div>
-            <div class="summary-row total"><span>M² Total</span><b id="sumM2">0,00 m²</b></div>
           </div>
           <div class="actions-col">
-            <button class="btn primary" onclick="imprimirAtual()">🖨 Imprimir Romaneio</button>
-            <button class="btn green" onclick="whatsappAtual()">✆ Enviar pelo WhatsApp</button>
-            <button class="btn" onclick="imprimirAtual()">⬇ Exportar PDF</button>
+            <button class="btn green" onclick="whatsappAtual()">✆ Enviar no WhatsApp</button>
+            <button class="btn primary" onclick="emailAtual()">✉ Enviar por e-mail</button>
+            <button class="btn" onclick="imprimirAtual()">🖨 Imprimir / PDF</button>
+            <button class="btn" onclick="baixarPDFAtual()">⬇ Baixar PDF</button>
+            <div class="send-note">WhatsApp: compartilha o PDF quando o aparelho permite; senão baixa o PDF e abre o WhatsApp para anexar. E-mail: abre o Gmail preenchido e baixa o PDF para anexar.</div>
             <button class="btn" onclick="salvarRomaneio('rascunho')">💾 Salvar rascunho</button>
             <button class="btn danger" onclick="limparRomaneio()">🗑 Limpar Romaneio</button>
             <button class="btn primary" onclick="salvarRomaneio('finalizado')">✓ Finalizar Romaneio</button>
@@ -388,6 +395,7 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
       <button class="btn" onclick="fecharModal('verModal')">Fechar</button>
       <button class="btn primary" id="verImprimir">🖨 Imprimir / PDF</button>
       <button class="btn green" id="verWhats">✆ WhatsApp</button>
+      <button class="btn primary" id="verEmail">✉ E-mail</button>
       <button class="btn" id="verEditar">Editar</button>
       <button class="btn primary" id="verDuplicar">⧉ Duplicar romaneio</button>
       <button class="btn green" id="verFoto">📷 Foto do assinado</button>
@@ -414,6 +422,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 function parseNum(v){ if(v==null) return 0; const n=parseFloat(String(v).trim().replace(/\./g,'').replace(',','.')); return isNaN(n)?0:n; }
 function fmt(n,d=2){ return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}); }
 function fmtQtd(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:3}); }
+function fmtMedida(n){ return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:3}); }
 function round2(n){ return Math.round((Number(n)+Number.EPSILON)*100)/100; }
 /* M² da linha = altura × largura × quantidade (medidas em metros) */
 function m2Linha(altura,largura,quantidade){ return round2((altura||0)*(largura||0)*(quantidade||0)); }
@@ -445,7 +454,17 @@ const SEED_MATERIAIS=[
  ['Roldana','Roldana de correr','Ferragens','un',false],['Puxador','Puxador de porta/janela','Ferragens','un',false],
  ['Vidro temperado 8mm','Vidro temperado','Vidros','m²',true],['Vidro comum','Vidro comum','Vidros','m²',true],
  ['Maxim-ar','Janela maxim-ar','Esquadrias','un',true],['Placa de ACM','Placa de ACM','Esquadrias','m²',true],
- ['Acessório de montagem','Acessórios diversos','Acessórios','un',false],['Ferragem','Ferragens diversas','Ferragens','un',false]
+ ['Acessório de montagem','Acessórios diversos','Acessórios','un',false],['Ferragem','Ferragens diversas','Ferragens','un',false],
+ ['Marco de alumínio','Marco de alumínio','Esquadrias','un',true],['Folha de porta','Folha de porta','Esquadrias','un',true],
+ ['Folha de janela','Folha de janela','Esquadrias','un',true],['Perfil U','Perfil U de alumínio','Perfis','un',false],
+ ['Perfil tubular','Perfil tubular de alumínio','Perfis','un',false],['Perfil de varanda','Perfil de varanda','Perfis','un',false],
+ ['Trilho superior','Trilho superior de correr','Perfis','un',false],['Trilho inferior','Trilho inferior de correr','Perfis','un',false],
+ ['Fechadura externa','Fechadura externa','Ferragens','un',false],['Fechadura interna','Fechadura interna','Ferragens','un',false],
+ ['Dobradiça de alumínio','Dobradiça de alumínio','Ferragens','un',false],['Roldana dupla','Roldana dupla de correr','Ferragens','un',false],
+ ['Puxador de alumínio','Puxador de alumínio','Ferragens','un',false],['Vidro temperado 6mm','Vidro temperado','Vidros','m²',true],
+ ['Vidro temperado 10mm','Vidro temperado','Vidros','m²',true],['Vidro laminado 8mm','Vidro laminado','Vidros','m²',true],
+ ['Parafuso','Parafuso de montagem','Acessórios','un',false],['Rebite','Rebite de alumínio','Acessórios','un',false],
+ ['Silicone','Silicone de vedação','Borrachas e vedações','un',false],['Bucha','Bucha de fixação','Acessórios','un',false]
 ].map((m,i)=>({id:'seed-'+i,nome:m[0],descricao:m[1],categoria:m[2],unidade:m[3],usa_m2:m[4],medidas:m[4]?'altura+largura':'',imagem:'',ativo:true}));
 const SEED_CATEGORIAS=['Perfis','Esquadrias','Vidros','Ferragens','Acessórios','Borrachas e vedações','Geral'];
 const SEED_UNIDADES=['un','m²','m','kg','cx','par'];
@@ -453,7 +472,10 @@ const SEED_UNIDADES=['un','m²','m','kg','cx','par'];
 const localDB={
   read(){ try{return JSON.parse(localStorage.getItem('webrm-db'))}catch(e){return null} },
   write(db){ localStorage.setItem('webrm-db',JSON.stringify(db)); },
-  init(){ let db=this.read(); if(!db){ db={materiais:SEED_MATERIAIS,categorias:SEED_CATEGORIAS.map((nome,i)=>({id:'cat-'+i,nome,ativo:true})),unidades:SEED_UNIDADES.map((sigla,i)=>({id:'un-'+i,sigla,nome:sigla,ativo:true})),romaneios:[],itens:[],seq:0}; this.write(db);} return db; }
+  init(){ let db=this.read(); if(!db){ db={materiais:SEED_MATERIAIS,categorias:SEED_CATEGORIAS.map((nome,i)=>({id:'cat-'+i,nome,ativo:true})),unidades:SEED_UNIDADES.map((sigla,i)=>({id:'un-'+i,sigla,nome:sigla,ativo:true})),romaneios:[],itens:[],seq:0}; this.write(db);}
+    else{ const faltam=SEED_MATERIAIS.filter(m=>!db.materiais.some(x=>norm(x.nome)===norm(m.nome)));
+      if(faltam.length){db.materiais.push(...faltam); this.write(db);} }
+    return db; }
 };
 
 const DB={
@@ -475,7 +497,7 @@ const DB={
       return data.map(r=>({...r,itens:(r.romaneio_itens||[]).sort((a,b)=>a.ordem-b.ordem)}));}
     const db=localDB.init(); return db.romaneios.slice().sort((a,b)=>b.numero-a.numero).map(r=>({...r,itens:db.itens.filter(i=>i.romaneio_id===r.id)})); },
   async salvarRomaneio(rom,itens){
-    const payload={obra:rom.obra,responsavel:rom.responsavel,data:rom.data,situacao:rom.situacao,total_quantidades:totalQtd(itens),total_m2:totalM2(itens),atualizado_em:new Date().toISOString()};
+    const payload={obra:rom.obra,cliente:rom.cliente||'',responsavel:rom.responsavel,motorista:rom.motorista||'',data:rom.data,situacao:rom.situacao,total_quantidades:totalQtd(itens),total_m2:totalM2(itens),atualizado_em:new Date().toISOString()};
     if(sb){
       let salvo;
       if(rom.id){const{data,error}=await sb.from('romaneios').update(payload).eq('id',rom.id).select().single(); if(error)throw error; salvo=data;
@@ -524,7 +546,7 @@ const DB={
     const categorias=(dados.categorias||[]).map(c=>({...(uuidOk(c.id)?{id:c.id}:{}),nome:c.nome,ativo:c.ativo!==false}));
     const unidades=(dados.unidades||[]).map(u=>({...(uuidOk(u.id)?{id:u.id}:{}),sigla:u.sigla,nome:u.nome||u.sigla,ativo:u.ativo!==false}));
     const romaneios=(dados.romaneios||[]).map(r=>{ const id=uuidOk(r.id)?r.id:novoId(); mapRom[r.id]=id;
-      return {id,numero:r.numero,obra:r.obra||'',responsavel:r.responsavel||'',data:r.data||hojeISO(),situacao:r.situacao==='finalizado'?'finalizado':'rascunho',total_quantidades:r.total_quantidades||0,total_m2:r.total_m2||0,observacoes:r.observacoes||'',foto_assinado:r.foto_assinado||null,criado_por:null}; });
+      return {id,numero:r.numero,obra:r.obra||'',cliente:r.cliente||'',responsavel:r.responsavel||'',motorista:r.motorista||'',data:r.data||hojeISO(),situacao:r.situacao==='finalizado'?'finalizado':'rascunho',total_quantidades:r.total_quantidades||0,total_m2:r.total_m2||0,observacoes:r.observacoes||'',foto_assinado:r.foto_assinado||null,criado_por:null}; });
     const itens=(dados.itens||[]).filter(i=>mapRom[i.romaneio_id]).map(i=>({...(uuidOk(i.id)?{id:i.id}:{}),romaneio_id:mapRom[i.romaneio_id],material_id:mapMat[i.material_id]||null,nome:i.nome,descricao:i.descricao||'',categoria:i.categoria||'',unidade:i.unidade||'un',usa_m2:!!i.usa_m2,imagem:i.imagem||'',quantidade:i.quantidade||1,altura:i.usa_m2?(i.altura??null):null,largura:i.usa_m2?(i.largura??null):null,m2_linha:i.m2_linha||0,ordem:i.ordem||0}));
     // limpa na ordem das dependências e reinsere o backup
     for(const t of ['romaneio_itens','romaneios','materiais','categorias','unidades']){
@@ -545,6 +567,11 @@ let materiais=[],categorias=[],unidades=[],romaneios=[];
 let atual={id:null,numero:null,itens:[]};
 let materialSelecionado=null, editandoItem=-1, periodoHist='todos';
 const OBRAS_GVG=['CONCEPT PINA','CASA BOA VIAGEM','CASA MAR','TIVO STUDIO','PIAZZA','MIRAGE','CASA MOSER','AYMÊ','EVOKE','VILA CONVIDA','WAVE','NATURÊ','EDF RUY CARNEIRO'];
+const OBRAS_CLIENTES={'CONCEPT PINA':'MOURA DUBEUX','MIRAGE':'MOURA DUBEUX','CASA MOSER':'MOURA DUBEUX','AYMÊ':'MOURA DUBEUX','WAVE':'MOURA DUBEUX','EDF RUY CARNEIRO':'MOURA DUBEUX','CASA BOA VIAGEM':'CASA ORANGE','CASA MAR':'CASA ORANGE','PIAZZA':'CASA ORANGE','TIVO STUDIO':'CONSTRUTORA CARRILHO','EVOKE':'ODEBRECHT','VILA CONVIDA':'TECLA','NATURÊ':'DUE INCORPORADORA'};
+function clienteDaObra(obra){ const chave=Object.keys(OBRAS_CLIENTES).find(o=>norm(o)===norm((obra||'').trim())); return chave?OBRAS_CLIENTES[chave]:''; }
+function preencherClienteDaObra(){ const cliente=clienteDaObra($('#romObra').value); if(cliente)$('#romCliente').value=cliente; }
+$('#romObra').addEventListener('input',preencherClienteDaObra);
+$('#romObra').addEventListener('change',preencherClienteDaObra);
 const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Gerador de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Histórico de Romaneios','Todos os documentos salvos'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
 
 function setView(v){
@@ -567,10 +594,12 @@ async function carregarTudo(){
 function preencherSelects(){
   const cats=categorias.filter(c=>c.ativo!==false).map(c=>c.nome);
   $('#catCategoria').innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  const acCatAtual=$('#acCategoria').value;
+  $('#acCategoria').innerHTML='<option value="">Todas as categorias</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+  $('#acCategoria').value=acCatAtual;
   $('#matCategoria').innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join('');
   const uns=unidades.filter(u=>u.ativo!==false).map(u=>u.sigla);
   $('#matUnidade').innerHTML=uns.map(u=>`<option>${esc(u)}</option>`).join('');
-  $('#itemUnidade').innerHTML=uns.map(u=>`<option>${esc(u)}</option>`).join('');
 }
 
 /* ================= dashboard ================= */
@@ -597,81 +626,81 @@ function renderDashboard(){
 /* ================= autocomplete ================= */
 const acInput=$('#acInput'), acList=$('#acList');
 function norm(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
-acInput.addEventListener('input',()=>{
-  materialSelecionado=null; $('#acSelected').textContent=''; atualizarMedidasBox();
+function mostrarSugestoes(){
   const q=norm(acInput.value.trim());
-  if(!q){acList.style.display='none';return;}
-  const achados=materiais.filter(m=>m.ativo!==false&&(norm(m.nome).includes(q)||norm(m.descricao).includes(q)||norm(m.categoria).includes(q))).slice(0,8);
+  const cat=$('#acCategoria').value;
+  const achados=materiais.filter(m=>m.ativo!==false&&(!cat||m.categoria===cat)&&(!q||norm(m.nome).includes(q)||norm(m.descricao).includes(q)||norm(m.categoria).includes(q)));
   acList.innerHTML=achados.map(m=>`<div class="ac-item" data-id="${m.id}">
       ${m.imagem?`<img class="thumb" src="${esc(m.imagem)}" alt="">`:'<div class="thumb">▦</div>'}
       <div><div class="name">${esc(m.nome)}</div><div class="desc">${esc(m.descricao||m.categoria)} | ${esc(m.categoria)}${m.usa_m2?' · calcula M²':''}</div></div></div>`).join('')
-    +`<div class="ac-item new" data-novo="1">＋ Cadastrar novo material “${esc(acInput.value.trim())}”</div>`;
+    +(achados.length?'':'<div class="ac-item">Nenhum material encontrado'+(cat?' nesta categoria':'')+'.</div>')
+    +`<div class="ac-item new" data-novo="1">＋ Cadastrar novo material${q?' “'+esc(acInput.value.trim())+'”':''}</div>`;
   acList.style.display='block';
-  acList.querySelectorAll('.ac-item').forEach(el=>el.onclick=()=>{
+  acList.querySelectorAll('.ac-item[data-id],.ac-item[data-novo]').forEach(el=>el.onclick=()=>{
     if(el.dataset.novo){ acList.style.display='none'; abrirMaterial(null,acInput.value.trim(),true); return; }
     selecionarMaterial(materiais.find(m=>m.id===el.dataset.id));
   });
+}
+acInput.addEventListener('input',()=>{
+  materialSelecionado=null;
+  mostrarSugestoes();
 });
+acInput.addEventListener('focus',mostrarSugestoes);
+acInput.addEventListener('click',mostrarSugestoes);
+$('#acArrow').addEventListener('click',e=>{
+  e.stopPropagation();
+  if(acList.style.display==='block'){acList.style.display='none';return;}
+  acInput.focus(); mostrarSugestoes();
+});
+$('#acCategoria').addEventListener('change',mostrarSugestoes);
 document.addEventListener('click',e=>{ if(!e.target.closest('.ac-wrap'))acList.style.display='none'; });
 function selecionarMaterial(m){
-  materialSelecionado=m; acInput.value=m.nome; acList.style.display='none';
-  $('#acSelected').innerHTML=`Selecionado: <b style="color:var(--text)">${esc(m.nome)}</b> · ${esc(m.categoria)} · unidade ${esc(m.unidade)}${m.usa_m2?' · <b style="color:#c4b5fd">calcula M² (altura × largura)</b>':''}`;
-  $('#itemUnidade').value=m.unidade; atualizarMedidasBox(); atualizarPreviewM2();
-}
-function atualizarMedidasBox(){ $('#medidasBox').style.display=(materialSelecionado&&materialSelecionado.usa_m2)?'block':'none'; }
-function stepQty(d){ const el=$('#itemQtd'); el.value=fmtQtd(Math.max(0,parseNum(el.value)+d)); atualizarPreviewM2(); }
-function medidasAtuais(){
-  const un=$('#itemMedidaUn').value;
-  return {altura:paraMetros(parseNum($('#itemAltura').value),un),largura:paraMetros(parseNum($('#itemLargura').value),un)};
-}
-function atualizarPreviewM2(){
-  if(!materialSelecionado||!materialSelecionado.usa_m2)return;
-  const {altura,largura}=medidasAtuais();
-  $('#itemM2Preview').value=fmt(m2Linha(altura,largura,parseNum($('#itemQtd').value)))+' m²';
-}
-['itemQtd','itemAltura','itemLargura','itemMedidaUn'].forEach(id=>$('#'+id).addEventListener('input',atualizarPreviewM2));
-
-$('#addItemBtn').onclick=()=>{
-  if(!materialSelecionado){toast('Busque e selecione um material primeiro.',true);acInput.focus();return;}
-  const qtd=parseNum($('#itemQtd').value);
-  if(!(qtd>0)){toast('Informe uma quantidade maior que zero.',true);return;}
-  const {altura,largura}=medidasAtuais();
-  if(materialSelecionado.usa_m2&&(!(altura>0)||!(largura>0))){toast('Informe altura e largura para calcular o M².',true);return;}
-  const item={material_id:materialSelecionado.id,nome:materialSelecionado.nome,descricao:materialSelecionado.descricao||'',categoria:materialSelecionado.categoria,unidade:$('#itemUnidade').value,usa_m2:!!materialSelecionado.usa_m2,imagem:materialSelecionado.imagem||'',quantidade:qtd,altura:materialSelecionado.usa_m2?altura:null,largura:materialSelecionado.usa_m2?largura:null};
-  if(editandoItem>=0){atual.itens[editandoItem]=item;editandoItem=-1;$('#addItemBtn').textContent='+ Adicionar ao Romaneio';toast('Item atualizado.');}
-  else atual.itens.push(item);
+  if(!m)return;
+  materialSelecionado=m; acList.style.display='none';
+  const item={material_id:m.id,nome:m.nome,descricao:m.descricao||'',categoria:m.categoria,unidade:m.unidade||'un',usa_m2:!!m.usa_m2,imagem:m.imagem||'',quantidade:1,altura:null,largura:null};
+  atual.itens.push(item);
   renderItens();
-  acInput.value='';materialSelecionado=null;$('#acSelected').textContent='';$('#itemAltura').value='';$('#itemLargura').value='';atualizarMedidasBox();acInput.focus();
-};
+  acInput.value=''; materialSelecionado=null;
+  $('#acSelected').innerHTML=`<b style="color:var(--text)">${esc(m.nome)}</b> adicionado na planilha — preencha a quantidade${m.usa_m2?' e as medidas':''} na linha nova.`;
+  const campo=m.usa_m2?'altura':'quantidade';
+  const caixa=document.querySelector(`.sheet-box[data-idx="${atual.itens.length-1}"][data-campo="${campo}"]`);
+  if(caixa){caixa.focus();caixa.select();}
+}
 
+function atualizarTotaisItens(){
+  $('#sumItens').textContent=atual.itens.length;
+  $('#sumQtd').textContent=fmtQtd(totalQtd(atual.itens))+' un.';
+  $('#sheetTotalM2').value=fmt(totalM2(atual.itens))+' m²';
+  $('#romNumero').textContent=atual.numero?'· '+numeroRM(atual.numero):'· novo';
+}
 function renderItens(){
   const tb=$('#itensBody');
   tb.innerHTML=atual.itens.map((i,idx)=>`<tr>
-    <td>${i.imagem?`<img class="thumb" src="${esc(i.imagem)}" alt="">`:'<div class="thumb">▦</div>'}</td>
-    <td><b>${esc(i.nome)}</b>${i.descricao?`<div style="color:var(--muted);font-size:13px">${esc(i.descricao)}</div>`:''}</td>
-    <td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td>
-    <td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td>
-    <td>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,1)):'—'}</td>
-    <td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td>
+    <td><b>${esc(i.nome)}</b>${i.descricao?`<div style="color:var(--muted);font-size:13px">${esc(i.descricao)}</div>`:''}<div style="color:var(--muted);font-size:12px">${esc(i.unidade||'')}</div></td>
+    <td><input class="sheet-box qtd" type="text" inputmode="decimal" data-idx="${idx}" data-campo="quantidade" value="${fmtQtd(i.quantidade)}" aria-label="Quantidade"></td>
+    <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-campo="altura" value="${i.altura?fmtMedida(i.altura):''}" placeholder="0,00" aria-label="Medida 1">`:'<input class="sheet-box" value="—" disabled aria-label="Sem medida">'}</td>
+    <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-campo="largura" value="${i.largura?fmtMedida(i.largura):''}" placeholder="0,00" aria-label="Medida 2">`:'<input class="sheet-box" value="—" disabled aria-label="Sem medida">'}</td>
+    <td><input class="sheet-box soma" readonly data-soma="${idx}" value="${i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'—'}" aria-label="Soma das medidas"></td>
     <td style="white-space:nowrap">
-      <button class="icon-btn" title="Editar" onclick="editarItem(${idx})">✎</button>
       <button class="icon-btn" title="Duplicar" onclick="duplicarItem(${idx})">⧉</button>
       <button class="icon-btn del" title="Excluir" onclick="excluirItem(${idx})">🗑</button>
     </td></tr>`).join('');
   $('#itensEmpty').style.display=atual.itens.length?'none':'block';
-  $('#sumItens').textContent=atual.itens.length;
-  $('#sumQtd').textContent=fmtQtd(totalQtd(atual.itens))+' un.';
-  $('#sumM2').textContent=fmt(totalM2(atual.itens))+' m²';
-  $('#romNumero').textContent=atual.numero?'· '+numeroRM(atual.numero):'· novo';
+  atualizarTotaisItens();
 }
+/* digitar direto nas caixinhas: soma (medida1+medida2) e total m² recalculam na hora, sem perder o foco */
+$('#itensBody').addEventListener('input',e=>{
+  const caixa=e.target.closest('.sheet-box[data-campo]'); if(!caixa)return;
+  const idx=+caixa.dataset.idx, campo=caixa.dataset.campo, item=atual.itens[idx]; if(!item)return;
+  item[campo]=parseNum(caixa.value);
+  const soma=document.querySelector(`.sheet-box[data-soma="${idx}"]`);
+  if(soma&&item.usa_m2)soma.value=fmtMedida((+item.altura||0)+(+item.largura||0));
+  atualizarTotaisItens();
+});
+/* sem re-render no blur: recriar as caixinhas roubaria o clique/foco da próxima caixinha */
 function editarItem(idx){
-  const i=atual.itens[idx]; editandoItem=idx;
-  materialSelecionado=materiais.find(m=>m.id===i.material_id)||{id:i.material_id,nome:i.nome,descricao:i.descricao,categoria:i.categoria,unidade:i.unidade,usa_m2:i.usa_m2,imagem:i.imagem};
-  acInput.value=i.nome; $('#itemQtd').value=fmtQtd(i.quantidade); $('#itemUnidade').value=i.unidade;
-  $('#itemMedidaUn').value='m'; $('#itemAltura').value=i.altura?fmt(i.altura):''; $('#itemLargura').value=i.largura?fmt(i.largura):'';
-  atualizarMedidasBox(); atualizarPreviewM2();
-  $('#addItemBtn').textContent='✓ Salvar alteração do item';
-  window.scrollTo({top:0,behavior:'smooth'});
+  const caixa=document.querySelector(`.sheet-box[data-idx="${idx}"][data-campo="quantidade"]`);
+  if(caixa){caixa.focus();caixa.select();}
 }
 function duplicarItem(idx){ atual.itens.splice(idx+1,0,{...atual.itens[idx]}); renderItens(); }
 function excluirItem(idx){ atual.itens.splice(idx,1); renderItens(); }
@@ -682,17 +711,22 @@ function limparRomaneio(){
 }
 function novoRomaneio(irParaTela=true){
   atual={id:null,numero:null,itens:[]}; editandoItem=-1; materialSelecionado=null;
-  $('#romObra').value='';$('#romResponsavel').value='';$('#romData').value=hojeISO();
-  acInput.value='';$('#acSelected').textContent='';$('#itemQtd').value='1';
-  $('#itemAltura').value='';$('#itemLargura').value='';atualizarMedidasBox();renderItens();
+  $('#romObra').value='';$('#romCliente').value='';$('#romResponsavel').value='';$('#romMotorista').value='';$('#romData').value=hojeISO();
+  acInput.value='';$('#acSelected').textContent='Clique na setinha para ver os materiais cadastrados. Ao selecionar, abre uma linha nova na planilha para preencher quantidade e medidas.';
+  renderItens();
   if(irParaTela)setView('romaneio');
 }
 async function salvarRomaneio(situacao){
   const obra=$('#romObra').value.trim();
   if(!obra){toast('Informe a obra / destino.',true);$('#romObra').focus();return;}
   if(!atual.itens.length){toast('Adicione pelo menos um item.',true);return;}
+  const semQtd=atual.itens.findIndex(i=>!(+i.quantidade>0));
+  if(semQtd>=0){toast('Informe a quantidade do item '+(semQtd+1)+' ('+atual.itens[semQtd].nome+').',true);editarItem(semQtd);return;}
+  const semMedida=atual.itens.findIndex(i=>i.usa_m2&&(!( +i.altura>0)||!(+i.largura>0)));
+  if(semMedida>=0){toast('Informe Medida 1 e Medida 2 do item '+(semMedida+1)+' ('+atual.itens[semMedida].nome+') nas caixinhas.',true);
+    const caixa=document.querySelector(`.sheet-box[data-idx="${semMedida}"][data-campo="${+atual.itens[semMedida].altura>0?'largura':'altura'}"]`); if(caixa)caixa.focus(); return;}
   try{
-    const salvo=await DB.salvarRomaneio({id:atual.id,obra,responsavel:$('#romResponsavel').value.trim(),data:$('#romData').value||hojeISO(),situacao},atual.itens);
+    const salvo=await DB.salvarRomaneio({id:atual.id,obra,cliente:$('#romCliente').value.trim(),responsavel:$('#romResponsavel').value.trim(),motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO(),situacao},atual.itens);
     atual.id=salvo.id; atual.numero=salvo.numero;
     romaneios=await DB.romaneios(); renderItens(); renderRomStats(); renderDashboard(); renderHistorico();
     toast(`Romaneio ${numeroRM(salvo.numero)} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m².`);
@@ -700,39 +734,166 @@ async function salvarRomaneio(situacao){
   }catch(e){ toast('Erro ao salvar: '+(e.message||e),true); }
 }
 
-/* ================= impressão / PDF / WhatsApp ================= */
+/* ================= impressão / PDF / WhatsApp / e-mail ================= */
 function docHTML(rom,itens,via){
-  const linhas=itens.map((i,idx)=>`<tr><td>${idx+1}</td><td>${esc(i.nome)}</td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</td></tr>`).join('');
+  const linhas=itens.map((i,idx)=>`<tr><td>${idx+1}. ${esc(i.nome)}</td><td>${fmtQtd(i.quantidade)} ${esc(i.unidade||'')}</td><td>${i.usa_m2?fmtMedida(i.altura):'—'}</td><td>${i.usa_m2?fmtMedida(i.largura):'—'}</td><td>${i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'—'}</td></tr>`).join('');
   return `<div class="print-doc">
     <div class="head"><div><div style="font-size:24px;font-weight:900"><span style="color:#f97316;font-style:italic">///</span> GVG <span style="font-size:11px;letter-spacing:3px">ESQUADRIAS</span></div>
-    <div style="margin-top:8px">Nº: <b>${rom.numero?numeroRM(rom.numero):'—'}</b><br>Data: ${dataBR(rom.data)}<br>Obra: <b>${esc(rom.obra||'—')}</b>${rom.responsavel?'<br>Responsável: '+esc(rom.responsavel):''}</div></div>
+    <div style="margin-top:6px">Nº: <b>${rom.numero?numeroRM(rom.numero):'—'}</b> · Data: ${dataBR(rom.data)}<br>Obra: <b>${esc(rom.obra||'—')}</b>${rom.cliente?' · Cliente: <b>'+esc(rom.cliente)+'</b>':''}<br>Motorista: ${esc(rom.motorista||'—')}${rom.responsavel?' · Responsável: '+esc(rom.responsavel):''}</div></div>
     <div style="text-align:right"><h1>ROMANEIO</h1><span class="via">${via}</span></div></div>
-    <table><thead><tr><th>Item</th><th>Descrição</th><th>Qtd.</th><th>Un.</th><th>Altura (m)</th><th>Largura (m)</th><th>M² Total</th></tr></thead><tbody>${linhas}</tbody></table>
-    <div class="totals">Total de quantidades: <b>${fmtQtd(totalQtd(itens))}</b><br><span class="grand">TOTAL GERAL: ${fmt(totalM2(itens))} m²</span></div>
-    <div class="assinatura">Assinatura de quem recebeu: <span class="linha">&nbsp;</span><br><br>Nome: <span class="linha">&nbsp;</span></div>
+    <table><thead><tr><th>Item</th><th>Qtd.</th><th>Medida 1</th><th>Medida 2</th><th>Soma</th></tr></thead><tbody>${linhas}</tbody></table>
+    <div class="totals">Total de quantidades: <b>${fmtQtd(totalQtd(itens))}</b><span class="grand">TOTAL m²&nbsp; ${fmt(totalM2(itens))} m²</span></div>
+    <div class="assinatura">Assinatura de quem recebeu: <span class="linha">&nbsp;</span>&nbsp;&nbsp; Nome: <span class="linha" style="min-width:180px">&nbsp;</span></div>
     <div class="foot"><span>GVG ESQUADRIAS — Qualidade em cada detalhe.</span><span>${via}</span></div></div>`;
 }
-/* impressão/PDF sempre em 2 vias: 1ª fica com o Higor, 2ª com a outra pessoa */
-function imprimir(rom,itens){ $('#printArea').innerHTML=docHTML(rom,itens,'1ª VIA')+docHTML(rom,itens,'2ª VIA'); window.print(); }
-function romAtualObj(){ return {numero:atual.numero,obra:$('#romObra').value.trim(),responsavel:$('#romResponsavel').value.trim(),data:$('#romData').value||hojeISO()}; }
+/* impressão em 2 vias na MESMA folha A4: 1ª em cima, linha de corte no meio, 2ª embaixo */
+function imprimir(rom,itens){
+  $('#printArea').innerHTML=docHTML(rom,itens,'1ª VIA')+'<div class="print-cut">✂ cortar aqui</div>'+docHTML(rom,itens,'2ª VIA');
+  window.print();
+}
+function romAtualObj(){ return {numero:atual.numero,obra:$('#romObra').value.trim(),cliente:$('#romCliente').value.trim(),responsavel:$('#romResponsavel').value.trim(),motorista:$('#romMotorista').value.trim(),data:$('#romData').value||hojeISO()}; }
 function imprimirAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de imprimir.',true);return;}
   imprimir(romAtualObj(),atual.itens);
 }
-function textoWhats(rom,itens){
-  const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade}${i.usa_m2?` — ${fmt(i.altura)} x ${fmt(i.largura)} m = ${fmt(m2Linha(i.altura,i.largura,i.quantidade))} m²`:''}`).join('\n');
-  return `*GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}*\nData: ${dataBR(rom.data)}\nObra: ${rom.obra||'—'}${rom.responsavel?'\nResponsável: '+rom.responsavel:''}\n\n${linhas}\n\nTotal de quantidades: ${fmtQtd(totalQtd(itens))}\n*TOTAL GERAL: ${fmt(totalM2(itens))} m²*`;
+function nomeArquivoPDF(rom){ return 'romaneio-'+(rom.numero?numeroRM(rom.numero):'sem-numero')+'.pdf'; }
+/* PDF de verdade gerado no navegador (A4, 2 vias na mesma folha com linha de corte) */
+function gerarPDFBlob(rom,itens){
+  const W=595.28,H=841.89,M=36,cutH=26,viaH=(H-(M*2)-cutH)/2;
+  const ops=[];
+  const clean=t=>String(t??'').replace(/[—–]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/✂/g,'').replace(/[^\x20-\xFF]/g,'');
+  const escPdf=t=>clean(t).replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+  const cor=c=>c.map(v=>(v/255).toFixed(3)).join(' ');
+  const texto=(x,yTop,t,size=11,bold=false,color=[17,24,39],align='left')=>{
+    t=clean(t); const w=t.length*size*(bold?0.62:0.55);
+    if(align==='right')x-=w; if(align==='center')x-=w/2;
+    ops.push(`BT /${bold?'F2':'F1'} ${size} Tf ${cor(color)} rg 1 0 0 1 ${x.toFixed(2)} ${(H-yTop).toFixed(2)} Tm (${escPdf(t)}) Tj ET`);
+  };
+  const corta=(t,max)=>{ t=clean(t); return t.length>max?t.slice(0,max-1)+'…'.replace('…','...'):t; };
+  const ret=(x,yTop,w,h,fill=null,stroke=null,lw=1)=>{
+    if(fill)ops.push(`${cor(fill)} rg`); if(stroke)ops.push(`${cor(stroke)} RG ${lw} w`);
+    ops.push(`${x.toFixed(2)} ${(H-yTop-h).toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ${fill&&stroke?'B':fill?'f':'S'}`);
+  };
+  const linha=(x1,yTop,x2,y2Top,color=[203,213,225],lw=0.7,dash=false)=>{
+    ops.push(`${cor(color)} RG ${lw} w ${dash?'[6 4] 0 d':'[] 0 d'} ${x1.toFixed(2)} ${(H-yTop).toFixed(2)} m ${x2.toFixed(2)} ${(H-y2Top).toFixed(2)} l S [] 0 d`);
+  };
+  function via(y0,label){
+    ret(M,y0,W-M*2,48,[17,24,39]);
+    texto(M+14,y0+22,'/// GVG',19,true,[249,115,22]);
+    texto(M+92,y0+22,'ESQUADRIAS',9,true,[255,255,255]);
+    texto(M+14,y0+39,'ROMANEIO Nº '+(rom.numero?numeroRM(rom.numero):'-'),11,false,[196,181,253]);
+    texto(W-M-14,y0+24,'ROMANEIO',17,true,[255,255,255],'right');
+    texto(W-M-14,y0+41,label,12,true,[249,115,22],'right');
+    let y=y0+68;
+    texto(M,y,'Obra: '+corta(rom.obra||'-',34),11,true);
+    texto(W/2+10,y,'Cliente: '+corta(rom.cliente||'-',30),11,true);
+    y+=17;
+    texto(M,y,'Motorista: '+corta(rom.motorista||'-',32),11);
+    texto(W/2+10,y,'Data: '+dataBR(rom.data),11);
+    if(rom.responsavel){ y+=16; texto(M,y,'Responsável: '+corta(rom.responsavel,42),10,false,[71,85,105]); }
+    y+=14;
+    const cols=[[M,'Item'],[286,'Qtd.'],[356,'Medida 1'],[426,'Medida 2'],[496,'Soma']];
+    linha(M,y,W-M,y,[17,24,39],1.4); y+=15;
+    cols.forEach(([x,t])=>texto(x,y,t,9,true,[100,116,139]));
+    y+=7; linha(M,y,W-M,y,[203,213,225],0.8);
+    const fundo=y0+viaH-64;
+    const rowH=Math.max(9,Math.min(18,(fundo-y)/Math.max(1,itens.length)));
+    const fs=rowH<12?8:10;
+    itens.forEach((i,idx)=>{
+      y+=rowH;
+      texto(M,y,corta((idx+1)+'. '+i.nome,42),fs);
+      texto(286,y,fmtQtd(i.quantidade)+' '+(i.unidade||''),fs);
+      texto(356,y,i.usa_m2?fmtMedida(i.altura):'-',fs);
+      texto(426,y,i.usa_m2?fmtMedida(i.largura):'-',fs);
+      texto(496,y,i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'-',fs);
+      linha(M,y+4,W-M,y+4,[226,232,240],0.5);
+    });
+    const totalY=y0+viaH-58;
+    texto(M,totalY+18,'Total de quantidades: '+fmtQtd(totalQtd(itens)),10);
+    ret(W-M-176,totalY,176,32,null,[17,24,39],1.6);
+    texto(W-M-162,totalY+21,'TOTAL m²',12,true);
+    texto(W-M-12,totalY+21,fmt(totalM2(itens))+' m²',15,true,[249,115,22],'right');
+    const assY=y0+viaH-8;
+    texto(M,assY,'Assinatura de quem recebeu:',10);
+    linha(M+150,assY+2,M+330,assY+2,[17,24,39],0.8);
+    texto(M+342,assY,'Nome:',10);
+    linha(M+378,assY+2,W-M,assY+2,[17,24,39],0.8);
+  }
+  via(M,'1ª VIA');
+  const cutY=M+viaH+cutH/2;
+  linha(M,cutY,W-M,cutY,[100,116,139],1,true);
+  ret(W/2-52,cutY-8,104,16,[255,255,255]);
+  texto(W/2,cutY+4,'cortar aqui',9,true,[100,116,139],'center');
+  via(M+viaH+cutH,'2ª VIA');
+  const conteudo=ops.join('\n');
+  const objetos=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>`,
+    `<< /Length ${conteudo.length} >>\nstream\n${conteudo}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+  ];
+  let pdf='%PDF-1.4\n'; const offsets=[];
+  objetos.forEach((obj,i)=>{ offsets.push(pdf.length); pdf+=`${i+1} 0 obj\n${obj}\nendobj\n`; });
+  const xref=pdf.length;
+  pdf+=`xref\n0 ${objetos.length+1}\n0000000000 65535 f \n`;
+  offsets.forEach(o=>{ pdf+=String(o).padStart(10,'0')+' 00000 n \n'; });
+  pdf+=`trailer\n<< /Size ${objetos.length+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes=new Uint8Array(pdf.length);
+  for(let i=0;i<pdf.length;i++)bytes[i]=pdf.charCodeAt(i)&255;
+  return new Blob([bytes],{type:'application/pdf'});
 }
+function baixarBlob(blob,nome){
+  const url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function baixarPDF(rom,itens){ baixarBlob(gerarPDFBlob(rom,itens),nomeArquivoPDF(rom)); }
+function baixarPDFAtual(){
+  if(!atual.itens.length){toast('Adicione itens antes de gerar o PDF.',true);return;}
+  baixarPDF(romAtualObj(),atual.itens);
+  toast('PDF gerado: '+nomeArquivoPDF(romAtualObj()));
+}
+function textoRomaneio(rom,itens,whats=false){
+  const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade||''}${i.usa_m2?` — ${fmtMedida(i.altura)} x ${fmtMedida(i.largura)} · soma ${fmtMedida((+i.altura||0)+(+i.largura||0))}`:''}`).join('\n');
+  const titulo=whats?`*GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}*`:`GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}`;
+  const total=whats?`*TOTAL m²: ${fmt(totalM2(itens))} m²*`:`TOTAL m²: ${fmt(totalM2(itens))} m²`;
+  return `${titulo}\nData: ${dataBR(rom.data)}\nObra: ${rom.obra||'—'}${rom.cliente?'\nCliente: '+rom.cliente:''}${rom.responsavel?'\nResponsável: '+rom.responsavel:''}${rom.motorista?'\nMotorista: '+rom.motorista:''}\n\n${linhas}\n\nTotal de quantidades: ${fmtQtd(totalQtd(itens))}\n${total}`;
+}
+function textoWhats(rom,itens){ return textoRomaneio(rom,itens,true); }
 async function whatsapp(rom,itens){
   const texto=textoWhats(rom,itens);
-  if(navigator.share){ try{ await navigator.share({title:'Romaneio GVG',text:texto}); return; }catch(e){ if(e.name==='AbortError')return; } }
+  const arquivo=new File([gerarPDFBlob(rom,itens)],nomeArquivoPDF(rom),{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[arquivo]})){
+    try{ await navigator.share({title:'Romaneio GVG',text:texto,files:[arquivo]}); return; }
+    catch(e){ if(e.name==='AbortError')return; }
+  }
+  baixarBlob(arquivo,arquivo.name);
   window.open('https://wa.me/?text='+encodeURIComponent(texto),'_blank');
+  toast('PDF baixado ('+arquivo.name+'). No WhatsApp, escolha a pessoa ou grupo e anexe esse PDF.');
 }
 function whatsappAtual(){
   if(!atual.itens.length){toast('Adicione itens antes de enviar.',true);return;}
   whatsapp(romAtualObj(),atual.itens);
 }
-
+function enviarEmail(rom,itens){
+  const para=prompt('E-mail de quem vai receber o romaneio:','');
+  if(para===null)return;
+  const destino=para.trim();
+  if(destino&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)){toast('Digite um e-mail válido.',true);return;}
+  baixarPDF(rom,itens);
+  const assunto=`Romaneio ${rom.numero?numeroRM(rom.numero):''} — ${rom.obra||''}${rom.cliente?' ('+rom.cliente+')':''}`;
+  const corpo='Segue o romaneio em PDF (anexo '+nomeArquivoPDF(rom)+').\n\n'+textoRomaneio(rom,itens);
+  const gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(destino)+'&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
+  window.open(gmail,'_blank');
+  toast('Gmail aberto já preenchido. Anexe o PDF baixado ('+nomeArquivoPDF(rom)+') antes de enviar.');
+}
+function emailAtual(){
+  if(!atual.itens.length){toast('Adicione itens antes de enviar.',true);return;}
+  enviarEmail(romAtualObj(),atual.itens);
+}
+function emailSalvo(id){ const r=acharRom(id); if(r)enviarEmail(r,r.itens||[]); }
 /* ================= histórico ================= */
 $$('[data-periodo]').forEach(b=>b.onclick=()=>{periodoHist=b.dataset.periodo;$$('[data-periodo]').forEach(x=>x.classList.toggle('active',x===b));renderHistorico();});
 ['histBusca','histSituacao','histDe','histAte'].forEach(id=>$('#'+id).addEventListener('input',renderHistorico));
@@ -749,7 +910,7 @@ function renderHistorico(){
     if(periodoHist==='hoje'&&d.getTime()!==hoje.getTime())return false;
     if(periodoHist==='semana'&&(hoje-d)>6*864e5)return false;
     if(periodoHist==='mes'&&(d.getMonth()!==hoje.getMonth()||d.getFullYear()!==hoje.getFullYear()))return false;
-    if(q){const alvo=norm(numeroRM(r.numero)+' '+r.numero+' '+r.obra+' '+r.responsavel+' '+(r.itens||[]).map(i=>i.nome).join(' ')); if(!alvo.includes(q))return false;}
+    if(q){const alvo=norm(numeroRM(r.numero)+' '+r.numero+' '+r.obra+' '+(r.cliente||'')+' '+r.responsavel+' '+(r.motorista||'')+' '+(r.itens||[]).map(i=>i.nome).join(' ')); if(!alvo.includes(q))return false;}
     return true;
   });
   // pastas por obra: agrupa os romaneios (já com busca/filtros) pelo nome da obra
@@ -775,7 +936,7 @@ function renderHistorico(){
   rows.forEach(r=>{ const chave=String(r.data||'').slice(0,7)||'sem-data'; (porMes[chave]=porMes[chave]||[]).push(r); });
   const chavesMes=Object.keys(porMes).sort().reverse();
   const linhaRom=r=>`<tr>
-    <td><b>${numeroRM(r.numero)}</b></td><td>${dataBR(r.data)}</td><td>${esc(r.obra||'—')}</td><td>${esc(r.responsavel||'—')}</td>
+    <td><b>${numeroRM(r.numero)}</b></td><td>${dataBR(r.data)}</td><td>${esc(r.obra||'—')}${r.cliente?`<div style="color:var(--muted);font-size:13px">${esc(r.cliente)}</div>`:''}</td><td>${esc(r.responsavel||'—')}</td><td>${esc(r.motorista||'—')}</td>
     <td>${r.itens?r.itens.length:0}</td><td><b>${fmt(r.total_m2)} m²</b></td>
     <td><span class="badge ${r.situacao}">${r.situacao==='finalizado'?'Finalizado':'Rascunho'}</span>${r.foto_assinado?' <span class="badge assinado">Assinado ✓</span>':''}</td>
     <td>${r.foto_assinado?`<img class="foto-assinado-thumb" src="${esc(r.foto_assinado)}" alt="Assinado" title="Ver foto do assinado" onclick="abrirFotoAssinado('${r.id}')">`:'—'}</td>
@@ -784,6 +945,7 @@ function renderHistorico(){
       <button class="icon-btn" title="Editar novamente" onclick="editarRomaneio('${r.id}')">✎</button>
       <button class="icon-btn" title="Imprimir / PDF" onclick="imprimirSalvo('${r.id}')">🖨</button>
       <button class="icon-btn" title="WhatsApp" onclick="whatsSalvo('${r.id}')">✆</button>
+      <button class="icon-btn" title="Enviar por e-mail" onclick="emailSalvo('${r.id}')">✉</button>
       <button class="btn sm primary" title="Duplicar romaneio" onclick="duplicarRomaneio('${r.id}')">⧉ Duplicar</button>
       <button class="icon-btn" title="📷 Foto do assinado" onclick="pedirFotoAssinado('${r.id}')">📷</button>
       <button class="icon-btn del" title="Excluir" onclick="excluirRomaneio('${r.id}')">🗑</button>
@@ -794,7 +956,7 @@ function renderHistorico(){
     return `<div class="hist-mes">
       <div class="hist-mes-titulo">🗓 ${rotulo} <span class="fcount">${doMes.length} romaneio${doMes.length===1?'':'s'} · ${fmt(doMes.reduce((s,r)=>s+(+r.total_m2||0),0))} m²</span></div>
       <div class="table-wrap"><table>
-        <thead><tr><th>Nº Romaneio</th><th>Data</th><th>Obra</th><th>Responsável</th><th>Itens</th><th>M² Total</th><th>Status</th><th>Assinado</th><th>Ações</th></tr></thead>
+        <thead><tr><th>Nº Romaneio</th><th>Data</th><th>Obra</th><th>Responsável</th><th>Motorista</th><th>Itens</th><th>M² Total</th><th>Status</th><th>Assinado</th><th>Ações</th></tr></thead>
         <tbody>${doMes.map(linhaRom).join('')}</tbody>
       </table></div>
     </div>`;
@@ -805,13 +967,14 @@ function acharRom(id){ return romaneios.find(r=>String(r.id)===String(id)); }
 function verRomaneio(id){
   const r=acharRom(id); if(!r)return;
   $('#verTitulo').textContent='Romaneio '+numeroRM(r.numero);
-  $('#verConteudo').innerHTML=`<p style="color:var(--muted);margin-bottom:14px">Obra: <b style="color:var(--text)">${esc(r.obra||'—')}</b> · Data: ${dataBR(r.data)} · Responsável: ${esc(r.responsavel||'—')} · <span class="badge ${r.situacao}">${r.situacao}</span></p>
+  $('#verConteudo').innerHTML=`<p style="color:var(--muted);margin-bottom:14px">Obra: <b style="color:var(--text)">${esc(r.obra||'—')}</b>${r.cliente?' · Cliente: <b style="color:var(--text)">'+esc(r.cliente)+'</b>':''} · Data: ${dataBR(r.data)} · Responsável: ${esc(r.responsavel||'—')}${r.motorista?' · Motorista: '+esc(r.motorista):''} · <span class="badge ${r.situacao}">${r.situacao}</span></p>
   <div class="table-wrap"><table style="min-width:0"><thead><tr><th>Material</th><th>Qtd</th><th>Un.</th><th>Altura</th><th>Largura</th><th>M²</th></tr></thead>
   <tbody>${(r.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b></td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td></tr>`).join('')}</tbody></table></div>
   ${r.foto_assinado?`<div class="foto-assinado-box"><span class="badge assinado">Assinado ✓</span><img src="${esc(r.foto_assinado)}" alt="Foto do romaneio assinado" onclick="abrirFotoAssinado('${r.id}')"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" onclick="pedirFotoAssinado('${r.id}')">📷 Trocar foto</button><button class="btn sm danger" onclick="removerFotoAssinado('${r.id}')">Remover foto</button></div></div>`:`<div class="foto-assinado-box"><b>Romaneio assinado:</b> nenhuma foto ainda.<div style="margin-top:10px"><button class="btn sm green" onclick="pedirFotoAssinado('${r.id}')">📷 Foto do assinado</button></div></div>`}
   <p style="text-align:right;margin-top:14px">Total de quantidades: <b>${fmtQtd(totalQtd(r.itens||[]))}</b><br><span style="font-size:20px;font-weight:900;color:#c4b5fd">TOTAL GERAL: ${fmt(totalM2(r.itens||[]))} m²</span></p>`;
   $('#verImprimir').onclick=()=>imprimir(r,r.itens||[]);
   $('#verWhats').onclick=()=>whatsapp(r,r.itens||[]);
+  $('#verEmail').onclick=()=>enviarEmail(r,r.itens||[]);
   $('#verFoto').onclick=()=>pedirFotoAssinado(r.id);
   $('#verEditar').onclick=()=>{fecharModal('verModal');carregarNoEditor(r);};
   $('#verDuplicar').onclick=()=>{fecharModal('verModal');duplicarRomaneio(r.id);};
@@ -820,7 +983,7 @@ function verRomaneio(id){
 function editarRomaneio(id){ const r=acharRom(id); if(r)carregarNoEditor(r); }
 function carregarNoEditor(r){
   atual={id:r.id,numero:r.numero,itens:(r.itens||[]).map(i=>({...i}))};
-  $('#romObra').value=r.obra||'';$('#romResponsavel').value=r.responsavel||'';$('#romData').value=r.data||hojeISO();
+  $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romResponsavel').value=r.responsavel||'';$('#romMotorista').value=r.motorista||'';$('#romData').value=r.data||hojeISO();
   renderItens(); setView('romaneio');
 }
 function imprimirSalvo(id){ const r=acharRom(id); if(r)imprimir(r,r.itens||[]); }
@@ -829,7 +992,7 @@ function whatsSalvo(id){ const r=acharRom(id); if(r)whatsapp(r,r.itens||[]); }
 function duplicarRomaneio(id){
   const r=acharRom(id); if(!r)return;
   atual={id:null,numero:null,itens:(r.itens||[]).map(i=>({...i}))};
-  $('#romObra').value=r.obra||'';$('#romResponsavel').value=r.responsavel||'';$('#romData').value=hojeISO();
+  $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romResponsavel').value=r.responsavel||'';$('#romMotorista').value=r.motorista||'';$('#romData').value=hojeISO();
   renderItens(); setView('romaneio');
   toast('Cópia do romaneio '+numeroRM(r.numero)+' aberta — edite o que precisar e salve: ganha número novo como rascunho.');
 }
