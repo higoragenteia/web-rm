@@ -437,12 +437,11 @@ function fmt(n,d=2){ return Number(n||0).toLocaleString('pt-BR',{minimumFraction
 function fmtQtd(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:3}); }
 function fmtMedida(n){ return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:3}); }
 function round2(n){ return Math.round((Number(n)+Number.EPSILON)*100)/100; }
-/* TOTAL m² = soma de (medida 1 × medida 2 × quantidade) de cada linha com
-   medidas, igual ao romaneio da empresa (RM020), sem arredondar a linha:
-   ex. 2,305 × 2,413 × 2 = 11,12 m²; 0,15 × 0,15 × 1 = 0,02 m² e
-   0,15 × 0,15 × 4 = 0,09 m². O arredondamento para 2 casas acontece uma
-   única vez, no TOTAL m² (soma exata de todas as linhas). */
-function m2Linha(altura,largura,quantidade){ return (altura||0)*(largura||0)*(quantidade||0); }
+/* Coluna SOMA = m² da linha (medida 1 × medida 2 × quantidade), igual ao
+   romaneio da empresa (RM020): ex. 2,305 × 2,413 × 2 = 11,12 na SOMA.
+   O TOTAL m² soma a coluna SOMA de todos os materiais. Cada linha é
+   arredondada para 2 casas, para o TOTAL bater com a soma exibida. */
+function m2Linha(altura,largura,quantidade){ return round2((altura||0)*(largura||0)*(quantidade||0)); }
 function paraMetros(valor,unidade){ return unidade==='cm' ? valor/100 : valor; }
 function totalM2(itens){ return round2(itens.reduce((s,i)=>s+(i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0),0)); }
 function totalQtd(itens){ return itens.reduce((s,i)=>s+Number(i.quantidade||0),0); }
@@ -752,7 +751,7 @@ function renderItens(){
     <td><input class="sheet-box qtd" type="text" inputmode="decimal" data-idx="${idx}" data-col="1" data-campo="quantidade" value="${fmtQtd(i.quantidade)}" aria-label="Quantidade, linha ${idx+1}"></td>
     <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-col="2" data-campo="altura" value="${i.altura?fmtMedida(i.altura):''}" placeholder="0,00" aria-label="Medida 1, linha ${idx+1}">`:`<input class="sheet-box" readonly data-idx="${idx}" data-col="2" value="—" aria-label="Sem medida, linha ${idx+1}">`}</td>
     <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-col="3" data-campo="largura" value="${i.largura?fmtMedida(i.largura):''}" placeholder="0,00" aria-label="Medida 2, linha ${idx+1}">`:`<input class="sheet-box" readonly data-idx="${idx}" data-col="3" value="—" aria-label="Sem medida, linha ${idx+1}">`}</td>
-    <td><input class="sheet-box soma" readonly data-idx="${idx}" data-col="4" data-soma="${idx}" value="${i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'—'}" aria-label="Soma das medidas, linha ${idx+1}"></td>
+    <td><input class="sheet-box soma" readonly data-idx="${idx}" data-col="4" data-soma="${idx}" value="${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}" aria-label="Soma m², linha ${idx+1}"></td>
     <td class="acoes" style="white-space:nowrap">
       <button class="icon-btn" tabindex="-1" title="Duplicar" onclick="duplicarItem(${idx})">⧉</button>
       <button class="icon-btn del" tabindex="-1" title="Excluir" onclick="excluirItem(${idx})">🗑</button>
@@ -760,13 +759,13 @@ function renderItens(){
   $('#itensEmpty').style.display=atual.itens.length?'none':'block';
   atualizarTotaisItens();
 }
-/* digitar direto nas células: soma (medida1+medida2) e total m² recalculam na hora, sem perder o foco */
+/* digitar direto nas células: SOMA (m² da linha) e TOTAL m² recalculam na hora, sem perder o foco */
 $('#itensBody').addEventListener('input',e=>{
   const caixa=e.target.closest('.sheet-box[data-campo]'); if(!caixa)return;
   const idx=+caixa.dataset.idx, campo=caixa.dataset.campo, item=atual.itens[idx]; if(!item)return;
   item[campo]=campo==='nome'?caixa.value:parseNum(caixa.value);
   const soma=document.querySelector(`.sheet-box[data-soma="${idx}"]`);
-  if(soma&&item.usa_m2)soma.value=fmtMedida((+item.altura||0)+(+item.largura||0));
+  if(soma&&item.usa_m2)soma.value=fmt(m2Linha(item.altura,item.largura,item.quantidade));
   atualizarTotaisItens();
 });
 /* navegação tipo Excel: Tab/Shift+Tab anda na linha, Enter/Shift+Enter desce/sobe, setas movem entre células */
@@ -887,16 +886,15 @@ function gerarXLSXBlob(rom,itens){
       if(i.usa_m2){
         porNumero('C'+r,Number(i.altura||0),4);
         porNumero('D'+r,Number(i.largura||0),4);
-        porFormula('E'+r,`C${r}+D${r}`,(+i.altura||0)+(+i.largura||0),4);
+        porFormula('E'+r,`ROUND(B${r}*C${r}*D${r},2)`,m2Linha(i.altura,i.largura,i.quantidade),4);
       }else{
         porTexto('C'+r,'—',7); porTexto('D'+r,'—',7); porTexto('E'+r,'—',7);
       }
     });
     const linhaTotal=linhaCab+1+itens.length;
     porTexto('D'+linhaTotal,'TOTAL m²',10);
-    const parcelas=itens.map((i,idx)=>{ const r=linhaCab+1+idx;
-      return i.usa_m2?`C${r}*D${r}*B${r}`:'0'; }).join('+')||'0';
-    porFormula('E'+linhaTotal,`ROUND(${parcelas},2)`,totalM2(itens),5);
+    const primeiraLinha=linhaCab+1, ultimaLinha=linhaCab+itens.length;
+    porFormula('E'+linhaTotal,itens.length?`ROUND(SUM(E${primeiraLinha}:E${ultimaLinha}),2)`:'0',totalM2(itens),5);
     const linhaAssinatura=linhaTotal+2;
     porTexto('A'+linhaAssinatura,'Assinatura de quem recebeu: ______________________________     Nome: ______________________________',11);
     mescladas.push(`A${linhaAssinatura}:E${linhaAssinatura}`);
@@ -1058,7 +1056,7 @@ async function guardarEmPastaLocalAtual(){
    @page com margem 0 para o navegador não desenhar link/data no rodapé. */
 function viaImpressaoHTML(rom,itens,via){
   const classe=itens.length>16?' mini':(itens.length>9?' compact':'');
-  const linhas=itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="num">${fmtQtd(i.quantidade)}</td><td class="num">${i.usa_m2?fmtMedida(i.altura):'—'}</td><td class="num">${i.usa_m2?fmtMedida(i.largura):'—'}</td><td class="num">${i.usa_m2?fmtMedida((+i.altura||0)+(+i.largura||0)):'—'}</td></tr>`).join('');
+  const linhas=itens.map(i=>`<tr><td>${esc(i.nome)}</td><td class="num">${fmtQtd(i.quantidade)}</td><td class="num">${i.usa_m2?fmtMedida(i.altura):'—'}</td><td class="num">${i.usa_m2?fmtMedida(i.largura):'—'}</td><td class="num">${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</td></tr>`).join('');
   return `<section class="print-via${classe}">
     <div class="print-head">
       <div class="print-brand">/// GVG<small>ESQUADRIAS</small></div>
@@ -1094,7 +1092,7 @@ function imprimirAtual(){
 }
 function imprimirSalvo(id){ const r=acharRom(id); if(r)imprimirRomaneio(r,r.itens||[]); }
 function textoRomaneio(rom,itens,whats=false){
-  const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade||''}${i.usa_m2?` — ${fmtMedida(i.altura)} x ${fmtMedida(i.largura)} · soma ${fmtMedida((+i.altura||0)+(+i.largura||0))}`:''}`).join('\n');
+  const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade||''}${i.usa_m2?` — ${fmtMedida(i.altura)} x ${fmtMedida(i.largura)} · soma ${fmt(m2Linha(i.altura,i.largura,i.quantidade))} m²`:''}`).join('\n');
   const titulo=whats?`*GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}*`:`GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}`;
   const total=whats?`*TOTAL m²: ${fmt(totalM2(itens))} m²*`:`TOTAL m²: ${fmt(totalM2(itens))} m²`;
   return `${titulo}\nData: ${dataBR(rom.data)}\nObra: ${rom.obra||'—'}${rom.cliente?'\nCliente: '+rom.cliente:''}${rom.motorista?'\nMotorista: '+rom.motorista:''}\n\n${linhas}\n\n${total}`;
