@@ -289,7 +289,8 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
             <button class="btn primary" onclick="emailAtual()">✉ Enviar por e-mail</button>
             <button class="btn" onclick="imprimirAtual()">🖨 Imprimir</button>
             <button class="btn" onclick="baixarExcelAtual()">⬇ Baixar Excel</button>
-            <div class="send-note">Imprimir abre a tela de impressão com as 2 vias na mesma folha. Baixar Excel gera o arquivo .xlsx editável. Salvar só guarda no histórico, sem baixar nada. WhatsApp compartilha o Excel quando o aparelho permite; senão baixa o Excel e abre o WhatsApp para anexar. E-mail abre o Gmail preenchido e baixa o Excel para anexar.</div>
+            <button class="btn" onclick="guardarEmPastaLocalAtual()">📁 Guardar em pasta local</button>
+            <div class="send-note">Imprimir abre a tela de impressão com as 2 vias na mesma folha. Baixar Excel gera o arquivo .xlsx editável. Guardar em pasta local salva esse Excel numa pasta do seu PC. Salvar só guarda no histórico, sem baixar nada. WhatsApp compartilha o Excel quando o aparelho permite; senão baixa o Excel e abre o WhatsApp para anexar. E-mail abre o Gmail preenchido e baixa o Excel para anexar.</div>
             <button class="btn" onclick="salvarRomaneio('rascunho')">💾 Salvar rascunho</button>
             <button class="btn danger" onclick="limparRomaneio()">🗑 Limpar Romaneio</button>
             <button class="btn primary" onclick="salvarRomaneio('finalizado')">✓ Finalizar Romaneio</button>
@@ -987,6 +988,66 @@ function baixarExcelAtual(){
   const rom=romAtualObj();
   baixarExcel(rom,atual.itens);
   toast('Excel baixado: '+nomeArquivoExcel(rom));
+}
+/* Guardar em pasta local do PC (File System Access API): o usuário escolhe
+   a pasta uma vez; o handle fica lembrado no IndexedDB para as próximas
+   vezes (o navegador pode pedir a permissão de novo). Sem suporte no
+   navegador, baixa normalmente avisando. Não mexe no salvar/finalizar. */
+let pastaLocalHandle=null;
+function pastaLocalIDB(modo,acao){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(new Error('IndexedDB indisponível'));return;}
+    const abertura=indexedDB.open('web-rm-local',1);
+    abertura.onupgradeneeded=()=>{ abertura.result.createObjectStore('handles'); };
+    abertura.onerror=()=>reject(abertura.error);
+    abertura.onsuccess=()=>{
+      const db=abertura.result;
+      const tx=db.transaction('handles',modo);
+      const pedido=acao(tx.objectStore('handles'));
+      tx.oncomplete=()=>{ db.close(); resolve(pedido?pedido.result:undefined); };
+      tx.onerror=()=>{ db.close(); reject(tx.error); };
+    };
+  });
+}
+async function carregarPastaLocal(){
+  try{ pastaLocalHandle=await pastaLocalIDB('readonly',loja=>loja.get('pasta-romaneios'))||null; }
+  catch(e){ pastaLocalHandle=null; }
+}
+carregarPastaLocal();
+async function guardarEmPastaLocalAtual(){
+  if(!atual.itens.length){toast('Adicione itens antes de guardar o Excel.',true);return;}
+  const rom=romAtualObj();
+  const nome=nomeArquivoExcel(rom);
+  const blob=gerarXLSXBlob(rom,atual.itens);
+  if(!window.showDirectoryPicker){
+    baixarBlob(blob,nome);
+    toast('Este navegador não permite escolher uma pasta do PC, então o Excel foi baixado normalmente: '+nome);
+    return;
+  }
+  try{
+    let pasta=pastaLocalHandle;
+    if(pasta){
+      const opcoes={mode:'readwrite'};
+      let permissao=pasta.queryPermission?await pasta.queryPermission(opcoes):'granted';
+      if(permissao!=='granted'&&pasta.requestPermission)permissao=await pasta.requestPermission(opcoes);
+      if(permissao!=='granted')pasta=null;
+    }
+    if(!pasta){
+      pasta=await window.showDirectoryPicker({id:'web-rm-romaneios',mode:'readwrite',startIn:'documents'});
+      pastaLocalHandle=pasta;
+      try{ await Promise.race([pastaLocalIDB('readwrite',loja=>loja.put(pasta,'pasta-romaneios')),
+        new Promise(resolve=>setTimeout(resolve,1500))]); }catch(e){/* sem lembrar, segue guardando */ }
+    }
+    const arquivo=await pasta.getFileHandle(nome,{create:true});
+    const gravador=await arquivo.createWritable();
+    await gravador.write(blob);
+    await gravador.close();
+    toast('Excel guardado na pasta '+(pasta.name||'local')+': '+nome);
+  }catch(e){
+    if(e&&e.name==='AbortError'){toast('Guardar em pasta local cancelado.');return;}
+    baixarBlob(blob,nome);
+    toast('Não foi possível guardar na pasta local, então o Excel foi baixado normalmente: '+nome,true);
+  }
 }
 /* Imprimir: tela de impressão do navegador com o romaneio em formato de
    planilha (grade tipo Excel), 2 vias na mesma folha A4 e linha de corte.
