@@ -517,7 +517,7 @@ html,body{max-width:100%;overflow-x:hidden}
             <div>
               <div class="fname" id="pastaAssinadosNome">Pasta da obra</div>
               <div class="fcount" id="pastaAssinadosCount">0 assinado(s) guardado(s) nesta pasta</div>
-              <div class="fcount">Coloque a numeração do RM e escaneie ou importe (<b>1 ou vários</b>, tudo com <b>Ctrl+A</b>) — vai direto para esta pasta. Lista em <b>ordem de numeração</b>, com <b>Excel (.xlsx)</b> e <b>✏ Renomear</b> em cada romaneio; próximo automático = <b>maior RM existente + 1</b> (maior RM-0100 → próximo RM-0101).</div>
+              <div class="fcount">Coloque a numeração do RM e escaneie ou importe (<b>1 ou vários</b>, tudo com <b>Ctrl+A</b>) — vai direto para esta pasta. Lista em <b>ordem de numeração</b>, com <b>Excel (.xlsx)</b> e <b>✏ Renomear</b> em cada romaneio; próximo automático = <b>maior RM desta obra + 1</b> (a numeração é por obra: cada obra pode ter seu RM-0001).</div>
             </div>
             <div class="acoes">
               <div class="campo-rm"><label>Numeração do RM</label><input id="assinadoNumeroInput" placeholder="RM-0005" autocomplete="off" inputmode="numeric" title="Numeração do romaneio assinado: vincula ao romaneio existente ou registra o assinado com essa numeração nesta obra"></div>
@@ -708,6 +708,14 @@ function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 function dataBR(iso){ if(!iso) return '—'; const [y,m,d]=String(iso).slice(0,10).split('-'); return d+'/'+m+'/'+y; }
 function hojeISO(){ return new Date().toISOString().slice(0,10); }
 function numeroRM(n){ return 'RM-'+String(n||0).padStart(4,'0'); }
+/* Numeração POR OBRA/pasta: cada obra pode ter seu RM-0001, RM-0002...
+   A coluna romaneios.numero do banco é única global, então ela vira só o
+   número INTERNO (nunca exibido quando difere); a numeração exibida da
+   obra fica guardada no marcador [[RM_OBRA:n]] em observacoes. Romaneio
+   antigo sem marcador: exibido = numero (nada muda no que já existe). */
+function numeroExibido(r){ if(!r)return 0; const m=String(r.observacoes||'').match(/\[\[RM_OBRA:(\d+)\]\]/); return m?parseInt(m[1],10):(Number(r.numero)||0); }
+function observacoesComNumero(obs,n){ const base=String(obs||'').replace(/\s*\[\[RM_OBRA:\d+\]\]/g,'').trim(); return (base?base+' ':'')+'[[RM_OBRA:'+n+']]'; }
+function mesmaObra(a,b){ const chave=v=>norm(String(v||'').trim()||'diversos'); return chave(a)===chave(b); }
 function toast(msg,err){ const t=$('#toast'); t.textContent=msg; t.className='toast show'+(err?' err':''); setTimeout(()=>t.className='toast',3200); }
 function fecharModal(id){ $('#'+id).classList.remove('show'); }
 function abrirModal(id){ $('#'+id).classList.add('show'); }
@@ -833,8 +841,15 @@ const DB={
       return data.map(r=>{const itens=(r.romaneio_itens||[]).sort((a,b)=>a.ordem-b.ordem);return {...r,itens,total_m2:itens.length?totalM2(itens):(r.total_m2||0)};});}
     const db=localDB.init(); return db.romaneios.slice().sort((a,b)=>b.numero-a.numero).map(r=>{const itens=db.itens.filter(i=>i.romaneio_id===r.id);return {...r,itens,total_m2:itens.length?totalM2(itens):(r.total_m2||0)};}); },
   async salvarRomaneio(rom,itens){
-    const payload={obra:rom.obra,cliente:rom.cliente||'',responsavel:rom.responsavel,motorista:rom.motorista||'',placa:rom.placa||'',data:rom.data,situacao:rom.situacao,total_quantidades:totalQtd(itens),total_m2:totalM2(itens),atualizado_em:new Date().toISOString()};
-    if(rom.numero)payload.numero=rom.numero;
+    // rom.numero = numeração exibida da obra; payload.numero = interno único
+    const numeroDaObra=rom.numero?Number(rom.numero):null;
+    const existenteLocal=rom.id?(typeof romaneios!=='undefined'?romaneios.find(r=>String(r.id)===String(rom.id)):null):null;
+    const payload={obra:rom.obra,cliente:rom.cliente||'',responsavel:rom.responsavel,motorista:rom.motorista||'',placa:rom.placa||'',data:rom.data,situacao:rom.situacao,total_quantidades:totalQtd(itens),total_m2:totalM2(itens),atualizado_em:new Date().toISOString(),
+      observacoes:numeroDaObra?observacoesComNumero(rom.observacoes??(existenteLocal?existenteLocal.observacoes:''),numeroDaObra):(rom.observacoes??(existenteLocal?existenteLocal.observacoes:''))};
+    if(!rom.id){
+      const internos=new Set((typeof romaneios!=='undefined'?romaneios:[]).map(r=>Number(r.numero)||0));
+      payload.numero=(numeroDaObra&&!internos.has(numeroDaObra))?numeroDaObra:Math.max(0,...internos)+1;
+    }
     if(sb){
       // Se as colunas novas (placa/código/localização) ainda não existirem no
       // banco, salva sem elas em vez de travar — rodar o schema.sql as cria.
@@ -845,7 +860,16 @@ const DB={
       };
       let salvo;
       try{ salvo=await gravarRomaneio(payload); }
-      catch(e){ if(!semColunaNova(e))throw e; const{placa,...semPlaca}=payload; salvo=await gravarRomaneio(semPlaca); }
+      catch(e){
+        if(!rom.id&&/duplicate|unique|23505/i.test((e&&e.message)||'')){
+          // número interno ocupado (lista desatualizada): tenta os próximos
+          let ultimoErro=e;
+          for(let t=0;t<100&&!salvo;t++){ payload.numero=(Number(payload.numero)||0)+1;
+            try{ salvo=await gravarRomaneio(payload); }catch(e2){ ultimoErro=e2; if(!/duplicate|unique|23505/i.test((e2&&e2.message)||''))throw e2; } }
+          if(!salvo)throw ultimoErro;
+        }else if(!semColunaNova(e))throw e;
+        else{ const{placa,...semPlaca}=payload; salvo=await gravarRomaneio(semPlaca); }
+      }
       if(rom.id){const{error:e2}=await sb.from('romaneio_itens').delete().eq('romaneio_id',rom.id); if(e2)throw e2;}
       if(itens.length){const rows=itens.map((i,idx)=>({romaneio_id:salvo.id,material_id:(i.material_id&&!String(i.material_id).startsWith('seed-'))?i.material_id:null,codigo:i.codigo||'',localizacao:i.localizacao||'',nome:i.nome,descricao:i.descricao||'',categoria:i.categoria||'',unidade:i.unidade,usa_m2:!!i.usa_m2,imagem:i.imagem||'',quantidade:i.quantidade,altura:i.usa_m2?i.altura:null,largura:i.usa_m2?i.largura:null,m2_linha:i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0,ordem:idx}));
         const{error}=await sb.from('romaneio_itens').insert(rows);
@@ -858,7 +882,7 @@ const DB={
     if(rom.id){ Object.assign(db.romaneios.find(x=>x.id===rom.id),payload); db.itens=db.itens.filter(i=>i.romaneio_id!==rom.id);
       itens.forEach((i,idx)=>db.itens.push({...i,id:'item-'+Date.now()+'-'+idx,romaneio_id:rom.id,ordem:idx,m2_linha:i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0}));
       localDB.write(db); return db.romaneios.find(x=>x.id===rom.id); }
-    db.seq=Math.max(db.seq||0,Number(payload.numero)||0)+ (payload.numero?0:1); const novo={id:'rom-'+Date.now(),numero:payload.numero||db.seq,...payload,criado_em:new Date().toISOString()};
+    db.seq=Math.max(db.seq||0,Number(payload.numero)||0); const novo={id:'rom-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),...payload,criado_em:new Date().toISOString()};
     db.romaneios.push(novo);
     itens.forEach((i,idx)=>db.itens.push({...i,id:'item-'+Date.now()+'-'+idx,romaneio_id:novo.id,ordem:idx,m2_linha:i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0}));
     localDB.write(db); return novo;
@@ -870,11 +894,15 @@ const DB={
     const db=localDB.init(); const r=db.romaneios.find(x=>String(x.id)===String(id)); if(r){r.obra=obra; r.cliente=cliente||'';} localDB.write(db);
   },
   async renomearRomaneio(id,numero){
-    if(sb){const{error}=await sb.from('romaneios').update({numero,atualizado_em:new Date().toISOString()}).eq('id',id); if(error)throw error; return;}
+    // Renomeia só a numeração exibida da obra; o numero interno não muda.
+    const atualLocal=(typeof romaneios!=='undefined')?romaneios.find(x=>String(x.id)===String(id)):null;
+    if(sb){
+      let obs=atualLocal?atualLocal.observacoes:null;
+      if(obs===null||obs===undefined){ const{data,error}=await sb.from('romaneios').select('observacoes').eq('id',id).single(); if(error)throw error; obs=data?data.observacoes:''; }
+      const{error}=await sb.from('romaneios').update({observacoes:observacoesComNumero(obs,numero),atualizado_em:new Date().toISOString()}).eq('id',id); if(error)throw error; return;
+    }
     const db=localDB.init(); const r=db.romaneios.find(x=>String(x.id)===String(id));
-    if(r)r.numero=numero;
-    // Sequência automática = maior RM existente + 1 (100 existentes -> próximo 101).
-    db.seq=db.romaneios.reduce((m,x)=>Math.max(m,Number(x.numero)||0),0);
+    if(r)r.observacoes=observacoesComNumero(r.observacoes,numero);
     localDB.write(db);
   },
   async salvarFotoAssinado(id,valor){
@@ -966,7 +994,7 @@ function clienteDaObra(obra){
   return criada?(criada.cliente||''):'';
 }
 function preencherClienteDaObra(){ const cliente=clienteDaObra($('#romObra').value); if(cliente)$('#romCliente').value=cliente; }
-$('#romObra').addEventListener('input',preencherClienteDaObra);
+$('#romObra').addEventListener('input',()=>{ preencherClienteDaObra(); if(!atual.id&&!numeroDigitadoManual)preencherNumeroAutomatico(); });
 /* Placa/veículo padrão: Iran quase sempre no caminhão, Ivison na Strada.
    Só preenche se o campo estiver vazio ou ainda com um dos padrões —
    placa digitada manualmente nunca é sobrescrita. */
@@ -977,16 +1005,17 @@ function veiculoPadraoDoMotorista(){
   else if(motorista.includes('ivison')||motorista.includes('ivson'))placa.value='Strada';
 }
 $('#romMotorista').addEventListener('input',veiculoPadraoDoMotorista);
-$('#romObra').addEventListener('change',preencherClienteDaObra);
-/* Numeração editável: campo pré-preenchido com o próximo número automático
-   (maior número existente + 1). O almoxarife pode alterar antes de salvar;
+$('#romObra').addEventListener('change',()=>{ preencherClienteDaObra(); if(!atual.id&&!numeroDigitadoManual)preencherNumeroAutomatico(); });
+/* Numeração editável POR OBRA: campo pré-preenchido com o próximo número
+   daquela obra (maior RM da obra + 1). O almoxarife pode alterar;
    o número preenchido é o que vale no documento em Excel/WhatsApp/e-mail/histórico.
    Campo vazio/inválido = continua automático. */
-function proximoNumeroRomaneio(){ return romaneios.reduce((m,r)=>Math.max(m,Number(r.numero)||0),0)+1; }
+function proximoNumeroRomaneio(obra){ return romaneios.filter(r=>mesmaObra(r.obra,obra)).reduce((m,r)=>Math.max(m,numeroExibido(r)),0)+1; }
+let numeroDigitadoManual=false; // almoxarife digitou: não sobrescrever ao trocar a obra
 function numeroDoCampo(){ const digitos=String($('#romNumeroInput').value||'').replace(/\D/g,''); const n=parseInt(digitos,10); return n>0?n:null; }
-function preencherNumeroAutomatico(){ $('#romNumeroInput').value=numeroRM(proximoNumeroRomaneio()); atualizarTituloNumero(); }
+function preencherNumeroAutomatico(){ numeroDigitadoManual=false; $('#romNumeroInput').value=numeroRM(proximoNumeroRomaneio($('#romObra').value.trim())); atualizarTituloNumero(); }
 function atualizarTituloNumero(){ const n=numeroDoCampo()||atual.numero; $('#romNumero').textContent=n?'· '+numeroRM(n):'· novo'; }
-$('#romNumeroInput').addEventListener('input',atualizarTituloNumero);
+$('#romNumeroInput').addEventListener('input',()=>{ numeroDigitadoManual=true; atualizarTituloNumero(); });
 $('#romNumeroInput').addEventListener('blur',()=>{ const n=numeroDoCampo(); if(n)$('#romNumeroInput').value=numeroRM(n); });
 const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Gerador de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Romaneios','Todos os documentos salvos'],assinados:['Romaneios Assinados','Foto, scan ou PDF assinado de cada romaneio'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
 
@@ -1035,7 +1064,7 @@ function statCardsHTML(){
   const ultimo=romaneios[0], itens=romaneios.reduce((s,r)=>s+(r.itens?r.itens.length:0),0);
   return `<div class="card stat"><div class="label">Total de Romaneios</div><div class="value">${total}</div></div>
   <div class="card stat"><div class="label">Romaneios Finalizados</div><div class="value">${fin}</div></div>
-  <div class="card stat"><div class="label">Último Romaneio</div><div class="value" style="font-size:26px">${ultimo?dataBR(ultimo.data):'—'}</div><div class="hint">${ultimo?numeroRM(ultimo.numero):''}</div></div>
+  <div class="card stat"><div class="label">Último Romaneio</div><div class="value" style="font-size:26px">${ultimo?dataBR(ultimo.data):'—'}</div><div class="hint">${ultimo?numeroRM(numeroExibido(ultimo)):''}</div></div>
   <div class="card stat"><div class="label">Total de Itens</div><div class="value">${itens}</div></div>`;
 }
 function renderRomStats(){ $('#romStats').innerHTML=statCardsHTML(); }
@@ -1046,7 +1075,7 @@ function renderDashboard(){
   $('#statM2').textContent=fmt(romaneios.reduce((s,r)=>s+Number(r.total_m2||0),0));
   $('#statItens').textContent=romaneios.reduce((s,r)=>s+(r.itens?r.itens.length:0),0)+' itens registrados';
   $('#dashUltimos').innerHTML=romaneios.length?romaneios.slice(0,6).map(r=>
-    `<div class="summary-row"><span><b>${numeroRM(r.numero)}</b> · ${esc(r.obra||'—')} · ${dataBR(r.data)}</span><span>${fmt(r.total_m2)} m² <span class="badge ${r.situacao}">${r.situacao}</span></span></div>`).join('')
+    `<div class="summary-row"><span><b>${numeroRM(numeroExibido(r))}</b> · ${esc(r.obra||'—')} · ${dataBR(r.data)}</span><span>${fmt(r.total_m2)} m² <span class="badge ${r.situacao}">${r.situacao}</span></span></div>`).join('')
     :'<div class="empty">Nenhum romaneio ainda. Clique em “+ Novo romaneio”.</div>';
 }
 
@@ -1194,20 +1223,20 @@ async function salvarRomaneio(situacao){
   const semMedida=atual.itens.findIndex(i=>i.usa_m2&&(!( +i.altura>0)||!(+i.largura>0)));
   if(semMedida>=0){toast('Informe Medida 1 e Medida 2 do item '+(semMedida+1)+' ('+atual.itens[semMedida].nome+') nas caixinhas.',true);
     const caixa=document.querySelector(`.sheet-box[data-idx="${semMedida}"][data-campo="${+atual.itens[semMedida].altura>0?'largura':'altura'}"]`); if(caixa)caixa.focus(); return;}
-  const numero=numeroDoCampo()||atual.numero||proximoNumeroRomaneio();
-  const duplicado=romaneios.find(r=>Number(r.numero)===numero&&String(r.id)!==String(atual.id));
-  if(duplicado){toast('O número '+numeroRM(numero)+' já existe em outro romaneio ('+(duplicado.obra||'')+'). Escolha outro número.',true);$('#romNumeroInput').focus();$('#romNumeroInput').select();return;}
+  const numero=numeroDoCampo()||atual.numero||proximoNumeroRomaneio(obra);
+  const duplicado=romaneios.find(r=>numeroExibido(r)===numero&&mesmaObra(r.obra,obra)&&String(r.id)!==String(atual.id));
+  if(duplicado){toast('O número '+numeroRM(numero)+' já existe nesta obra ('+obra+'). Escolha outro número.',true);$('#romNumeroInput').focus();$('#romNumeroInput').select();return;}
   try{
     const salvo=await DB.salvarRomaneio({id:atual.id,numero,obra,cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),placa:$('#romPlaca').value.trim(),data:$('#romData').value||hojeISO(),situacao},atual.itens);
-    atual.id=salvo.id; atual.numero=salvo.numero; $('#romNumeroInput').value=numeroRM(salvo.numero);
+    atual.id=salvo.id; atual.numero=numeroExibido(salvo); $('#romNumeroInput').value=numeroRM(atual.numero);
     romaneios=await DB.romaneios(); renderItens(); renderRomStats(); renderDashboard(); renderHistorico();
-    toast(`Romaneio ${numeroRM(salvo.numero)} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m².`);
+    toast(`Romaneio ${numeroRM(numeroExibido(salvo))} ${situacao==='finalizado'?'finalizado':'salvo como rascunho'} — ${fmt(totalM2(atual.itens))} m².`);
     return salvo;
   }catch(e){ toast('Erro ao salvar: '+(e.message||e),true); }
 }
 
 /* ================= Excel / WhatsApp / e-mail ================= */
-function romAtualObj(){ return {numero:numeroDoCampo()||atual.numero||proximoNumeroRomaneio(),obra:$('#romObra').value.trim(),cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),placa:$('#romPlaca').value.trim(),data:$('#romData').value||hojeISO()}; }
+function romAtualObj(){ return {numero:numeroDoCampo()||atual.numero||proximoNumeroRomaneio($('#romObra').value.trim()),obra:$('#romObra').value.trim(),cliente:$('#romCliente').value.trim(),responsavel:atual.responsavel||'',motorista:$('#romMotorista').value.trim(),placa:$('#romPlaca').value.trim(),data:$('#romData').value||hojeISO()}; }
 function baixarBlob(blob,nome){
   const url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
@@ -1215,7 +1244,7 @@ function baixarBlob(blob,nome){
 }
 /* Excel (.xlsx) editável gerado no navegador, sem biblioteca externa:
    monta o pacote OOXML (XMLs dentro de um ZIP sem compressão) com fórmulas vivas */
-function nomeArquivoExcel(rom){ return 'romaneio-'+(rom.numero?numeroRM(rom.numero):'sem-numero')+'.xlsx'; }
+function nomeArquivoExcel(rom){ return 'romaneio-'+(numeroExibido(rom)?numeroRM(numeroExibido(rom)):'sem-numero')+'.xlsx'; }
 function gerarXLSXBlob(rom,itens){
   const xmlEsc=t=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   /* Comprovante de Entrega de Materiais idêntico ao modelo da empresa
@@ -1240,7 +1269,7 @@ function gerarXLSXBlob(rom,itens){
     mescladas.push(`C${inicio}:F${inicio+2}`);
     porTexto('G'+inicio,'Data:'+dataBR(rom.data),2);
     mescladas.push(`G${inicio}:I${inicio}`);
-    porTexto('G'+(inicio+1),'Cód: '+(rom.numero?numeroRM(rom.numero):''),2);
+    porTexto('G'+(inicio+1),'Cód: '+(numeroExibido(rom)?numeroRM(numeroExibido(rom)):''),2);
     mescladas.push(`G${inicio+1}:I${inicio+2}`);
     /* cliente/obra × motorista/placa */
     porTexto('A'+(inicio+4),'CLIENTE : '+String(rom.cliente||'').toUpperCase(),3);
@@ -1491,7 +1520,7 @@ function viaImpressaoHTML(rom,itens){
     <div class="print-top">
       <img class="logo" src="${LOGO_ARTEFAL}" alt="ARTEFAL">
       <div class="print-title"><span>Comprovante de Entrega de Materiais</span><img src="${LOGO_CAMINHAO}" alt=""></div>
-      <div class="print-data-cod"><div>Data: ${dataBR(rom.data)}</div><div>Cód: ${rom.numero?numeroRM(rom.numero):''}</div></div>
+      <div class="print-data-cod"><div>Data: ${dataBR(rom.data)}</div><div>Cód: ${numeroExibido(rom)?numeroRM(numeroExibido(rom)):''}</div></div>
       <img class="logo" src="${LOGO_GVG}" alt="GVG ESQUADRIAS">
     </div>
     <div class="print-meta">
@@ -1539,7 +1568,7 @@ function imprimirAtual(){
 function imprimirSalvo(id){ const r=acharRom(id); if(r)imprimirRomaneio(r,r.itens||[]); }
 function textoRomaneio(rom,itens,whats=false){
   const linhas=itens.map((i,idx)=>`${idx+1}. ${i.nome} — ${fmtQtd(i.quantidade)} ${i.unidade||''}${i.usa_m2?` — ${fmtMedida(i.altura)} x ${fmtMedida(i.largura)} · soma ${fmt(m2Linha(i.altura,i.largura,i.quantidade))} m²`:''}`).join('\n');
-  const titulo=whats?`*GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}*`:`GVG ESQUADRIAS — ROMANEIO ${rom.numero?numeroRM(rom.numero):''}`;
+  const titulo=whats?`*GVG ESQUADRIAS — ROMANEIO ${numeroExibido(rom)?numeroRM(numeroExibido(rom)):''}*`:`GVG ESQUADRIAS — ROMANEIO ${numeroExibido(rom)?numeroRM(numeroExibido(rom)):''}`;
   const total=whats?`*TOTAL m²: ${fmt(totalM2(itens))} m²*`:`TOTAL m²: ${fmt(totalM2(itens))} m²`;
   return `${titulo}\nData: ${dataBR(rom.data)}\nObra: ${rom.obra||'—'}${rom.cliente?'\nCliente: '+rom.cliente:''}${rom.motorista?'\nMotorista: '+rom.motorista:''}${rom.placa?'\nPlaca: '+rom.placa:''}\n\n${linhas}\n\n${total}`;
 }
@@ -1565,7 +1594,7 @@ function enviarEmail(rom,itens){
   const destino=para.trim();
   if(destino&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(destino)){toast('Digite um e-mail válido.',true);return;}
   baixarExcel(rom,itens);
-  const assunto=`Romaneio ${rom.numero?numeroRM(rom.numero):''} — ${rom.obra||''}${rom.cliente?' ('+rom.cliente+')':''}`;
+  const assunto=`Romaneio ${numeroExibido(rom)?numeroRM(numeroExibido(rom)):''} — ${rom.obra||''}${rom.cliente?' ('+rom.cliente+')':''}`;
   const corpo='Segue o romaneio em Excel (anexo '+nomeArquivoExcel(rom)+').\n\n'+textoRomaneio(rom,itens);
   const gmail='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent(destino)+'&su='+encodeURIComponent(assunto)+'&body='+encodeURIComponent(corpo);
   window.open(gmail,'_blank');
@@ -1592,7 +1621,7 @@ function renderHistorico(){
     if(periodoHist==='hoje'&&d.getTime()!==hoje.getTime())return false;
     if(periodoHist==='semana'&&(hoje-d)>6*864e5)return false;
     if(periodoHist==='mes'&&(d.getMonth()!==hoje.getMonth()||d.getFullYear()!==hoje.getFullYear()))return false;
-    if(q){const alvo=norm(numeroRM(r.numero)+' '+r.numero+' '+r.obra+' '+(r.cliente||'')+' '+r.responsavel+' '+(r.motorista||'')+' '+(r.placa||'')+' '+(r.itens||[]).map(i=>i.nome).join(' ')); if(!alvo.includes(q))return false;}
+    if(q){const alvo=norm(numeroRM(numeroExibido(r))+' '+numeroExibido(r)+' '+r.obra+' '+(r.cliente||'')+' '+r.responsavel+' '+(r.motorista||'')+' '+(r.placa||'')+' '+(r.itens||[]).map(i=>i.nome).join(' ')); if(!alvo.includes(q))return false;}
     return true;
   });
   // pastas por obra: agrupa os romaneios (já com busca/filtros) pelo nome da obra
@@ -1618,7 +1647,7 @@ function renderHistorico(){
   rows.forEach(r=>{ const chave=String(r.data||'').slice(0,7)||'sem-data'; (porMes[chave]=porMes[chave]||[]).push(r); });
   const chavesMes=Object.keys(porMes).sort().reverse();
   const linhaRom=r=>`<tr>
-    <td><b>${numeroRM(r.numero)}</b></td><td>${dataBR(r.data)}</td><td>${esc(r.obra||'—')}${r.cliente?`<div style="color:var(--muted);font-size:13px">${esc(r.cliente)}</div>`:''}</td><td>${esc(r.motorista||'—')}${r.placa?`<div style="color:var(--muted);font-size:13px">${esc(r.placa)}</div>`:''}</td>
+    <td><b>${numeroRM(numeroExibido(r))}</b></td><td>${dataBR(r.data)}</td><td>${esc(r.obra||'—')}${r.cliente?`<div style="color:var(--muted);font-size:13px">${esc(r.cliente)}</div>`:''}</td><td>${esc(r.motorista||'—')}${r.placa?`<div style="color:var(--muted);font-size:13px">${esc(r.placa)}</div>`:''}</td>
     <td>${r.itens?r.itens.length:0}</td><td><b>${fmt(r.total_m2)} m²</b></td>
     <td><span class="badge ${r.situacao}">${r.situacao==='finalizado'?'Finalizado':'Rascunho'}</span>${r.foto_assinado?' <span class="badge assinado">Assinado ✓</span>':''}</td>
     <td>${r.foto_assinado?miniaturaAssinado(r):'—'}</td>
@@ -1635,7 +1664,7 @@ function renderHistorico(){
       <button class="icon-btn del" title="Excluir" onclick="excluirRomaneio('${r.id}')">🗑</button>
     </td></tr>`;
   $('#histMeses').innerHTML=chavesMes.map(chave=>{
-    const doMes=porMes[chave].slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))||(+b.numero-+a.numero));
+    const doMes=porMes[chave].slice().sort((a,b)=>String(b.data).localeCompare(String(a.data))||(numeroExibido(b)-numeroExibido(a)));
     const rotulo=chave==='sem-data'?'Sem data':MESES[+chave.slice(5,7)-1]+'/'+chave.slice(0,4);
     return `<div class="hist-mes">
       <div class="hist-mes-titulo">🗓 ${rotulo} <span class="fcount">${doMes.length} romaneio${doMes.length===1?'':'s'} · ${fmt(doMes.reduce((s,r)=>s+(+r.total_m2||0),0))} m²</span></div>
@@ -1669,7 +1698,7 @@ function pastasAssinados(){
 function assinadosDaPasta(nome){
   // Ordem da numeração do RM (RM-0001, RM-0002, ...), mesmo com 100+ na pasta.
   return romaneios.filter(r=>r.foto_assinado&&norm(pastaDoRomaneioAssinado(r))===norm(nome))
-    .slice().sort((a,b)=>(+a.numero-+b.numero)||String(a.data||'').localeCompare(String(b.data||'')));
+    .slice().sort((a,b)=>(numeroExibido(a)-numeroExibido(b))||String(a.data||'').localeCompare(String(b.data||'')));
 }
 /* Lista dentro da pasta em páginas de 25: com 100 romaneios a tela não
    trava nem polui — a busca por número acha direto, sem rolar tudo. */
@@ -1724,8 +1753,8 @@ function renderAssinados(){
   const numeroBuscado=/^(rm[\s._-]*)?\d+$/i.test(buscaBruta)?parseInt(buscaBruta.replace(/\D/g,''),10):null;
   const assinados=daPasta.filter(r=>{
     if(!q)return true;
-    if(numeroBuscado!==null)return Number(r.numero)===numeroBuscado||String(Number(r.numero)).startsWith(String(numeroBuscado));
-    return norm(numeroRM(r.numero)+' '+r.numero+' '+(r.obra||'')+' '+(r.cliente||'')+' '+(r.motorista||'')+' '+(r.placa||'')).includes(q);
+    if(numeroBuscado!==null)return numeroExibido(r)===numeroBuscado||String(numeroExibido(r)).startsWith(String(numeroBuscado));
+    return norm(numeroRM(numeroExibido(r))+' '+numeroExibido(r)+' '+(r.obra||'')+' '+(r.cliente||'')+' '+(r.motorista||'')+' '+(r.placa||'')).includes(q);
   });
   $('#assinadosCount').textContent=assinados.length+' assinado(s)'+(q?' na busca':'');
   $('#assinadosEmpty').style.display=assinados.length?'none':'block';
@@ -1737,7 +1766,7 @@ function renderAssinados(){
   $('#assinadosTabela').innerHTML=assinados.length?`<div class="table-wrap"><table>
     <thead><tr><th>Nº Romaneio / Data</th><th>Arquivo Excel</th><th>Arquivo assinado</th><th>Motorista / Placa</th><th>Ações</th></tr></thead>
     <tbody>${visiveis.map(r=>`<tr>
-      <td><span class="assinado-rm"><b>${numeroRM(r.numero)}</b><button class="icon-btn" title="Renomear (ajustar a numeração do RM)" onclick="abrirRenomearRomaneio('${r.id}')">✏</button></span><div style="color:var(--muted);font-size:12px;margin-top:2px">${dataBR(r.data)}</div></td>
+      <td><span class="assinado-rm"><b>${numeroRM(numeroExibido(r))}</b><button class="icon-btn" title="Renomear (ajustar a numeração do RM)" onclick="abrirRenomearRomaneio('${r.id}')">✏</button></span><div style="color:var(--muted);font-size:12px;margin-top:2px">${dataBR(r.data)}</div></td>
       <td><span class="assinado-excel"><span class="arquivo">${esc(nomeArquivoExcel(r))}</span><button class="btn sm primary" title="Baixar o Excel (.xlsx) deste romaneio" onclick="baixarExcelSalvo('${r.id}')">⬇ Excel</button></span></td>
       <td style="white-space:nowrap">${miniaturaAssinado(r)} <span class="badge assinado">${ehPDFAssinado(r.foto_assinado)?'PDF assinado ✓':'Assinado ✓'}</span></td>
       <td>${esc(r.motorista||'—')}${r.placa?`<div style="color:var(--muted);font-size:13px">${esc(r.placa)}</div>`:''}</td>
@@ -1757,13 +1786,13 @@ function renderAssinados(){
 function abrirRenomearRomaneio(id){
   const r=acharRom(id); if(!r)return;
   $('#renomearId').value=r.id;
-  $('#renomearNumero').value=numeroRM(r.numero);
-  $('#renomearAtual').innerHTML='Romaneio atual: <b style="color:var(--text)">'+numeroRM(r.numero)+'</b>'
+  $('#renomearNumero').value=numeroRM(numeroExibido(r));
+  $('#renomearAtual').innerHTML='Romaneio atual: <b style="color:var(--text)">'+numeroRM(numeroExibido(r))+'</b>'
     +' · Pasta: <b style="color:var(--text)">'+esc(pastaDoRomaneioAssinado(r))+'</b>'
     +'<br>Arquivo Excel atual: <b style="color:#c4b5fd">'+esc(nomeArquivoExcel(r))+'</b>';
   $('#renomearAjuda').innerHTML='Ao renomear, o romaneio e o Excel passam para a nova numeração (ex.: <b>romaneio-RM-0101.xlsx</b>). '
-    +'Se o número já existir em outro romaneio, ele avisa e não duplica. '
-    +'O próximo número automático segue do maior RM existente + 1: hoje o próximo é <b>'+numeroRM(proximoNumeroRomaneio())+'</b>.';
+    +'A numeração é por obra: só bloqueia se o número já existir nesta mesma obra. '
+    +'O próximo automático desta obra é <b>'+numeroRM(proximoNumeroRomaneio(r.obra))+'</b>.';
   abrirModal('renomearModal');
   setTimeout(()=>{ const campo=$('#renomearNumero'); campo.focus(); campo.select(); },50);
 }
@@ -1774,10 +1803,10 @@ async function salvarRenomearRomaneio(){
   const numero=parseInt(String(campo.value||'').replace(/\D/g,''),10);
   if(!numero){ toast('Coloque a nova numeração do RM (ex.: RM-0101).',true); campo.focus(); return; }
   campo.value=numeroRM(numero);
-  if(numero===Number(r.numero)){ fecharModal('renomearModal'); toast('O romaneio já é o '+numeroRM(numero)+' — nada mudou.'); return; }
-  const duplicado=romaneios.find(x=>Number(x.numero)===numero&&String(x.id)!==String(id));
+  if(numero===numeroExibido(r)){ fecharModal('renomearModal'); toast('O romaneio já é o '+numeroRM(numero)+' — nada mudou.'); return; }
+  const duplicado=romaneios.find(x=>numeroExibido(x)===numero&&mesmaObra(x.obra,r.obra)&&String(x.id)!==String(id));
   if(duplicado){
-    toast('Não renomeei: '+numeroRM(numero)+' já existe em outro romaneio ('+(duplicado.obra||'sem obra')+'). Escolha outro número.',true);
+    toast('Não renomeei: '+numeroRM(numero)+' já existe nesta obra ('+(r.obra||'Diversos')+'). Escolha outro número.',true);
     campo.focus(); campo.select(); return;
   }
   const btn=$('#btnSalvarRenomear'); btn.disabled=true; btn.textContent='Renomeando...';
@@ -1788,11 +1817,11 @@ async function salvarRenomearRomaneio(){
     else if(!atual.id)preencherNumeroAutomatico();
     renderAssinados(); renderHistorico(); renderDashboard(); renderRomStats();
     fecharModal('renomearModal');
-    toast('Romaneio renomeado para '+numeroRM(numero)+' — Excel: '+nomeArquivoExcel({numero})+'. Próximo automático: '+numeroRM(proximoNumeroRomaneio())+'.');
+    toast('Romaneio renomeado para '+numeroRM(numero)+' — Excel: '+nomeArquivoExcel({numero})+'. Próximo automático desta obra: '+numeroRM(proximoNumeroRomaneio(r.obra))+'.');
   }catch(e){
     const msg=String((e&&e.message)||e);
     toast(/duplicate|unique|23505/i.test(msg)
-      ?'Não renomeei: '+numeroRM(numero)+' já existe em outro romaneio. Escolha outro número.'
+      ?'Não renomeei: '+numeroRM(numero)+' já existe nesta obra. Escolha outro número.'
       :'Erro ao renomear: '+msg,true);
   }finally{ btn.disabled=false; btn.textContent='Renomear'; }
 }
@@ -1831,7 +1860,7 @@ $('#assinadosPastaBusca').addEventListener('input',renderAssinados);
 function acharRom(id){ return romaneios.find(r=>String(r.id)===String(id)); }
 function verRomaneio(id){
   const r=acharRom(id); if(!r)return;
-  $('#verTitulo').textContent='Romaneio '+numeroRM(r.numero);
+  $('#verTitulo').textContent='Romaneio '+numeroRM(numeroExibido(r));
   $('#verConteudo').innerHTML=`<p style="color:var(--muted);margin-bottom:14px">Obra: <b style="color:var(--text)">${esc(r.obra||'—')}</b>${r.cliente?' · Cliente: <b style="color:var(--text)">'+esc(r.cliente)+'</b>':''} · Data: ${dataBR(r.data)}${r.motorista?' · Motorista: '+esc(r.motorista):''}${r.placa?' · Placa: '+esc(r.placa):''} · <span class="badge ${r.situacao}">${r.situacao}</span></p>
   <div class="table-wrap"><table style="min-width:0"><thead><tr><th>Material</th><th>Qtd</th><th>Un.</th><th>Altura</th><th>Largura</th><th>M²</th></tr></thead>
   <tbody>${(r.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b></td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td></tr>`).join('')}</tbody></table></div>
@@ -1849,8 +1878,8 @@ function verRomaneio(id){
 }
 function editarRomaneio(id){ const r=acharRom(id); if(r)carregarNoEditor(r); }
 function carregarNoEditor(r){
-  atual={id:r.id,numero:r.numero,responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i,usa_m2_catalogo:i.usa_m2_catalogo??!!i.usa_m2}))};
-  $('#romNumeroInput').value=numeroRM(r.numero);
+  atual={id:r.id,numero:numeroExibido(r),responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i,usa_m2_catalogo:i.usa_m2_catalogo??!!i.usa_m2}))}; numeroDigitadoManual=false;
+  $('#romNumeroInput').value=numeroRM(numeroExibido(r));
   $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romMotorista').value=r.motorista||'';$('#romPlaca').value=r.placa||'';veiculoPadraoDoMotorista();$('#romData').value=r.data||hojeISO();
   renderItens(); setView('romaneio');
 }
@@ -1860,14 +1889,13 @@ function whatsSalvo(id){ const r=acharRom(id); if(r)whatsapp(r,r.itens||[]); }
 function duplicarRomaneio(id){
   const r=acharRom(id); if(!r)return;
   atual={id:null,numero:null,responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i,usa_m2_catalogo:i.usa_m2_catalogo??!!i.usa_m2}))};
-  preencherNumeroAutomatico();
-  $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romMotorista').value=r.motorista||'';$('#romPlaca').value=r.placa||'';veiculoPadraoDoMotorista();$('#romData').value=hojeISO();
+  $('#romObra').value=r.obra||''; preencherNumeroAutomatico();$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romMotorista').value=r.motorista||'';$('#romPlaca').value=r.placa||'';veiculoPadraoDoMotorista();$('#romData').value=hojeISO();
   renderItens(); setView('romaneio');
-  toast('Cópia do romaneio '+numeroRM(r.numero)+' aberta — edite o que precisar e salve: ganha número novo como rascunho.');
+  toast('Cópia do romaneio '+numeroRM(numeroExibido(r))+' aberta — edite o que precisar e salve: ganha número novo como rascunho.');
 }
 async function excluirRomaneio(id){
   const r=acharRom(id); if(!r)return;
-  if(!confirm(`Excluir o romaneio ${numeroRM(r.numero)} (${r.obra||''})? Essa ação não pode ser desfeita.`))return;
+  if(!confirm(`Excluir o romaneio ${numeroRM(numeroExibido(r))} (${r.obra||''})? Essa ação não pode ser desfeita.`))return;
   try{ await DB.excluirRomaneio(id); romaneios=await DB.romaneios(); renderHistorico(); renderAssinados(); renderDashboard(); renderRomStats(); toast('Romaneio excluído.'); }
   catch(e){toast('Erro ao excluir: '+(e.message||e),true);}
 }
@@ -1893,10 +1921,9 @@ function conteudoAssinado(r){
 }
 /* Pasta da obra em Romaneios Assinados: dentro da pasta, coloca a
    numeração do RM, escaneia/importa e o arquivo vai direto para a pasta
-   daquela obra (ou para Diversos, a pasta de reserva). Se o RM já
-   existe naquela obra, vincula nele; se existe sem obra, assume a obra
-   da pasta; se existe em outra obra, avisa e não mistura as pastas;
-   se não existe, registra o romaneio com essa numeração já na obra. */
+   daquela obra (ou para Diversos, a pasta de reserva). A numeração é
+   por obra: se o RM já existe NESTA obra, vincula nele; se só existe em
+   outra obra, não bloqueia — registra o RM desta obra normalmente. */
 async function resolverRomaneioDaPasta(){
   const pasta=pastaAssinadosAberta;
   if(!pasta){ toast('Abra a pasta da obra (ou Diversos) antes de escanear.',true); return null; }
@@ -1905,18 +1932,8 @@ async function resolverRomaneioDaPasta(){
   const numero=parseInt(digitos,10);
   if(!numero){ toast('Coloque a numeração do RM (ex.: RM-0005) antes de escanear.',true); campo.focus(); return null; }
   campo.value=numeroRM(numero);
-  const existente=romaneios.find(r=>Number(r.numero)===numero);
-  if(existente){
-    const pastaDoExistente=pastaDoRomaneioAssinado(existente);
-    if(norm(pastaDoExistente)===norm(pasta))return existente.id;
-    if(!(existente.obra||'').trim()&&pasta!=='Diversos'){
-      await DB.definirObraRomaneio(existente.id,pasta,clienteDaObra(pasta));
-      romaneios=await DB.romaneios(); renderHistorico(); renderAssinados();
-      return existente.id;
-    }
-    toast(numeroRM(numero)+' já é da obra '+pastaDoExistente+'. Abra a pasta '+pastaDoExistente+' para guardar o assinado dele.',true);
-    return null;
-  }
+  const existente=romaneios.find(r=>numeroExibido(r)===numero&&norm(pastaDoRomaneioAssinado(r))===norm(pasta));
+  if(existente)return existente.id;
   const salvo=await DB.salvarRomaneio({numero,obra:pasta,cliente:clienteDaObra(pasta),responsavel:'',motorista:'',placa:'',data:hojeISO(),situacao:'finalizado'},[]);
   romaneios=await DB.romaneios(); renderHistorico(); renderAssinados();
   return salvo.id;
@@ -2009,24 +2026,17 @@ async function importarArquivosAssinadosEmLote(fileList,pastaDestino,numeroManua
       try{
         let numero=numeroRMDoNomeArquivo(file.name);
         if(!numero&&pastaDestino&&arquivos.length===1&&numeroManual)numero=numeroManual;
-        if(numero&&numerosNestaImportacao.has(numero)){ pulados++; detalhes.push({ok:false,texto:file.name+' — pulado: '+numeroRM(numero)+' repetido nesta importação.'}); continue; }
-        if(!numero)numero=proximoNumeroRomaneio();
-        let existente=romaneios.find(r=>Number(r.numero)===numero);
-        if(existente&&existente.foto_assinado){ pulados++; detalhes.push({ok:false,texto:file.name+' — pulado: '+numeroRM(numero)+' já tem romaneio assinado guardado.'}); continue; }
-        if(existente){
-          const pastaDoExistente=pastaDoRomaneioAssinado(existente);
-          if(norm(pastaDoExistente)!==norm(pasta)){
-            if(!(existente.obra||'').trim()&&pasta!=='Diversos'){
-              await DB.definirObraRomaneio(existente.id,pasta,clienteDaObra(pasta));
-              existente.obra=pasta; existente.cliente=clienteDaObra(pasta);
-            }else{ pulados++; detalhes.push({ok:false,texto:file.name+' — pulado: '+numeroRM(numero)+' já é da obra '+pastaDoExistente+', não da pasta '+pasta+'.'}); continue; }
-          }
-        }else{
+        const chaveImportacao=numero?norm(pasta)+'|'+numero:null;
+        if(chaveImportacao&&numerosNestaImportacao.has(chaveImportacao)){ pulados++; detalhes.push({ok:false,texto:file.name+' — pulado: '+numeroRM(numero)+' repetido nesta importação para a pasta '+pasta+'.'}); continue; }
+        if(!numero)numero=proximoNumeroRomaneio(pasta);
+        let existente=romaneios.find(r=>numeroExibido(r)===numero&&norm(pastaDoRomaneioAssinado(r))===norm(pasta));
+        if(existente&&existente.foto_assinado){ pulados++; detalhes.push({ok:false,texto:file.name+' — pulado: '+numeroRM(numero)+' já tem romaneio assinado guardado nesta pasta.'}); continue; }
+        if(!existente){
           existente=await DB.salvarRomaneio({numero,obra:pasta,cliente:clienteDaObra(pasta),responsavel:'',motorista:'',placa:'',data:hojeISO(),situacao:'finalizado'},[]);
           existente={...existente,itens:[],foto_assinado:null};
           romaneios.push(existente);
         }
-        numerosNestaImportacao.add(numero);
+        numerosNestaImportacao.add(norm(pasta)+'|'+numero);
         await processarArquivoAssinado(file,existente.id,{silencioso:true});
         importados++;
         detalhes.push({ok:true,texto:file.name+' → '+numeroRM(numero)+' na pasta '+pasta+' ✓'});
@@ -2055,7 +2065,7 @@ function abrirFotoAssinado(id){
   const r=acharRom(id); if(!r||!r.foto_assinado)return;
   fotoRomaneioId=id;
   const pdf=ehPDFAssinado(r.foto_assinado);
-  $('#fotoTitulo').textContent='Romaneio assinado — '+numeroRM(r.numero)+' · '+(r.obra||'');
+  $('#fotoTitulo').textContent='Romaneio assinado — '+numeroRM(numeroExibido(r))+' · '+(r.obra||'');
   $('#fotoGrande').style.display=pdf?'none':'block';
   $('#pdfGrande').style.display=pdf?'block':'none';
   if(pdf){ $('#pdfGrande').src=r.foto_assinado; $('#fotoGrande').removeAttribute('src'); }
@@ -2108,7 +2118,7 @@ async function salvarArquivoAssinado(id,blob,extensao,contentType,rotulo,opcoes)
   const atualizado=acharRom(id)||r;
   pastaAssinadosAberta=pastaDoRomaneioAssinado(atualizado);
   fecharModal('verModal'); fecharModal('fotoModal'); setView('assinados');
-  toast(rotulo[0].toUpperCase()+rotulo.slice(1)+' guardado na pasta '+pastaAssinadosAberta+' — '+numeroRM(r.numero)+' ✓');
+  toast(rotulo[0].toUpperCase()+rotulo.slice(1)+' guardado na pasta '+pastaAssinadosAberta+' — '+numeroRM(numeroExibido(r))+' ✓');
   return valor;
 }
 async function processarArquivoAssinado(file,id,opcoes){
@@ -2128,7 +2138,7 @@ async function processarArquivoAssinado(file,id,opcoes){
 }
 async function removerFotoAssinado(id){
   const r=acharRom(id); if(!r||!r.foto_assinado)return;
-  if(!confirm(`Remover o arquivo do romaneio assinado ${numeroRM(r.numero)}?`))return;
+  if(!confirm(`Remover o arquivo do romaneio assinado ${numeroRM(numeroExibido(r))}?`))return;
   try{
     await DB.salvarFotoAssinado(id,'');
     if(sb&&!String(r.foto_assinado).startsWith('data:')){
@@ -2194,7 +2204,7 @@ async function abrirScannerAssinado(id){
   fotoRomaneioId=id;
   const sessao=++scannerSessao;
   pararCameraScanner(); limparPreviaScanner();
-  $('#scannerTitulo').textContent='Escanear assinado — '+numeroRM(r.numero)+' · '+(r.obra||'');
+  $('#scannerTitulo').textContent='Escanear assinado — '+numeroRM(numeroExibido(r))+' · '+(r.obra||'');
   $('#scannerStatus').textContent='Abrindo a câmera… enquadre o romaneio dentro da moldura verde.';
   $('#scannerCapturar').disabled=true; $('#scannerUsar').disabled=true;
   mostrarBotoesScanner('camera');
