@@ -685,7 +685,12 @@ input,select,textarea{min-width:0;max-width:100%}
       </div>
       <div class="panel">
         <h2>Backup dos dados</h2>
-        <p style="color:var(--muted);line-height:1.7">Exporte uma cópia completa (materiais, categorias, unidades, romaneios e itens) em arquivo JSON datado para guardar. Para voltar os dados, use <b>Restaurar backup</b> e selecione esse arquivo — a restauração substitui os dados atuais.</p>
+        <p style="color:var(--muted);line-height:1.7"><b>Backup automático:</b> uma vez por dia, ao abrir o app, ele guarda sozinho no Supabase uma cópia das tabelas (materiais, categorias, unidades, romaneios e itens) <b>e dos arquivos de Romaneios Assinados</b> (foto/scan/PDF), sem precisar clicar em nada. Para voltar, use <b>Restaurar último backup automático</b> — a restauração substitui os dados atuais e recoloca os arquivos assinados.</p>
+        <div id="backupAutoStatus" style="margin-top:10px;color:var(--muted);font-size:14px">Backup automático: verificando…</div>
+        <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+          <button class="btn primary" onclick="restaurarBackupAutomatico()">↩ Restaurar último backup automático</button>
+        </div>
+        <p style="color:var(--muted);line-height:1.7;margin-top:18px"><b>Backup manual:</b> exporte uma cópia completa das tabelas em arquivo JSON datado para guardar fora do sistema. Para voltar os dados, use <b>Restaurar backup</b> e selecione esse arquivo — a restauração substitui os dados atuais.</p>
         <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
           <button class="btn primary" onclick="exportarBackup()">⬇ Backup</button>
           <button class="btn" onclick="document.getElementById('backupInput').click()">⬆ Restaurar backup</button>
@@ -2475,6 +2480,7 @@ async function renderAdmin(){
   $('#listaUnidades').innerHTML=unidades.map(u=>`<div class="summary-row"><span>${esc(u.sigla)}${u.nome&&u.nome!==u.sigla?' — '+esc(u.nome):''}</span><button class="icon-btn del" onclick="excluirUnidade('${u.id}')">🗑</button></div>`).join('')||'<div class="empty">Sem unidades.</div>';
   const perfis=await DB.perfis();
   $('#listaPerfis').innerHTML=perfis.length?perfis.map(p=>`<div class="summary-row"><span>${esc(p.nome||p.email||p.id)}</span><span class="badge finalizado">${esc(p.papel||'usuario')}</span></div>`).join(''):'';
+  atualizarStatusBackupAuto();
 }
 async function addCategoria(){
   const nome=$('#novaCategoria').value.trim(); if(!nome)return;
@@ -2529,6 +2535,178 @@ async function restaurarBackup(event){
   }catch(e){toast('Erro ao restaurar backup: '+(e.message||e),true);}
 }
 
+/* ================= backup automático =================
+   Uma vez por dia, ao abrir/usar o app (sem clique), guarda no Supabase
+   Storage (bucket romaneios-assinados, pasta backups-automaticos/):
+   - backup-AAAA-MM-DD.json: tabelas completas + pastas de assinados +
+     mapa dos arquivos assinados;
+   - arquivos/<romaneio>/<arquivo>: cópia de cada foto/scan/PDF assinado
+     (incremental: só copia arquivo que ainda não tem cópia);
+   - ultimo.json: quando foi o último backup (mostrado na Administração).
+   Mantém os 14 backups diários mais recentes. No modo local (sem
+   Supabase), a cópia fica neste navegador (localStorage). */
+const BACKUP_AUTO_PASTA='backups-automaticos';
+const BACKUP_AUTO_MANTER=14;
+let backupAutoRodando=false, backupAutoUltimoInfo=null;
+function backupAutoDataHora(iso){
+  const d=new Date(iso); if(isNaN(d))return '—';
+  const p=n=>String(n).padStart(2,'0');
+  return `${p(d.getDate())}/${p(d.getMonth()+1)}/${d.getFullYear()} às ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+function backupAutoMesmoDia(iso){
+  const d=new Date(iso), hoje=new Date();
+  return !isNaN(d)&&d.getFullYear()===hoje.getFullYear()&&d.getMonth()===hoje.getMonth()&&d.getDate()===hoje.getDate();
+}
+function backupAutoStatusTexto(info){
+  if(!info||!info.feito_em)return 'Backup automático: ainda não feito — será feito sozinho ao abrir o app.';
+  const falhas=(info.falhas&&info.falhas.length)?` Atenção: ${info.falhas.length} arquivo(s) assinado(s) não puderam ser copiados.`:'';
+  return `Backup automático: último em ${backupAutoDataHora(info.feito_em)} — ${info.romaneios??0} romaneio(s), ${info.materiais??0} material(is), ${info.arquivos_assinados??0} arquivo(s) de Romaneios Assinados.${falhas}`;
+}
+function backupAutoMostrarStatus(info){
+  if(info)backupAutoUltimoInfo=info;
+  const el=$('#backupAutoStatus'); if(el)el.textContent=backupAutoStatusTexto(backupAutoUltimoInfo);
+}
+async function backupAutoLerUltimo(){
+  if(!sb){
+    try{ const b=JSON.parse(localStorage.getItem('webrm-backup-automatico')||'null');
+      return b?{feito_em:b.feito_em,romaneios:(b.dados.romaneios||[]).length,materiais:(b.dados.materiais||[]).length,arquivos_assinados:(b.dados.romaneios||[]).filter(r=>r.foto_assinado).length,falhas:[]}:null;
+    }catch(e){ return null; }
+  }
+  const{data,error}=await sb.storage.from('romaneios-assinados').download(BACKUP_AUTO_PASTA+'/ultimo.json');
+  if(error||!data)return null;
+  try{ return JSON.parse(await data.text()); }catch(e){ return null; }
+}
+async function atualizarStatusBackupAuto(){
+  // mostra já o que este navegador sabe e confirma no Supabase em seguida
+  try{ const espelho=JSON.parse(localStorage.getItem('webrm-backup-auto-ultimo')||'null'); if(espelho)backupAutoMostrarStatus(espelho); }catch(e){}
+  try{ const info=await backupAutoLerUltimo(); if(info){ backupAutoMostrarStatus(info);
+    try{ localStorage.setItem('webrm-backup-auto-ultimo',JSON.stringify(info)); }catch(e){} } }
+  catch(e){ /* sem rede: fica o espelho local */ }
+}
+function backupAutoTipoArquivo(caminho){
+  const ext=String(caminho||'').split('.').pop().toLowerCase();
+  return {pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp'}[ext]||'application/octet-stream';
+}
+async function executarBackupAutomatico(){
+  if(backupAutoRodando)return null;
+  backupAutoRodando=true;
+  try{
+    const dados=await DB.exportarDados();
+    const pastas=await DB.pastasAssinadas().catch(()=>pastasCriadasAssinados||[]);
+    const agora=new Date(), p=n=>String(n).padStart(2,'0');
+    const dia=`${agora.getFullYear()}-${p(agora.getMonth()+1)}-${p(agora.getDate())}`;
+    const assinados=(dados.romaneios||[]).filter(r=>r.foto_assinado);
+    if(!sb){
+      const copia={app:'WEB RM',versao:1,automatico:true,feito_em:agora.toISOString(),dados,pastas_assinados:pastas};
+      localStorage.setItem('webrm-backup-automatico',JSON.stringify(copia));
+      const info={feito_em:copia.feito_em,romaneios:(dados.romaneios||[]).length,materiais:(dados.materiais||[]).length,arquivos_assinados:assinados.length,falhas:[]};
+      try{ localStorage.setItem('webrm-backup-auto-ultimo',JSON.stringify(info)); }catch(e){}
+      backupAutoMostrarStatus(info);
+      return info;
+    }
+    const ultimo=await backupAutoLerUltimo().catch(()=>null);
+    // proteção: nunca sobrescrever um backup bom com um estado vazio
+    if(!(dados.romaneios||[]).length&&ultimo&&(ultimo.romaneios||0)>0){
+      console.warn('Backup automático pulado: nenhum romaneio carregado, mantendo o backup anterior.');
+      return ultimo;
+    }
+    const copiasExistentes=new Set((ultimo&&ultimo.copias_existentes)||[]);
+    const arquivos=[], falhas=[];
+    for(const r of assinados){
+      const original=caminhoStorageAssinado(r.foto_assinado);
+      if(!original)continue; // dataURL/externo: já vai dentro do JSON das tabelas
+      const nomeArquivo=original.split('/').pop();
+      const copia=`${BACKUP_AUTO_PASTA}/arquivos/${r.id}/${nomeArquivo}`;
+      arquivos.push({romaneio_id:r.id,caminho_original:original,caminho_backup:copia});
+      if(copiasExistentes.has(copia))continue;
+      try{
+        const{data:blob,error:e1}=await sb.storage.from('romaneios-assinados').download(original);
+        if(e1||!blob)throw e1||new Error('arquivo não encontrado');
+        const{error:e2}=await sb.storage.from('romaneios-assinados').upload(copia,blob,{contentType:backupAutoTipoArquivo(original),upsert:true});
+        if(e2)throw e2;
+        copiasExistentes.add(copia);
+      }catch(e){ falhas.push({romaneio_id:r.id,caminho:original,erro:(e&&e.message)||String(e)}); }
+    }
+    const nomeBackup=`backup-${dia}.json`;
+    const conteudo={app:'WEB RM',versao:1,automatico:true,feito_em:agora.toISOString(),dados,pastas_assinados:pastas,arquivos_assinados:arquivos,falhas};
+    const subir=async(caminho,obj)=>{
+      const{error}=await sb.storage.from('romaneios-assinados')
+        .upload(caminho,new Blob([JSON.stringify(obj)],{type:'application/json'}),{contentType:'application/json',upsert:true});
+      if(error)throw error;
+    };
+    await subir(`${BACKUP_AUTO_PASTA}/${nomeBackup}`,conteudo);
+    const info={feito_em:conteudo.feito_em,arquivo:nomeBackup,romaneios:(dados.romaneios||[]).length,
+      materiais:(dados.materiais||[]).length,arquivos_assinados:arquivos.length,falhas,
+      copias_existentes:[...copiasExistentes]};
+    await subir(`${BACKUP_AUTO_PASTA}/ultimo.json`,info);
+    // retenção: mantém os backups diários mais recentes (as cópias dos
+    // arquivos assinados ficam, são reaproveitadas pelos próximos)
+    try{
+      const{data:lista}=await sb.storage.from('romaneios-assinados').list(BACKUP_AUTO_PASTA,{limit:1000});
+      const diarios=(lista||[]).map(f=>f.name).filter(n=>/^backup-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().reverse();
+      const velhos=diarios.slice(BACKUP_AUTO_MANTER);
+      if(velhos.length)await sb.storage.from('romaneios-assinados').remove(velhos.map(n=>`${BACKUP_AUTO_PASTA}/${n}`));
+    }catch(e){ console.warn('Retenção do backup automático não aplicada.',e); }
+    try{ localStorage.setItem('webrm-backup-auto-ultimo',JSON.stringify(info)); }catch(e){}
+    backupAutoMostrarStatus(info);
+    return info;
+  }finally{ backupAutoRodando=false; }
+}
+async function verificarBackupAutomatico(){
+  // diária, sem clique: se o último não é de hoje, faz agora em segundo plano
+  try{
+    const info=await backupAutoLerUltimo();
+    if(info)backupAutoMostrarStatus(info);
+    if(info&&backupAutoMesmoDia(info.feito_em))return;
+    await executarBackupAutomatico();
+  }catch(e){ console.warn('Backup automático não concluído; tenta de novo na próxima abertura.',e); }
+}
+async function restaurarBackupAutomatico(){
+  try{
+    let conteudo=null, info=null;
+    if(!sb){
+      conteudo=JSON.parse(localStorage.getItem('webrm-backup-automatico')||'null');
+      if(!conteudo)throw new Error('ainda não há backup automático neste navegador.');
+      info={feito_em:conteudo.feito_em};
+    }else{
+      info=await backupAutoLerUltimo();
+      if(!info||!info.arquivo)throw new Error('ainda não há backup automático guardado no Supabase.');
+      const{data,error}=await sb.storage.from('romaneios-assinados').download(`${BACKUP_AUTO_PASTA}/${info.arquivo}`);
+      if(error||!data)throw error||new Error('backup automático não encontrado no Supabase.');
+      conteudo=JSON.parse(await data.text());
+    }
+    const dados=conteudo&&conteudo.dados;
+    if(!dados||!Array.isArray(dados.materiais)||!Array.isArray(dados.romaneios)||!Array.isArray(dados.itens))
+      throw new Error('backup automático inválido.');
+    const resumo=`${dados.romaneios.length} romaneio(s), ${dados.itens.length} item(ns), ${dados.materiais.length} material(is), ${(conteudo.arquivos_assinados||[]).length} arquivo(s) assinado(s)`;
+    if(!confirm(`Restaurar o backup automático de ${backupAutoDataHora(info.feito_em)} (${resumo})?\n\nIsso SUBSTITUI todos os dados atuais do sistema.`))return;
+    toast('Restaurando backup automático...');
+    // recoloca primeiro os arquivos assinados nos caminhos originais
+    let arquivosFalhos=0;
+    if(sb){
+      for(const a of (conteudo.arquivos_assinados||[])){
+        try{
+          const{data:blob,error:e1}=await sb.storage.from('romaneios-assinados').download(a.caminho_backup);
+          if(e1||!blob)throw e1||new Error('cópia não encontrada');
+          const{error:e2}=await sb.storage.from('romaneios-assinados')
+            .upload(a.caminho_original,blob,{contentType:backupAutoTipoArquivo(a.caminho_original),upsert:true});
+          if(e2)throw e2;
+        }catch(e){ arquivosFalhos++; console.warn('Arquivo assinado não restaurado:',a.caminho_original,e); }
+      }
+      for(const pasta of (conteudo.pastas_assinados||[])){
+        try{ await DB.criarPastaAssinados(pasta.nome,pasta.cliente||''); }catch(e){}
+      }
+    }else if(Array.isArray(conteudo.pastas_assinados)){
+      cachePastasAssinadosSalvar(mesclarPastasAssinados([...cachePastasAssinadosLer(),...conteudo.pastas_assinados]));
+    }
+    await DB.restaurarDados(dados);
+    await carregarTudo(); renderAdmin(); renderDashboard(); renderHistorico(); renderAssinados();
+    $('#backupStatus').textContent=`Backup automático restaurado (${backupAutoDataHora(info.feito_em)}): ${resumo}.`+
+      (arquivosFalhos?` Atenção: ${arquivosFalhos} arquivo(s) assinado(s) não puderam ser recolocados.`:'');
+    toast('Backup automático restaurado.');
+  }catch(e){toast('Erro ao restaurar backup automático: '+(e.message||e),true);}
+}
+
 /* ================= autenticação ================= */
 async function entrarApp(usuario){
   $('#loginView').style.display='none'; $('#appView').style.display='grid';
@@ -2537,6 +2715,9 @@ async function entrarApp(usuario){
   $('#romData').value=hojeISO();
   try{ await carregarTudo(); }catch(e){ toast('Erro ao carregar dados: '+(e.message||e),true); }
   setView('romaneio');
+  // backup automático diário, sem clique e sem travar a tela
+  verificarBackupAutomatico();
+  if(!window.__webrmBackupAutoTimer)window.__webrmBackupAutoTimer=setInterval(verificarBackupAutomatico,60*60*1000);
 }
 $('#loginForm').addEventListener('submit',async e=>{
   e.preventDefault();
