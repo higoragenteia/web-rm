@@ -87,13 +87,21 @@ th{text-align:left;font-size:11px;letter-spacing:.8px;text-transform:uppercase;c
 td{padding:13px 10px;border-bottom:1px solid #1e2740;font-size:15px;vertical-align:middle}
 tr:hover td{background:#171e31}
 td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-size:22px}
-.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800}
+.badge{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap}
 .badge.finalizado{background:#052e16;color:#4ade80}
 .badge.rascunho{background:#3a2a05;color:#fbbf24}
 .badge.assinado{background:#052e16;color:#4ade80;border:1px solid #166534}
 .foto-assinado-thumb{width:54px;height:54px;border-radius:10px;object-fit:cover;cursor:pointer;border:2px solid #166534;vertical-align:middle}
 .foto-assinado-box{margin-top:16px;border:1px dashed var(--line);border-radius:14px;padding:16px}
 .foto-assinado-box img{max-width:100%;max-height:320px;border-radius:12px;cursor:pointer;display:block;margin:12px 0}
+.foto-assinado-box iframe{width:100%;height:420px;border:0;border-radius:12px;background:#fff;display:block;margin:12px 0}
+.pdf-assinado-thumb{min-width:54px;height:54px;padding:0 10px;border-radius:10px;border:2px solid #166534;background:#052e16;color:#4ade80;font-weight:900;cursor:pointer;vertical-align:middle}
+.scan-stage{position:relative;background:#000;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.scan-stage video,.scan-stage img{width:100%;height:min(64vh,620px);object-fit:contain;display:block;background:#000}
+.scan-guide{position:absolute;border:3px solid #4ade80;border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.38);pointer-events:none;display:none}
+.scan-status{color:var(--muted);font-size:14px;line-height:1.5;margin:12px 0}
+.scan-actions{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.scan-actions .btn{flex:1;min-width:150px}
 .icon-btn{background:none;color:var(--muted);font-size:17px;padding:6px;border-radius:8px}
 .icon-btn:hover{color:var(--text);background:var(--panel2)}
 .icon-btn.del:hover{color:#fca5a5}
@@ -111,6 +119,28 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 .folder .fname{font-size:19px;font-weight:900;margin-top:12px;word-break:break-word}
 .folder .fcount{color:var(--muted);font-size:14px;margin-top:5px}
 .folder .fcount b{color:#c4b5fd}
+.pasta-assinados{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.pasta-assinados .fic{font-size:56px;line-height:1}
+.pasta-assinados .fname{font-size:21px;font-weight:900}
+.pasta-assinados .fcount{color:var(--muted);font-size:14px;margin-top:4px}
+.pasta-assinados .acoes{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-left:auto}
+.pasta-assinados .acoes .campo-rm{width:170px}
+.folder.reserva{border-style:dashed}
+.folder .fcliente{color:var(--muted);font-size:13px;margin-top:3px}
+.folder .freserva{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:800}
+.assinados-intro{color:var(--muted);font-size:14px;margin:-6px 0 16px;line-height:1.5}
+.importar-pastas{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.importar-pastas .titulo{font-size:17px;font-weight:900}
+.importar-pastas .ajuda{color:var(--muted);font-size:14px;line-height:1.5;margin:6px 0 14px}
+.importar-pastas .acoes{display:flex;gap:12px;flex-wrap:wrap}
+.importar-progresso{display:none;margin-top:16px}
+.importar-progresso .barra{height:12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.importar-progresso .preenchimento{height:100%;width:0;background:#22c55e;transition:width .2s}
+.importar-progresso .texto{color:var(--muted);font-size:14px;margin-top:8px;word-break:break-word}
+.importar-resultado{display:none;margin-top:14px;font-size:14px;line-height:1.6}
+.importar-resultado .resumo{font-weight:900}
+.importar-resultado ul{margin:8px 0 0;padding-left:20px;color:var(--muted);max-height:260px;overflow:auto}
+.importar-resultado .erro{color:#f87171}
 .hist-mes{margin-top:22px}
 .hist-mes:first-child{margin-top:6px}
 .hist-mes-titulo{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:900;margin-bottom:10px;text-transform:capitalize}
@@ -306,7 +336,8 @@ html,body{max-width:100%;overflow-x:hidden}
     <div class="logo" style="margin-bottom:26px"><div class="logo-mark">///</div><div><div class="logo-name">GVG</div><div class="logo-sub">ESQUADRIAS</div></div></div>
     <button class="nav-item" data-view="dashboard">▦ Dashboard</button>
     <button class="nav-item" data-view="romaneio">▤ Romaneio</button>
-    <button class="nav-item" data-view="historico">◷ Histórico</button>
+    <button class="nav-item" data-view="historico">◷ Romaneios</button>
+    <button class="nav-item" data-view="assinados">✓ Romaneios Assinados</button>
     <button class="nav-item" data-view="catalogo">▦ Catálogo</button>
     <button class="nav-item" data-view="admin">⚙ Administração</button>
     <div class="spacer"></div>
@@ -330,7 +361,7 @@ html,body{max-width:100%;overflow-x:hidden}
       </div>
       <div class="toolbar">
         <button class="btn orange" onclick="novoRomaneio()">+ Novo romaneio</button>
-        <button class="btn" onclick="setView('historico')">Consultar histórico</button>
+        <button class="btn" onclick="setView('historico')">Ver romaneios</button>
         <button class="btn" onclick="setView('catalogo')">Acessar catálogo</button>
       </div>
       <div class="panel"><h2>◷ Últimos romaneios</h2><div id="dashUltimos"></div></div>
@@ -404,10 +435,10 @@ html,body{max-width:100%;overflow-x:hidden}
       </div>
     </section>
 
-    <!-- HISTÓRICO -->
+    <!-- ROMANEIOS -->
     <section class="view" id="view-historico">
       <div class="panel">
-        <h2>◷ Histórico de Romaneios</h2>
+        <h2>◷ Romaneios</h2>
         <div class="toolbar">
           <div class="grow"><input id="histBusca" placeholder="Buscar por número, obra, material ou motorista..."></div>
           <button class="chip active" data-periodo="todos">Todos</button>
@@ -431,6 +462,64 @@ html,body{max-width:100%;overflow-x:hidden}
           </div>
           <div id="histMeses"></div>
           <div class="empty" id="histEmpty" style="display:none">Nenhum romaneio encontrado.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROMANEIOS ASSINADOS -->
+    <section class="view" id="view-assinados">
+      <div class="panel">
+        <h2>✓ Romaneios Assinados</h2>
+        <div id="assinadosPastas">
+          <p class="assinados-intro">Uma pasta para cada obra cadastrada, mais a pasta <b>Diversos</b> de reserva. Abra a pasta da obra, coloque a numeração do RM e escaneie ou importe — o arquivo vai direto para a pasta daquela obra.</p>
+          <div class="importar-pastas">
+            <div class="titulo">📥 Importar pastas do computador</div>
+            <p class="ajuda">Selecione uma pasta do PC (com subpastas por obra, se tiver). Cada imagem/PDF vira um romaneio assinado na pasta da obra da subpasta — sem subpasta, vai para <b>Diversos</b>. A numeração do RM vem do nome do arquivo (ex.: <b>RM-0005.jpg</b>); sem numeração no nome, o sistema usa o próximo número livre. Para arquivos soltos, abra a pasta específica da obra e use <b>Importar</b> — dá para selecionar <b>1 ou vários</b> de uma vez (tudo com <b>Ctrl+A</b>). Os arquivos são guardados no banco (Supabase).</p>
+            <div class="acoes">
+              <button class="btn green" id="btnImportarPastaPC" onclick="importarPastaDoComputador()">📁 Importar pasta do PC</button>
+            </div>
+            <div class="importar-progresso" id="importarPastasProgresso">
+              <div class="barra"><div class="preenchimento" id="importarPastasBarra"></div></div>
+              <div class="texto" id="importarPastasTexto"></div>
+            </div>
+            <div class="importar-resultado" id="importarPastasResultado"></div>
+          </div>
+          <div class="toolbar">
+            <div class="grow"><input id="assinadosPastaBusca" placeholder="Buscar pasta por obra ou cliente..."></div>
+            <span class="badge assinado" id="assinadosTotalCount">0 assinado(s) no total</span>
+          </div>
+          <div class="folder-grid" id="assinadosFolderGrid"></div>
+          <div class="empty" id="assinadosFolderEmpty" style="display:none">Nenhuma pasta encontrada para essa busca.</div>
+        </div>
+        <div id="assinadosPastaAberta" style="display:none">
+          <div class="toolbar">
+            <button class="btn" onclick="fecharPastaAssinados()">← Voltar para as pastas</button>
+          </div>
+          <div class="pasta-assinados">
+            <div class="fic">📁</div>
+            <div>
+              <div class="fname" id="pastaAssinadosNome">Pasta da obra</div>
+              <div class="fcount" id="pastaAssinadosCount">0 assinado(s) guardado(s) nesta pasta</div>
+              <div class="fcount">Coloque a numeração do RM, escaneie ou importe — o arquivo vai direto para esta pasta.</div>
+              <div class="fcount">No <b>Importar</b> dá para selecionar <b>1 ou vários arquivos</b> de uma vez (tudo com <b>Ctrl+A</b>) e jogar dentro desta pasta. A numeração do RM vem do nome do arquivo (ex.: <b>RM-0005.jpg</b>); num arquivo só sem numeração no nome, vale a numeração digitada no campo.</div>
+            </div>
+            <div class="acoes">
+              <div class="campo-rm"><label>Numeração do RM</label><input id="assinadoNumeroInput" placeholder="RM-0005" autocomplete="off" inputmode="numeric" title="Numeração do romaneio assinado: vincula ao romaneio existente ou registra o assinado com essa numeração nesta obra"></div>
+              <button class="btn green" onclick="escanearParaPasta()">📷 Escanear</button>
+              <button class="btn" id="btnImportarPC" onclick="importarParaPasta()" title="Selecionar 1 ou vários arquivos (Ctrl+A) para dentro desta pasta">⬆ Importar</button>
+            </div>
+          </div>
+          <div class="importar-progresso" id="importarVariosProgresso">
+            <div class="barra"><div class="preenchimento" id="importarVariosBarra"></div></div>
+            <div class="texto" id="importarVariosTexto"></div>
+          </div>
+          <div class="importar-resultado" id="importarVariosResultado"></div>
+          <div class="toolbar">
+            <div class="grow"><input id="assinadosBusca" placeholder="Buscar nesta pasta por número, cliente ou motorista..."></div>
+            <span class="badge assinado" id="assinadosCount">0 assinado(s)</span>
+          </div>
+          <div id="assinadosTabela"></div>
+          <div class="empty" id="assinadosEmpty" style="display:none">Nenhum romaneio assinado nesta pasta ainda. Coloque a numeração do RM acima e use Escanear ou Importar — vai direto para esta pasta.</div>
         </div>
       </div>
     </section>
@@ -511,19 +600,44 @@ html,body{max-width:100%;overflow-x:hidden}
       <button class="btn primary" id="verEmail">✉ E-mail</button>
       <button class="btn" id="verEditar">Editar</button>
       <button class="btn primary" id="verDuplicar">⧉ Duplicar romaneio</button>
-      <button class="btn green" id="verFoto">📷 Foto do assinado</button>
+      <button class="btn green" id="verFoto">📷 Escanear assinado</button>
+      <button class="btn" id="verImportar">⬆ Importar assinado</button>
     </div>
   </div>
 </div>
 
 <input type="file" id="fotoAssinadoInput" accept="image/*" capture="environment" style="display:none">
+<input type="file" id="importarAssinadoInput" accept="image/*,application/pdf,.pdf" style="display:none">
+<input type="file" id="importarPastaPCInput" webkitdirectory directory multiple style="display:none">
+<input type="file" id="importarPCInput" accept="image/*,application/pdf,.pdf" multiple style="display:none">
 <div class="modal-bg" id="fotoModal"><div class="modal" style="width:min(900px,100%)">
   <h2 id="fotoTitulo">Romaneio assinado</h2>
-  <img id="fotoGrande" alt="Foto do romaneio assinado" style="width:100%;max-height:75vh;object-fit:contain;border-radius:12px;background:#000">
+  <img id="fotoGrande" alt="Romaneio assinado" style="width:100%;max-height:75vh;object-fit:contain;border-radius:12px;background:#000">
+  <iframe id="pdfGrande" title="PDF do romaneio assinado" style="display:none;width:100%;height:75vh;border:0;border-radius:12px;background:#fff"></iframe>
   <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
     <button class="btn" onclick="fecharModal('fotoModal')">Fechar</button>
-    <button class="btn" id="fotoTrocar">📷 Trocar foto</button>
-    <button class="btn danger" id="fotoRemover">Remover foto</button>
+    <button class="btn green" id="fotoTrocar">📷 Escanear outro</button>
+    <button class="btn" id="fotoImportar">⬆ Importar outro</button>
+    <button class="btn danger" id="fotoRemover">Remover</button>
+  </div>
+</div></div>
+
+<!-- MODAL SCANNER DO ROMANEIO ASSINADO -->
+<div class="modal-bg" id="scannerModal"><div class="modal" style="width:min(900px,100%)">
+  <h2 id="scannerTitulo">Escanear romaneio assinado</h2>
+  <div class="scan-stage">
+    <video id="scannerVideo" autoplay playsinline muted></video>
+    <div class="scan-guide" id="scannerGuia"></div>
+    <img id="scannerPreview" alt="Prévia do romaneio escaneado" style="display:none">
+  </div>
+  <p class="scan-status" id="scannerStatus">Abrindo a câmera… enquadre o romaneio dentro da moldura verde.</p>
+  <div class="scan-actions">
+    <button class="btn" id="scannerCancelar">Cancelar</button>
+    <button class="btn" id="scannerFallback" style="display:none">📷 Usar câmera do aparelho</button>
+    <button class="btn green" id="scannerCapturar" disabled>📷 Capturar</button>
+    <button class="btn" id="scannerGirar" style="display:none">↻ Girar</button>
+    <button class="btn" id="scannerOutra" style="display:none">Tirar outra</button>
+    <button class="btn green" id="scannerUsar" style="display:none" disabled>✓ Usar este scan</button>
   </div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -677,6 +791,10 @@ const DB={
   },
   async excluirRomaneio(id){ if(sb){const{error}=await sb.from('romaneios').delete().eq('id',id); if(error)throw error; return;}
     const db=localDB.init(); db.romaneios=db.romaneios.filter(x=>x.id!==id); db.itens=db.itens.filter(i=>i.romaneio_id!==id); localDB.write(db); },
+  async definirObraRomaneio(id,obra,cliente){
+    if(sb){const{error}=await sb.from('romaneios').update({obra,cliente:cliente||'',atualizado_em:new Date().toISOString()}).eq('id',id); if(error)throw error; return;}
+    const db=localDB.init(); const r=db.romaneios.find(x=>String(x.id)===String(id)); if(r){r.obra=obra; r.cliente=cliente||'';} localDB.write(db);
+  },
   async salvarFotoAssinado(id,valor){
     if(sb){const{error}=await sb.from('romaneios').update({foto_assinado:valor||null,atualizado_em:new Date().toISOString()}).eq('id',id); if(error)throw error; return;}
     const db=localDB.init(); const r=db.romaneios.find(x=>String(x.id)===String(id)); if(r)r.foto_assinado=valor||''; localDB.write(db);
@@ -751,13 +869,13 @@ function preencherNumeroAutomatico(){ $('#romNumeroInput').value=numeroRM(proxim
 function atualizarTituloNumero(){ const n=numeroDoCampo()||atual.numero; $('#romNumero').textContent=n?'· '+numeroRM(n):'· novo'; }
 $('#romNumeroInput').addEventListener('input',atualizarTituloNumero);
 $('#romNumeroInput').addEventListener('blur',()=>{ const n=numeroDoCampo(); if(n)$('#romNumeroInput').value=numeroRM(n); });
-const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Gerador de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Histórico de Romaneios','Todos os documentos salvos'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
+const TITULOS={dashboard:['Dashboard','Visão geral dos romaneios'],romaneio:['Gerador de Romaneio','Monte seu romaneio de forma rápida e prática'],historico:['Romaneios','Todos os documentos salvos'],assinados:['Romaneios Assinados','Foto, scan ou PDF assinado de cada romaneio'],catalogo:['Catálogo de Materiais','Materiais e componentes de esquadrias'],admin:['Administração','Categorias, unidades e usuários']};
 
 function setView(v){
   $$('.view').forEach(el=>el.classList.toggle('active',el.id==='view-'+v));
   $$('.nav-item').forEach(el=>el.classList.toggle('active',el.dataset.view===v));
   $('#pageTitle').textContent=TITULOS[v][0]; $('#pageSub').textContent=TITULOS[v][1];
-  if(v==='dashboard')renderDashboard(); if(v==='historico')renderHistorico();
+  if(v==='dashboard')renderDashboard(); if(v==='historico')renderHistorico(); if(v==='assinados')renderAssinados();
   if(v==='catalogo')renderCatalogo(); if(v==='admin')renderAdmin(); if(v==='romaneio')renderRomStats();
 }
 $$('.nav-item').forEach(el=>el.onclick=()=>setView(el.dataset.view));
@@ -771,7 +889,7 @@ async function carregarTudo(){
   unidades=(rUn.status==='fulfilled'&&rUn.value&&rUn.value.length)?rUn.value:SEED_UNIDADES.map((sigla,i)=>({id:'un-'+i,sigla,nome:sigla,ativo:true}));
   romaneios=(rRom.status==='fulfilled'&&Array.isArray(rRom.value))?rRom.value:[];
   if(rRom.status==='rejected')console.warn('Romaneios indisponíveis no carregamento.',rRom.reason);
-  preencherSelects(); renderDashboard(); renderHistorico(); renderCatalogo(); renderAdmin(); renderItens(); renderRomStats();
+  preencherSelects(); renderDashboard(); renderHistorico(); renderAssinados(); renderCatalogo(); renderAdmin(); renderItens(); renderRomStats();
   if(!atual.id)preencherNumeroAutomatico();
   // obras atuais da GVG (mesma lista do catálogo) + obras já usadas em romaneios; pode digitar obra nova
   const usadas=romaneios.map(r=>(r.obra||'').trim()).filter(Boolean);
@@ -1383,7 +1501,7 @@ function renderHistorico(){
     <td><b>${numeroRM(r.numero)}</b></td><td>${dataBR(r.data)}</td><td>${esc(r.obra||'—')}${r.cliente?`<div style="color:var(--muted);font-size:13px">${esc(r.cliente)}</div>`:''}</td><td>${esc(r.motorista||'—')}${r.placa?`<div style="color:var(--muted);font-size:13px">${esc(r.placa)}</div>`:''}</td>
     <td>${r.itens?r.itens.length:0}</td><td><b>${fmt(r.total_m2)} m²</b></td>
     <td><span class="badge ${r.situacao}">${r.situacao==='finalizado'?'Finalizado':'Rascunho'}</span>${r.foto_assinado?' <span class="badge assinado">Assinado ✓</span>':''}</td>
-    <td>${r.foto_assinado?`<img class="foto-assinado-thumb" src="${esc(r.foto_assinado)}" alt="Assinado" title="Ver foto do assinado" onclick="abrirFotoAssinado('${r.id}')">`:'—'}</td>
+    <td>${r.foto_assinado?miniaturaAssinado(r):'—'}</td>
     <td style="white-space:nowrap">
       <button class="icon-btn" title="Visualizar" onclick="verRomaneio('${r.id}')">👁</button>
       <button class="icon-btn" title="Editar novamente" onclick="editarRomaneio('${r.id}')">✎</button>
@@ -1392,7 +1510,8 @@ function renderHistorico(){
       <button class="icon-btn" title="WhatsApp" onclick="whatsSalvo('${r.id}')">✆</button>
       <button class="icon-btn" title="Enviar por e-mail" onclick="emailSalvo('${r.id}')">✉</button>
       <button class="btn sm primary" title="Duplicar romaneio" onclick="duplicarRomaneio('${r.id}')">⧉ Duplicar</button>
-      <button class="icon-btn" title="📷 Foto do assinado" onclick="pedirFotoAssinado('${r.id}')">📷</button>
+      <button class="btn sm green" title="Escanear romaneio assinado" onclick="abrirScannerAssinado('${r.id}')">📷 Escanear</button>
+      <button class="btn sm" title="Importar imagem ou PDF do romaneio assinado" onclick="importarAssinado('${r.id}')">⬆ Importar</button>
       <button class="icon-btn del" title="Excluir" onclick="excluirRomaneio('${r.id}')">🗑</button>
     </td></tr>`;
   $('#histMeses').innerHTML=chavesMes.map(chave=>{
@@ -1408,6 +1527,78 @@ function renderHistorico(){
   }).join('');
   $('#histEmpty').style.display=rows.length?'none':'block';
 }
+/* Romaneios Assinados: uma pasta para cada obra cadastrada (as 13 da GVG
+   + obras já usadas em romaneios) e a pasta "Diversos" de reserva.
+   Assinado sem obra cai em Diversos. */
+let pastaAssinadosAberta=null; // nome da obra (pasta) aberta; null = lista de pastas
+function pastaDoRomaneioAssinado(r){
+  const obra=(r.obra||'').trim();
+  if(!obra||norm(obra)==='diversos')return 'Diversos';
+  const canonica=OBRAS_GVG.find(o=>norm(o)===norm(obra));
+  return canonica||obra;
+}
+function pastasAssinados(){
+  const usadas=[...new Set(romaneios.map(r=>(r.obra||'').trim()).filter(Boolean))]
+    .filter(o=>norm(o)!=='diversos'&&!OBRAS_GVG.some(g=>norm(g)===norm(o)))
+    .sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  return [...OBRAS_GVG,...usadas,'Diversos'];
+}
+function assinadosDaPasta(nome){
+  return romaneios.filter(r=>r.foto_assinado&&norm(pastaDoRomaneioAssinado(r))===norm(nome))
+    .slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))||(+b.numero-+a.numero));
+}
+function abrirPastaAssinados(nome){ pastaAssinadosAberta=nome; renderAssinados(); }
+function fecharPastaAssinados(){ pastaAssinadosAberta=null; renderAssinados(); }
+function renderAssinados(){
+  const grid=$('#assinadosFolderGrid'); if(!grid)return;
+  const total=romaneios.filter(r=>r.foto_assinado).length;
+  const totalEl=$('#assinadosTotalCount'); if(totalEl)totalEl.textContent=total+' assinado(s) no total';
+  const pastas=pastasAssinados();
+  if(pastaAssinadosAberta!==null&&!pastas.some(n=>norm(n)===norm(pastaAssinadosAberta)))pastaAssinadosAberta=null;
+  $('#assinadosPastas').style.display=pastaAssinadosAberta===null?'block':'none';
+  $('#assinadosPastaAberta').style.display=pastaAssinadosAberta===null?'none':'block';
+  if(pastaAssinadosAberta===null){
+    const q=norm(($('#assinadosPastaBusca')||{}).value||'');
+    const visiveis=pastas.filter(nome=>!q||norm(nome+' '+clienteDaObra(nome)+(nome==='Diversos'?' reserva':'')).includes(q));
+    grid.innerHTML=visiveis.map(nome=>{
+      const qtd=assinadosDaPasta(nome).length;
+      const cliente=clienteDaObra(nome);
+      const reserva=nome==='Diversos';
+      return `<button class="folder${reserva?' reserva':''}" onclick="abrirPastaAssinados(this.dataset.obra)" data-obra="${esc(nome)}">
+        <div class="fic">📁</div><div class="fname">${esc(nome)}</div>
+        ${cliente?`<div class="fcliente">${esc(cliente)}</div>`:''}
+        <div class="fcount"><b>${qtd}</b> assinado${qtd===1?'':'s'}</div>
+        ${reserva?'<span class="freserva">Pasta de reserva</span>':''}
+      </button>`;
+    }).join('');
+    $('#assinadosFolderEmpty').style.display=visiveis.length?'none':'block';
+    return;
+  }
+  const nome=pastaAssinadosAberta;
+  const cliente=clienteDaObra(nome);
+  $('#pastaAssinadosNome').textContent='📁 '+nome+(cliente?' · '+cliente:'')+(nome==='Diversos'?' · reserva':'');
+  const daPasta=assinadosDaPasta(nome);
+  $('#pastaAssinadosCount').textContent=daPasta.length+' assinado(s) guardado(s) nesta pasta';
+  const q=norm($('#assinadosBusca').value||'');
+  const assinados=daPasta.filter(r=>!q||norm(numeroRM(r.numero)+' '+r.numero+' '+(r.obra||'')+' '+(r.cliente||'')+' '+(r.motorista||'')+' '+(r.placa||'')).includes(q));
+  $('#assinadosCount').textContent=assinados.length+' assinado(s)';
+  $('#assinadosEmpty').style.display=assinados.length?'none':'block';
+  $('#assinadosTabela').innerHTML=assinados.length?`<div class="table-wrap"><table>
+    <thead><tr><th>Nº Romaneio</th><th>Data</th><th>Obra / Cliente</th><th>Motorista / Placa</th><th>Arquivo assinado</th><th>Ações</th></tr></thead>
+    <tbody>${assinados.map(r=>`<tr>
+      <td><b>${numeroRM(r.numero)}</b></td><td>${dataBR(r.data)}</td>
+      <td>${esc(pastaDoRomaneioAssinado(r))}${r.cliente?`<div style="color:var(--muted);font-size:13px">${esc(r.cliente)}</div>`:''}</td>
+      <td>${esc(r.motorista||'—')}${r.placa?`<div style="color:var(--muted);font-size:13px">${esc(r.placa)}</div>`:''}</td>
+      <td>${miniaturaAssinado(r)} <span class="badge assinado">${ehPDFAssinado(r.foto_assinado)?'PDF assinado ✓':'Assinado ✓'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn sm" onclick="verRomaneio('${r.id}')">👁 Ver romaneio</button>
+        <button class="btn sm green" onclick="abrirScannerAssinado('${r.id}')">📷 Escanear outro</button>
+        <button class="btn sm" onclick="importarAssinado('${r.id}')">⬆ Importar outro</button>
+        <button class="btn sm danger" onclick="removerFotoAssinado('${r.id}')">Remover</button>
+      </td></tr>`).join('')}</tbody></table></div>`:'';
+}
+$('#assinadosBusca').addEventListener('input',renderAssinados);
+$('#assinadosPastaBusca').addEventListener('input',renderAssinados);
 function acharRom(id){ return romaneios.find(r=>String(r.id)===String(id)); }
 function verRomaneio(id){
   const r=acharRom(id); if(!r)return;
@@ -1415,13 +1606,14 @@ function verRomaneio(id){
   $('#verConteudo').innerHTML=`<p style="color:var(--muted);margin-bottom:14px">Obra: <b style="color:var(--text)">${esc(r.obra||'—')}</b>${r.cliente?' · Cliente: <b style="color:var(--text)">'+esc(r.cliente)+'</b>':''} · Data: ${dataBR(r.data)}${r.motorista?' · Motorista: '+esc(r.motorista):''}${r.placa?' · Placa: '+esc(r.placa):''} · <span class="badge ${r.situacao}">${r.situacao}</span></p>
   <div class="table-wrap"><table style="min-width:0"><thead><tr><th>Material</th><th>Qtd</th><th>Un.</th><th>Altura</th><th>Largura</th><th>M²</th></tr></thead>
   <tbody>${(r.itens||[]).map(i=>`<tr><td><b>${esc(i.nome)}</b></td><td>${fmtQtd(i.quantidade)}</td><td>${esc(i.unidade)}</td><td>${i.usa_m2?fmt(i.altura):'—'}</td><td>${i.usa_m2?fmt(i.largura):'—'}</td><td><b>${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'—'}</b></td></tr>`).join('')}</tbody></table></div>
-  ${r.foto_assinado?`<div class="foto-assinado-box"><span class="badge assinado">Assinado ✓</span><img src="${esc(r.foto_assinado)}" alt="Foto do romaneio assinado" onclick="abrirFotoAssinado('${r.id}')"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm" onclick="pedirFotoAssinado('${r.id}')">📷 Trocar foto</button><button class="btn sm danger" onclick="removerFotoAssinado('${r.id}')">Remover foto</button></div></div>`:`<div class="foto-assinado-box"><b>Romaneio assinado:</b> nenhuma foto ainda.<div style="margin-top:10px"><button class="btn sm green" onclick="pedirFotoAssinado('${r.id}')">📷 Foto do assinado</button></div></div>`}
+  ${r.foto_assinado?`<div class="foto-assinado-box"><span class="badge assinado">Assinado ✓</span>${conteudoAssinado(r)}<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn sm green" onclick="abrirScannerAssinado('${r.id}')">📷 Escanear outro</button><button class="btn sm" onclick="importarAssinado('${r.id}')">⬆ Importar imagem ou PDF</button><button class="btn sm danger" onclick="removerFotoAssinado('${r.id}')">Remover</button></div></div>`:`<div class="foto-assinado-box"><b>Romaneio assinado:</b> nenhum arquivo ainda.<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn sm green" onclick="abrirScannerAssinado('${r.id}')">📷 Escanear assinado</button><button class="btn sm" onclick="importarAssinado('${r.id}')">⬆ Importar imagem ou PDF</button></div></div>`}
   <p style="text-align:right;margin-top:14px"><span style="font-size:20px;font-weight:900;color:#c4b5fd">TOTAL GERAL: ${fmt(totalM2(r.itens||[]))} m²</span></p>`;
   $('#verImprimir').onclick=()=>imprimirRomaneio(r,r.itens||[]);
   $('#verBaixarExcel').onclick=()=>baixarExcel(r,r.itens||[]);
   $('#verWhats').onclick=()=>whatsapp(r,r.itens||[]);
   $('#verEmail').onclick=()=>enviarEmail(r,r.itens||[]);
-  $('#verFoto').onclick=()=>pedirFotoAssinado(r.id);
+  $('#verFoto').onclick=()=>abrirScannerAssinado(r.id);
+  $('#verImportar').onclick=()=>importarAssinado(r.id);
   $('#verEditar').onclick=()=>{fecharModal('verModal');carregarNoEditor(r);};
   $('#verDuplicar').onclick=()=>{fecharModal('verModal');duplicarRomaneio(r.id);};
   abrirModal('verModal');
@@ -1447,76 +1639,443 @@ function duplicarRomaneio(id){
 async function excluirRomaneio(id){
   const r=acharRom(id); if(!r)return;
   if(!confirm(`Excluir o romaneio ${numeroRM(r.numero)} (${r.obra||''})? Essa ação não pode ser desfeita.`))return;
-  try{ await DB.excluirRomaneio(id); romaneios=await DB.romaneios(); renderHistorico(); renderDashboard(); renderRomStats(); toast('Romaneio excluído.'); }
+  try{ await DB.excluirRomaneio(id); romaneios=await DB.romaneios(); renderHistorico(); renderAssinados(); renderDashboard(); renderRomStats(); toast('Romaneio excluído.'); }
   catch(e){toast('Erro ao excluir: '+(e.message||e),true);}
 }
 
 
-/* ================= foto do romaneio assinado ================= */
+/* ================= romaneio assinado: scanner + importação ================= */
 let fotoRomaneioId=null;
+let scannerStream=null, scannerCanvas=null, scannerBlob=null, scannerPreviewUrl=null, scannerSessao=0;
+
+function ehPDFAssinado(valor){
+  const v=String(valor||'').trim().toLowerCase();
+  return v.startsWith('data:application/pdf') || /\.pdf(?:[?#].*)?$/.test(v);
+}
+function miniaturaAssinado(r){
+  return ehPDFAssinado(r.foto_assinado)
+    ? `<button class="pdf-assinado-thumb" title="Ver PDF do assinado" onclick="abrirFotoAssinado('${r.id}')">PDF</button>`
+    : `<img class="foto-assinado-thumb" src="${esc(r.foto_assinado)}" alt="Assinado" title="Ver romaneio assinado" onclick="abrirFotoAssinado('${r.id}')">`;
+}
+function conteudoAssinado(r){
+  return ehPDFAssinado(r.foto_assinado)
+    ? `<iframe src="${esc(r.foto_assinado)}" title="PDF do romaneio assinado"></iframe>`
+    : `<img src="${esc(r.foto_assinado)}" alt="Romaneio assinado" onclick="abrirFotoAssinado('${r.id}')">`;
+}
+/* Pasta da obra em Romaneios Assinados: dentro da pasta, coloca a
+   numeração do RM, escaneia/importa e o arquivo vai direto para a pasta
+   daquela obra (ou para Diversos, a pasta de reserva). Se o RM já
+   existe naquela obra, vincula nele; se existe sem obra, assume a obra
+   da pasta; se existe em outra obra, avisa e não mistura as pastas;
+   se não existe, registra o romaneio com essa numeração já na obra. */
+async function resolverRomaneioDaPasta(){
+  const pasta=pastaAssinadosAberta;
+  if(!pasta){ toast('Abra a pasta da obra (ou Diversos) antes de escanear.',true); return null; }
+  const campo=$('#assinadoNumeroInput');
+  const digitos=String(campo.value||'').replace(/\D/g,'');
+  const numero=parseInt(digitos,10);
+  if(!numero){ toast('Coloque a numeração do RM (ex.: RM-0005) antes de escanear.',true); campo.focus(); return null; }
+  campo.value=numeroRM(numero);
+  const existente=romaneios.find(r=>Number(r.numero)===numero);
+  if(existente){
+    const pastaDoExistente=pastaDoRomaneioAssinado(existente);
+    if(norm(pastaDoExistente)===norm(pasta))return existente.id;
+    if(!(existente.obra||'').trim()&&pasta!=='Diversos'){
+      await DB.definirObraRomaneio(existente.id,pasta,clienteDaObra(pasta));
+      romaneios=await DB.romaneios(); renderHistorico(); renderAssinados();
+      return existente.id;
+    }
+    toast(numeroRM(numero)+' já é da obra '+pastaDoExistente+'. Abra a pasta '+pastaDoExistente+' para guardar o assinado dele.',true);
+    return null;
+  }
+  const salvo=await DB.salvarRomaneio({numero,obra:pasta,cliente:clienteDaObra(pasta),responsavel:'',motorista:'',placa:'',data:hojeISO(),situacao:'finalizado'},[]);
+  romaneios=await DB.romaneios(); renderHistorico(); renderAssinados();
+  return salvo.id;
+}
+async function escanearParaPasta(){
+  try{ const id=await resolverRomaneioDaPasta(); if(id)abrirScannerAssinado(id); }
+  catch(e){ toast('Erro ao preparar o RM: '+(e.message||e),true); }
+}
 function pedirFotoAssinado(id){ fotoRomaneioId=id; const inp=$('#fotoAssinadoInput'); inp.value=''; inp.click(); }
+function importarAssinado(id){ fotoRomaneioId=id; const inp=$('#importarAssinadoInput'); inp.value=''; inp.click(); }
+
+/* Importar para o banco (Supabase): na tela geral, seleciona uma pasta
+   do PC (webkitdirectory, com subpastas) e cada imagem/PDF vira um
+   romaneio assinado na pasta da obra da subpasta (sem subpasta,
+   Diversos). Dentro da pasta específica da obra aberta, o botão único
+   "Importar" permite selecionar 1 ou vários arquivos de uma vez
+   (tudo com Ctrl+A) e jogar direto naquela pasta. A numeração do RM
+   vem do nome do arquivo (ex.: RM-0005.jpg); num arquivo só sem
+   numeração no nome, vale a numeração digitada no campo da pasta;
+   sem nenhuma das duas, usa o próximo número livre. RM que já tem
+   assinado não é sobrescrito. */
+let importandoAssinadosEmLote=false;
+let pastaImportacao=null; // pasta aberta capturada ao clicar em "Importar"
+let numeroImportacaoManual=null; // numeração digitada no campo, p/ arquivo único sem RM no nome
+function importarPastaDoComputador(){ if(importandoAssinadosEmLote)return; const inp=$('#importarPastaPCInput'); inp.value=''; inp.click(); }
+function importarParaPasta(){
+  if(importandoAssinadosEmLote)return;
+  if(!pastaAssinadosAberta){ toast('Abra a pasta específica da obra antes de importar.',true); return; }
+  pastaImportacao=pastaAssinadosAberta;
+  const campo=$('#assinadoNumeroInput');
+  const numero=parseInt(String(campo.value||'').replace(/\D/g,''),10);
+  numeroImportacaoManual=numero>0?numero:null;
+  if(numeroImportacaoManual)campo.value=numeroRM(numeroImportacaoManual);
+  const inp=$('#importarPCInput'); inp.value=''; inp.click();
+}
+function arquivoAssinadoAceito(file){
+  const tipo=String(file.type||'').toLowerCase(), nome=String(file.name||'').toLowerCase();
+  return tipo==='application/pdf'||tipo.startsWith('image/')||/\.(pdf|jpe?g|png|webp|gif|bmp)$/.test(nome);
+}
+function numeroRMDoNomeArquivo(nome){
+  const m=String(nome||'').match(/rm[\s._-]*0*(\d{1,6})/i);
+  const n=m?parseInt(m[1],10):0;
+  return n>0?n:null;
+}
+function pastaObraDoArquivoImportado(file){
+  const caminho=String(file.webkitRelativePath||'').replace(/\\/g,'/');
+  const partes=caminho.split('/').filter(Boolean);
+  const pastas=partes.slice(0,-1); // só as pastas, sem o nome do arquivo
+  const limpa=s=>norm(String(s||'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim());
+  // Alguma pasta do caminho é uma obra conhecida (ou Diversos)? Usa ela,
+  // mesmo se for a pasta selecionada direto (ex.: selecionar "PIAZZA").
+  for(const parte of pastas){
+    const conhecida=pastasAssinados().find(p=>limpa(p)===limpa(parte));
+    if(conhecida)return conhecida;
+  }
+  // Subpasta dentro da pasta selecionada = nome da obra (cria a pasta dela).
+  if(pastas.length>=2)return pastas[pastas.length-1].replace(/[_]+/g,' ').trim().toUpperCase();
+  return 'Diversos';
+}
+function mostrarProgressoImportacao(feitos,total,texto,pastaDestino){
+  const prefixo=pastaDestino?'importarVarios':'importarPastas';
+  const box=$('#'+prefixo+'Progresso'); if(!box)return;
+  box.style.display='block';
+  $('#'+prefixo+'Barra').style.width=(total?Math.round(feitos/total*100):0)+'%';
+  $('#'+prefixo+'Texto').textContent=texto;
+}
+async function importarArquivosAssinadosEmLote(fileList,pastaDestino,numeroManual){
+  if(importandoAssinadosEmLote)return;
+  const todos=[...(fileList||[])];
+  const arquivos=todos.filter(arquivoAssinadoAceito);
+  const ignorados=todos.length-arquivos.length;
+  const resultado=$(pastaDestino?'#importarVariosResultado':'#importarPastasResultado');
+  if(!arquivos.length){ toast('Nenhuma imagem ou PDF encontrado na seleção.',true); return; }
+  const destino=pastaDestino?'para a pasta '+pastaDestino:'para Romaneios Assinados';
+  const regra=pastaDestino
+    ?'Todos vão direto para a pasta '+pastaDestino+'. O RM vem do nome do arquivo (ex.: RM-0005.jpg); num arquivo só sem numeração no nome, vale a numeração digitada no campo'+(numeroManual?' ('+numeroRM(numeroManual)+')':'')+'; sem nenhuma, o sistema usa o próximo número livre.'
+    :'A obra vem da subpasta (sem subpasta: Diversos) e o RM do nome do arquivo (ex.: RM-0005.jpg).';
+  if(!confirm('Importar '+arquivos.length+' arquivo(s) (imagem/PDF) '+destino+' no banco?'+(ignorados?' '+ignorados+' arquivo(s) de outro tipo serão ignorados.':'')+'\n\n'+regra))return;
+  importandoAssinadosEmLote=true;
+  const botoes=[$('#btnImportarPastaPC'),$('#btnImportarPC')];
+  botoes.forEach(b=>{ if(b)b.disabled=true; });
+  if(resultado){ resultado.style.display='none'; resultado.innerHTML=''; }
+  const detalhes=[]; let importados=0,pulados=0,erros=0;
+  const numerosNestaImportacao=new Set();
+  try{
+    for(let i=0;i<arquivos.length;i++){
+      const file=arquivos[i];
+      const pasta=pastaDestino||pastaObraDoArquivoImportado(file);
+      mostrarProgressoImportacao(i,arquivos.length,'Importando '+(i+1)+' de '+arquivos.length+' — '+file.name+' → pasta '+pasta+'...',pastaDestino);
+      try{
+        let numero=numeroRMDoNomeArquivo(file.name);
+        if(!numero&&pastaDestino&&arquivos.length===1&&numeroManual)numero=numeroManual;
+        if(numero&&numerosNestaImportacao.has(numero)){ pulados++; detalhes.push({ok:false,texto:file.name+' — pulado: '+numeroRM(numero)+' repetido nesta importação.'}); continue; }
+        if(!numero)numero=proximoNumeroRomaneio();
+        let existente=romaneios.find(r=>Number(r.numero)===numero);
+        if(existente&&existente.foto_assinado){ pulados++; detalhes.push({ok:false,texto:file.name+' — pulado: '+numeroRM(numero)+' já tem romaneio assinado guardado.'}); continue; }
+        if(existente){
+          const pastaDoExistente=pastaDoRomaneioAssinado(existente);
+          if(norm(pastaDoExistente)!==norm(pasta)){
+            if(!(existente.obra||'').trim()&&pasta!=='Diversos'){
+              await DB.definirObraRomaneio(existente.id,pasta,clienteDaObra(pasta));
+              existente.obra=pasta; existente.cliente=clienteDaObra(pasta);
+            }else{ pulados++; detalhes.push({ok:false,texto:file.name+' — pulado: '+numeroRM(numero)+' já é da obra '+pastaDoExistente+', não da pasta '+pasta+'.'}); continue; }
+          }
+        }else{
+          existente=await DB.salvarRomaneio({numero,obra:pasta,cliente:clienteDaObra(pasta),responsavel:'',motorista:'',placa:'',data:hojeISO(),situacao:'finalizado'},[]);
+          existente={...existente,itens:[],foto_assinado:null};
+          romaneios.push(existente);
+        }
+        numerosNestaImportacao.add(numero);
+        await processarArquivoAssinado(file,existente.id,{silencioso:true});
+        importados++;
+        detalhes.push({ok:true,texto:file.name+' → '+numeroRM(numero)+' na pasta '+pasta+' ✓'});
+      }catch(e){
+        erros++;
+        detalhes.push({ok:false,erro:true,texto:file.name+' — erro: '+(e.message||e)});
+      }
+      mostrarProgressoImportacao(i+1,arquivos.length,'Importando '+(i+1)+' de '+arquivos.length+' — '+importados+' importado(s), '+pulados+' pulado(s), '+erros+' erro(s).',pastaDestino);
+    }
+    romaneios=await DB.romaneios(); renderHistorico(); renderAssinados(); renderDashboard(); renderRomStats();
+    mostrarProgressoImportacao(arquivos.length,arquivos.length,'Importação concluída.',pastaDestino);
+    if(resultado){
+      resultado.style.display='block';
+      resultado.innerHTML='<div class="resumo">Resultado: '+importados+' importado(s) para o banco'+(pulados?', '+pulados+' pulado(s)':'')+(erros?', '+erros+' com erro':'')+(ignorados?', '+ignorados+' ignorado(s) (não é imagem/PDF)':'')+'.</div>'
+        +'<ul>'+detalhes.map(d=>'<li'+(d.erro?' class="erro"':'')+'>'+esc(d.texto)+'</li>').join('')+'</ul>';
+    }
+    toast('Importação concluída: '+importados+' assinado(s) guardado(s) no banco'+(pulados?' · '+pulados+' pulado(s)':'')+(erros?' · '+erros+' erro(s)':'')+'.',erros>0&&importados===0);
+  }catch(e){
+    toast('Erro na importação: '+(e.message||e),true);
+  }finally{
+    importandoAssinadosEmLote=false;
+    botoes.forEach(b=>{ if(b)b.disabled=false; });
+  }
+}
 function abrirFotoAssinado(id){
   const r=acharRom(id); if(!r||!r.foto_assinado)return;
   fotoRomaneioId=id;
+  const pdf=ehPDFAssinado(r.foto_assinado);
   $('#fotoTitulo').textContent='Romaneio assinado — '+numeroRM(r.numero)+' · '+(r.obra||'');
-  $('#fotoGrande').src=r.foto_assinado;
-  $('#fotoTrocar').onclick=()=>{fecharModal('fotoModal');pedirFotoAssinado(id);};
+  $('#fotoGrande').style.display=pdf?'none':'block';
+  $('#pdfGrande').style.display=pdf?'block':'none';
+  if(pdf){ $('#pdfGrande').src=r.foto_assinado; $('#fotoGrande').removeAttribute('src'); }
+  else { $('#fotoGrande').src=r.foto_assinado; $('#pdfGrande').removeAttribute('src'); }
+  $('#fotoTrocar').onclick=()=>{fecharModal('fotoModal');abrirScannerAssinado(id);};
+  $('#fotoImportar').onclick=()=>{fecharModal('fotoModal');importarAssinado(id);};
   $('#fotoRemover').onclick=()=>removerFotoAssinado(id);
   abrirModal('fotoModal');
 }
-function reduzirImagem(file,maxLado=1600,qualidade=0.82){
+function reduzirImagem(file,maxLado=2000,qualidade=0.86){
   return new Promise((resolve,reject)=>{
     const url=URL.createObjectURL(file); const img=new Image();
     img.onload=()=>{ const escala=Math.min(1,maxLado/Math.max(img.width,img.height));
-      const c=document.createElement('canvas'); c.width=Math.round(img.width*escala); c.height=Math.round(img.height*escala);
+      const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(img.width*escala)); c.height=Math.max(1,Math.round(img.height*escala));
       c.getContext('2d').drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
-      c.toBlob(b=>b?resolve(b):reject(new Error('Não foi possível processar a foto.')),'image/jpeg',qualidade); };
-    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Arquivo de imagem inválido.'));};
+      c.toBlob(b=>b?resolve(b):reject(new Error('Não foi possível processar a imagem.')),'image/jpeg',qualidade); };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Não consegui ler essa imagem. Se veio do WhatsApp em formato incompatível, salve como JPG/PNG ou envie em PDF.'));};
     img.src=url;
   });
 }
+function caminhoStorageAssinado(valor){
+  const marcador='/romaneios-assinados/';
+  const pos=String(valor||'').indexOf(marcador);
+  return pos>=0 ? decodeURIComponent(String(valor).slice(pos+marcador.length).split(/[?#]/)[0]) : null;
+}
+async function salvarArquivoAssinado(id,blob,extensao,contentType,rotulo,opcoes){
+  const silencioso=!!(opcoes&&opcoes.silencioso); // importação em lote: sem toast/navegação por arquivo
+  const r=acharRom(id); if(!r)throw new Error('Romaneio não encontrado.');
+  if(!silencioso)toast('Guardando '+rotulo+'...');
+  let valor;
+  if(sb){
+    // Arquivo vai para o Storage; no banco fica só a URL (banco leve).
+    const caminho=`${r.id}/${Date.now()}.${extensao}`;
+    const {error}=await sb.storage.from('romaneios-assinados').upload(caminho,blob,{contentType,upsert:true});
+    if(error)throw error;
+    valor=sb.storage.from('romaneios-assinados').getPublicUrl(caminho).data.publicUrl;
+  }else{
+    // Modo local (teste): dataURL. No uso normal, com Supabase, vai para o Storage.
+    valor=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(new Error('Não foi possível ler o arquivo.'));fr.readAsDataURL(blob);});
+  }
+  const anterior=r.foto_assinado;
+  await DB.salvarFotoAssinado(id,valor);
+  r.foto_assinado=valor;
+  if(sb&&anterior&&!String(anterior).startsWith('data:')){
+    const antigo=caminhoStorageAssinado(anterior);
+    if(antigo){ try{ await sb.storage.from('romaneios-assinados').remove([antigo]); }catch(e){ console.warn('Arquivo assinado anterior não removido do Storage.',e); } }
+  }
+  if(silencioso)return valor;
+  romaneios=await DB.romaneios(); renderHistorico();
+  const atualizado=acharRom(id)||r;
+  pastaAssinadosAberta=pastaDoRomaneioAssinado(atualizado);
+  fecharModal('verModal'); fecharModal('fotoModal'); setView('assinados');
+  toast(rotulo[0].toUpperCase()+rotulo.slice(1)+' guardado na pasta '+pastaAssinadosAberta+' — '+numeroRM(r.numero)+' ✓');
+  return valor;
+}
+async function processarArquivoAssinado(file,id,opcoes){
+  if(!file||!id)return;
+  const tipo=String(file.type||'').toLowerCase();
+  const nome=String(file.name||'').toLowerCase();
+  const pdf=tipo==='application/pdf'||nome.endsWith('.pdf');
+  const imagem=tipo.startsWith('image/')||/\.(jpe?g|png|webp|gif|bmp)$/.test(nome);
+  if(!pdf&&!imagem)throw new Error('Arquivo não aceito. Importe uma imagem (JPG/PNG) ou um PDF.');
+  if(file.size>25*1024*1024)throw new Error('Arquivo muito grande (máximo 25 MB).');
+  if(pdf){
+    await salvarArquivoAssinado(id,file,'pdf','application/pdf','PDF do assinado',opcoes);
+  }else{
+    const blob=await reduzirImagem(file);
+    await salvarArquivoAssinado(id,blob,'jpg','image/jpeg','romaneio assinado',opcoes);
+  }
+}
 async function removerFotoAssinado(id){
   const r=acharRom(id); if(!r||!r.foto_assinado)return;
-  if(!confirm(`Remover a foto do romaneio assinado ${numeroRM(r.numero)}?`))return;
+  if(!confirm(`Remover o arquivo do romaneio assinado ${numeroRM(r.numero)}?`))return;
   try{
-    if(sb&&!String(r.foto_assinado).startsWith('data:')){
-      const marcador='/romaneios-assinados/'; const pos=r.foto_assinado.indexOf(marcador);
-      if(pos>=0)await sb.storage.from('romaneios-assinados').remove([decodeURIComponent(r.foto_assinado.slice(pos+marcador.length).split('?')[0])]);
-    }
     await DB.salvarFotoAssinado(id,'');
-    romaneios=await DB.romaneios(); fecharModal('fotoModal'); renderHistorico();
+    if(sb&&!String(r.foto_assinado).startsWith('data:')){
+      const caminho=caminhoStorageAssinado(r.foto_assinado);
+      if(caminho)await sb.storage.from('romaneios-assinados').remove([caminho]);
+    }
+    romaneios=await DB.romaneios(); fecharModal('fotoModal'); renderHistorico(); renderAssinados();
     if($('#verModal').classList.contains('show'))verRomaneio(id);
-    toast('Foto do assinado removida.');
-  }catch(e){toast('Erro ao remover foto: '+(e.message||e),true);}
+    toast('Arquivo do assinado removido.');
+  }catch(e){toast('Erro ao remover: '+(e.message||e),true);}
 }
 $('#fotoAssinadoInput').addEventListener('change',async e=>{
-  const file=e.target.files&&e.target.files[0]; const id=fotoRomaneioId;
-  if(!file||!id)return;
-  const r=acharRom(id); if(!r)return;
-  try{
-    toast('Enviando foto do assinado...');
-    const blob=await reduzirImagem(file);
-    let valor;
-    if(sb){
-      // foto vai para o Storage; no banco fica só a URL (banco leve)
-      const caminho=`${r.id}/${Date.now()}.jpg`;
-      const {error}=await sb.storage.from('romaneios-assinados').upload(caminho,blob,{contentType:'image/jpeg',upsert:true});
-      if(error)throw error;
-      valor=sb.storage.from('romaneios-assinados').getPublicUrl(caminho).data.publicUrl;
-      if(r.foto_assinado&&!String(r.foto_assinado).startsWith('data:')){
-        const marcador='/romaneios-assinados/'; const pos=r.foto_assinado.indexOf(marcador);
-        if(pos>=0)await sb.storage.from('romaneios-assinados').remove([decodeURIComponent(r.foto_assinado.slice(pos+marcador.length).split('?')[0])]);
-      }
-    }else{
-      // modo local (teste): dataURL reduzido
-      valor=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob);});
-    }
-    await DB.salvarFotoAssinado(id,valor);
-    romaneios=await DB.romaneios(); renderHistorico();
-    if($('#verModal').classList.contains('show'))verRomaneio(id);
-    toast(`Foto do assinado guardada no ${numeroRM(r.numero)} ✓`);
-  }catch(err){toast('Erro ao enviar foto: '+(err.message||err),true);}
+  const file=e.target.files&&e.target.files[0];
+  try{ await processarArquivoAssinado(file,fotoRomaneioId); }
+  catch(err){toast('Erro ao guardar assinado: '+(err.message||err),true);}
 });
+$('#importarAssinadoInput').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];
+  try{ await processarArquivoAssinado(file,fotoRomaneioId); }
+  catch(err){toast('Erro ao importar assinado: '+(err.message||err),true);}
+});
+$('#importarPastaPCInput').addEventListener('change',e=>importarArquivosAssinadosEmLote(e.target.files));
+$('#importarPCInput').addEventListener('change',e=>{ const numeroManual=numeroImportacaoManual; numeroImportacaoManual=null; importarArquivosAssinadosEmLote(e.target.files,pastaImportacao||pastaAssinadosAberta,numeroManual); });
+
+/* Scanner dentro do app: câmera ao vivo, moldura de corte e realce simples. */
+function mostrarBotoesScanner(etapa){
+  const camera=etapa==='camera', previa=etapa==='previa', erro=etapa==='erro';
+  $('#scannerVideo').style.display=camera?'block':'none';
+  $('#scannerGuia').style.display=camera?'block':'none';
+  $('#scannerPreview').style.display=previa?'block':'none';
+  $('#scannerCapturar').style.display=camera?'inline-flex':'none';
+  $('#scannerFallback').style.display=erro?'inline-flex':'none';
+  $('#scannerGirar').style.display=previa?'inline-flex':'none';
+  $('#scannerOutra').style.display=previa?'inline-flex':'none';
+  $('#scannerUsar').style.display=previa?'inline-flex':'none';
+}
+function pararCameraScanner(){
+  if(scannerStream){ scannerStream.getTracks().forEach(t=>t.stop()); scannerStream=null; }
+  const video=$('#scannerVideo'); if(video)video.srcObject=null;
+}
+function limparPreviaScanner(){
+  scannerCanvas=null; scannerBlob=null;
+  if(scannerPreviewUrl){ URL.revokeObjectURL(scannerPreviewUrl); scannerPreviewUrl=null; }
+  const img=$('#scannerPreview'); if(img)img.removeAttribute('src');
+}
+function fecharScanner(){
+  scannerSessao++;
+  pararCameraScanner(); limparPreviaScanner(); fecharModal('scannerModal');
+}
+function posicionarGuiaScanner(){
+  const video=$('#scannerVideo'), guia=$('#scannerGuia');
+  if(!video.videoWidth||!video.videoHeight||video.style.display==='none')return;
+  const caixaW=video.clientWidth, caixaH=video.clientHeight;
+  const escala=Math.min(caixaW/video.videoWidth,caixaH/video.videoHeight);
+  const w=video.videoWidth*escala, h=video.videoHeight*escala;
+  const x=(caixaW-w)/2, y=(caixaH-h)/2;
+  guia.style.left=(x+w*0.04)+'px'; guia.style.top=(y+h*0.05)+'px';
+  guia.style.width=(w*0.92)+'px'; guia.style.height=(h*0.90)+'px';
+}
+window.addEventListener('resize',()=>{ if($('#scannerModal').classList.contains('show'))posicionarGuiaScanner(); });
+async function abrirScannerAssinado(id){
+  const r=acharRom(id); if(!r)return;
+  fotoRomaneioId=id;
+  const sessao=++scannerSessao;
+  pararCameraScanner(); limparPreviaScanner();
+  $('#scannerTitulo').textContent='Escanear assinado — '+numeroRM(r.numero)+' · '+(r.obra||'');
+  $('#scannerStatus').textContent='Abrindo a câmera… enquadre o romaneio dentro da moldura verde.';
+  $('#scannerCapturar').disabled=true; $('#scannerUsar').disabled=true;
+  mostrarBotoesScanner('camera');
+  abrirModal('scannerModal');
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $('#scannerStatus').textContent='Este navegador não liberou a câmera dentro do app. Use o botão abaixo para abrir a câmera do aparelho.';
+    mostrarBotoesScanner('erro');
+    return;
+  }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}}
+    });
+    if(sessao!==scannerSessao||!$('#scannerModal').classList.contains('show')){
+      stream.getTracks().forEach(t=>t.stop()); return;
+    }
+    scannerStream=stream;
+    const video=$('#scannerVideo');
+    video.srcObject=scannerStream;
+    await video.play();
+    posicionarGuiaScanner();
+    $('#scannerCapturar').disabled=false;
+    $('#scannerStatus').textContent='Enquadre o romaneio dentro da moldura verde e toque em Capturar. O corte e o realce são automáticos.';
+  }catch(e){
+    if(sessao!==scannerSessao)return;
+    pararCameraScanner();
+    $('#scannerStatus').textContent='Não consegui abrir a câmera aqui (permissão negada ou sem câmera). Você ainda pode usar a câmera do aparelho pelo botão abaixo.';
+    mostrarBotoesScanner('erro');
+  }
+}
+function realcarScan(canvas){
+  const ctx=canvas.getContext('2d');
+  try{
+    const dados=ctx.getImageData(0,0,canvas.width,canvas.height);
+    const px=dados.data, contraste=1.18, brilho=8;
+    for(let i=0;i<px.length;i+=4){
+      for(let c=0;c<3;c++){
+        let v=(px[i+c]-128)*contraste+128+brilho;
+        px[i+c]=v<0?0:(v>255?255:v);
+      }
+    }
+    ctx.putImageData(dados,0,0);
+  }catch(e){ console.warn('Realce do scan não aplicado.',e); }
+}
+function atualizarPreviaScanner(){
+  if(!scannerCanvas)return Promise.resolve();
+  $('#scannerUsar').disabled=true;
+  return new Promise((resolve,reject)=>{
+    scannerCanvas.toBlob(blob=>{
+      if(!blob){reject(new Error('Não foi possível gerar a imagem do scan.'));return;}
+      scannerBlob=blob;
+      if(scannerPreviewUrl)URL.revokeObjectURL(scannerPreviewUrl);
+      scannerPreviewUrl=URL.createObjectURL(blob);
+      $('#scannerPreview').src=scannerPreviewUrl;
+      $('#scannerUsar').disabled=false;
+      resolve();
+    },'image/jpeg',0.88);
+  });
+}
+async function capturarScan(){
+  const video=$('#scannerVideo');
+  if(!video.videoWidth||!video.videoHeight){toast('A câmera ainda não está pronta.',true);return;}
+  const sx=Math.round(video.videoWidth*0.04), sy=Math.round(video.videoHeight*0.05);
+  const sw=Math.round(video.videoWidth*0.92), sh=Math.round(video.videoHeight*0.90);
+  const escala=Math.min(1,2000/Math.max(sw,sh));
+  scannerCanvas=document.createElement('canvas');
+  scannerCanvas.width=Math.max(1,Math.round(sw*escala));
+  scannerCanvas.height=Math.max(1,Math.round(sh*escala));
+  scannerCanvas.getContext('2d').drawImage(video,sx,sy,sw,sh,0,0,scannerCanvas.width,scannerCanvas.height);
+  realcarScan(scannerCanvas);
+  try{
+    await atualizarPreviaScanner();
+    mostrarBotoesScanner('previa');
+    $('#scannerStatus').textContent='Confira o scan. Se estiver bom, toque em “Usar este scan”; se não, tire outra ou gire a imagem.';
+  }catch(e){toast(e.message||e,true);}
+}
+async function girarScan(){
+  if(!scannerCanvas)return;
+  const antigo=scannerCanvas;
+  const novo=document.createElement('canvas');
+  novo.width=antigo.height; novo.height=antigo.width;
+  const ctx=novo.getContext('2d');
+  ctx.translate(novo.width/2,novo.height/2); ctx.rotate(Math.PI/2);
+  ctx.drawImage(antigo,-antigo.width/2,-antigo.height/2);
+  scannerCanvas=novo;
+  try{ await atualizarPreviaScanner(); }catch(e){toast(e.message||e,true);}
+}
+$('#scannerCancelar').onclick=fecharScanner;
+$('#scannerCapturar').onclick=capturarScan;
+$('#scannerGirar').onclick=girarScan;
+$('#scannerOutra').onclick=()=>{
+  limparPreviaScanner(); mostrarBotoesScanner('camera'); posicionarGuiaScanner();
+  $('#scannerStatus').textContent='Enquadre o romaneio dentro da moldura verde e toque em Capturar.';
+};
+$('#scannerFallback').onclick=()=>{ const id=fotoRomaneioId; fecharScanner(); pedirFotoAssinado(id); };
+$('#scannerUsar').onclick=async()=>{
+  if(!scannerBlob||!fotoRomaneioId)return;
+  const id=fotoRomaneioId, blob=scannerBlob;
+  $('#scannerUsar').disabled=true;
+  try{
+    await salvarArquivoAssinado(id,blob,'jpg','image/jpeg','scan do assinado');
+    fecharScanner();
+  }catch(e){
+    $('#scannerUsar').disabled=false;
+    toast('Erro ao guardar scan: '+(e.message||e),true);
+  }
+};
+$('#scannerVideo').addEventListener('loadedmetadata',posicionarGuiaScanner);
+
 
 /* ================= catálogo ================= */
 ['catBusca','catCategoria'].forEach(id=>$('#'+id).addEventListener('input',renderCatalogo));
