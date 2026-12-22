@@ -437,10 +437,11 @@ function fmt(n,d=2){ return Number(n||0).toLocaleString('pt-BR',{minimumFraction
 function fmtQtd(n){ return Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:3}); }
 function fmtMedida(n){ return Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:3}); }
 function round2(n){ return Math.round((Number(n)+Number.EPSILON)*100)/100; }
-/* M² da linha = quantidade × medida 1 × medida 2 (medidas em metros), sem
-   arredondar a linha: ex. 4 × 0,15 × 0,15 = 0,09. O arredondamento para
-   2 casas acontece uma única vez, no TOTAL m² (soma exata de todas as linhas). */
-function m2Linha(altura,largura,quantidade){ return (altura||0)*(largura||0)*(quantidade||0); }
+/* TOTAL m² = soma de quantidade × (medida 1 + medida 2) de cada linha com
+   medidas, sem arredondar a linha: ex. 1 × (0,15 + 0,15) = 0,30 e
+   4 × (0,15 + 0,15) = 1,20. O arredondamento para 2 casas acontece uma
+   única vez, no TOTAL m² (soma exata de todas as linhas). */
+function m2Linha(altura,largura,quantidade){ return (quantidade||0)*((altura||0)+(largura||0)); }
 function paraMetros(valor,unidade){ return unidade==='cm' ? valor/100 : valor; }
 function totalM2(itens){ return round2(itens.reduce((s,i)=>s+(i.usa_m2?m2Linha(i.altura,i.largura,i.quantidade):0),0)); }
 function totalQtd(itens){ return itens.reduce((s,i)=>s+Number(i.quantidade||0),0); }
@@ -541,8 +542,8 @@ const DB={
   async addUnidade(sigla){ if(sb){const{error}=await sb.from('unidades').insert({sigla,nome:sigla}); if(error)throw error; return;} const db=localDB.init(); db.unidades.push({id:'un-'+Date.now(),sigla,nome:sigla,ativo:true}); localDB.write(db); },
   async excluirUnidade(id){ if(sb){const{error}=await sb.from('unidades').delete().eq('id',id); if(error)throw error; return;} const db=localDB.init(); db.unidades=db.unidades.filter(x=>x.id!==id); localDB.write(db); },
   async romaneios(){ if(sb){const{data,error}=await sb.from('romaneios').select('*, romaneio_itens(*)').order('numero',{ascending:false}); if(error)throw error;
-      return data.map(r=>({...r,itens:(r.romaneio_itens||[]).sort((a,b)=>a.ordem-b.ordem)}));}
-    const db=localDB.init(); return db.romaneios.slice().sort((a,b)=>b.numero-a.numero).map(r=>({...r,itens:db.itens.filter(i=>i.romaneio_id===r.id)})); },
+      return data.map(r=>{const itens=(r.romaneio_itens||[]).sort((a,b)=>a.ordem-b.ordem);return {...r,itens,total_m2:itens.length?totalM2(itens):(r.total_m2||0)};});}
+    const db=localDB.init(); return db.romaneios.slice().sort((a,b)=>b.numero-a.numero).map(r=>{const itens=db.itens.filter(i=>i.romaneio_id===r.id);return {...r,itens,total_m2:itens.length?totalM2(itens):(r.total_m2||0)};}); },
   async salvarRomaneio(rom,itens){
     const payload={obra:rom.obra,cliente:rom.cliente||'',responsavel:rom.responsavel,motorista:rom.motorista||'',data:rom.data,situacao:rom.situacao,total_quantidades:totalQtd(itens),total_m2:totalM2(itens),atualizado_em:new Date().toISOString()};
     if(rom.numero)payload.numero=rom.numero;
@@ -893,7 +894,7 @@ function gerarXLSXBlob(rom,itens){
     const linhaTotal=linhaCab+1+itens.length;
     porTexto('D'+linhaTotal,'TOTAL m²',10);
     const parcelas=itens.map((i,idx)=>{ const r=linhaCab+1+idx;
-      return i.usa_m2?`B${r}*C${r}*D${r}`:'0'; }).join('+')||'0';
+      return i.usa_m2?`B${r}*(C${r}+D${r})`:'0'; }).join('+')||'0';
     porFormula('E'+linhaTotal,`ROUND(${parcelas},2)`,totalM2(itens),5);
     const linhaAssinatura=linhaTotal+2;
     porTexto('A'+linhaAssinatura,'Assinatura de quem recebeu: ______________________________     Nome: ______________________________',11);
