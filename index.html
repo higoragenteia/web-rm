@@ -992,9 +992,11 @@ function gerarXLSXBlob(rom,itens){
   const porVazia=(ref,estilo=5)=>{ celulas[ref]=`<c r="${ref}" s="${estilo}"/>`; };
   const bordas=(cols,r,estilo=5)=>cols.forEach(c=>{ if(!celulas[c+r])porVazia(c+r,estilo); });
 
-  function montarVia(inicio){
-    /* topo: logos (desenho) + título + Data/Cód, como no modelo */
-    for(let r=inicio;r<inicio+3;r++){ alturas[r]=14.45; bordas(['C','D','E','F'],r,12); bordas(['G','H','I'],r,12); }
+  function montarVia(inicio,primeiraVia=false){
+    /* topo: logos (desenho) + título + Data/Cód, como no modelo.
+       Medidas do RM020: altura padrão 15; só as 3 linhas do topo da
+       1ª via têm 14,45 (a 2ª via do modelo usa a altura padrão). */
+    for(let r=inicio;r<inicio+3;r++){ if(primeiraVia)alturas[r]=14.45; bordas(['C','D','E','F'],r,12); bordas(['G','H','I'],r,12); }
     porTexto('C'+inicio,'Comprovante de Entrega de Materiais',1);
     mescladas.push(`C${inicio}:F${inicio+2}`);
     porTexto('G'+inicio,'Data:'+dataBR(rom.data),2);
@@ -1012,17 +1014,16 @@ function gerarXLSXBlob(rom,itens){
     mescladas.push(`G${inicio+5}:J${inicio+5}`);
     /* tabela do modelo */
     const linhaCab=inicio+7;
-    [['A','Item'],['B','cód.'],['C','Localização'],['D','Descrição'],['E','Medida '],['G','Quant.'],['H','Un.'],['I','M²'],['J','Valor']]
-      .forEach(([c,t])=>porTexto(c+linhaCab,t,4));
-    porVazia('F'+linhaCab,4);
+    [['A','Item',4],['B','cód.',4],['C','Localização',15],['D','Descrição',15],['E','Medida ',4],['G','Quant.',4],['H','Un.',4],['I','M²',4],['J','Valor',4]]
+      .forEach(([c,t,estilo])=>porTexto(c+linhaCab,t,estilo));
+    porVazia('F'+linhaCab,17);
     mescladas.push(`E${linhaCab}:F${linhaCab}`);
-    bordas(['A','B','C','D','E','F','G','H','I','J'],linhaCab+1);
     itens.forEach((i,idx)=>{
       const r=linhaCab+2+idx;
       porNumero('A'+r,idx+1,5);
       if(i.codigo)porTexto('B'+r,i.codigo,5); else porVazia('B'+r);
       if(i.localizacao)porTexto('C'+r,i.localizacao,5); else porVazia('C'+r);
-      porTexto('D'+r,String(i.nome||'').toUpperCase(),5);
+      porTexto('D'+r,String(i.nome||'').toUpperCase(),16);
       if(i.usa_m2){ porNumero('E'+r,Number(i.altura||0),6); porNumero('F'+r,Number(i.largura||0),6); }
       else{ porVazia('E'+r); porVazia('F'+r); }
       porNumero('G'+r,Number(i.quantidade||0),5);
@@ -1032,25 +1033,24 @@ function gerarXLSXBlob(rom,itens){
     });
     const primeiraLinha=linhaCab+2, ultimaLinha=linhaCab+1+itens.length;
     const linhaTotal=ultimaLinha+2;
-    porTexto('G'+linhaTotal,'Total M²',8);
+    porTexto('G'+linhaTotal,'Total M²',13);
     mescladas.push(`G${linhaTotal}:H${linhaTotal}`);
     porFormula('I'+linhaTotal,itens.length?`SUM(I${primeiraLinha}:I${ultimaLinha})`:'0',totalM2(itens),8);
     const linhaAssinatura=linhaTotal+3, linhaLinha=linhaTotal+5;
     porTexto('A'+linhaAssinatura,' Entregue por:',9); mescladas.push(`A${linhaAssinatura}:C${linhaAssinatura}`);
-    porTexto('D'+linhaAssinatura,'Solicitado por:',10); mescladas.push(`D${linhaAssinatura}:F${linhaAssinatura}`);
+    porTexto('D'+linhaAssinatura,'Solicitado por:',14); mescladas.push(`D${linhaAssinatura}:F${linhaAssinatura}`);
     porTexto('G'+linhaAssinatura,'Recebido por:',9); mescladas.push(`G${linhaAssinatura}:J${linhaAssinatura}`);
     porTexto('A'+linhaLinha,'_________________________________',10); mescladas.push(`A${linhaLinha}:C${linhaLinha}`);
-    porTexto('D'+linhaLinha,'_________________________________',10); mescladas.push(`D${linhaLinha}:F${linhaLinha}`);
+    porTexto('D'+linhaLinha,'_________________________________',14); mescladas.push(`D${linhaLinha}:F${linhaLinha}`);
     porTexto('G'+linhaLinha,'_________________________________',10); mescladas.push(`G${linhaLinha}:J${linhaLinha}`);
     return linhaLinha;
   }
 
-  const fimPrimeiraVia=montarVia(1);
-  const linhaCorte=fimPrimeiraVia+2;
+  const fimPrimeiraVia=montarVia(1,true);
+  const linhaCorte=fimPrimeiraVia+7;
   porTexto('A'+linhaCorte,'✂ - - - - - - - - - - - - - - - - - - - - - - - cortar aqui - - - - - - - - - - - - - - - - - - - - - - -',11);
   mescladas.push(`A${linhaCorte}:J${linhaCorte}`);
-  alturas[linhaCorte]=22;
-  const inicioSegundaVia=linhaCorte+2;
+  const inicioSegundaVia=fimPrimeiraVia+15;
   const linhaFinal=montarVia(inicioSegundaVia);
 
   const linhas={};
@@ -1087,16 +1087,16 @@ function gerarXLSXBlob(rom,itens){
     'xl/media/image3.png':logoBytes(LOGO_CAMINHAO),
     'xl/styles.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
       +'<numFmts count="2"><numFmt numFmtId="164" formatCode="0.00"/><numFmt numFmtId="165" formatCode="0.000"/></numFmts>'
-      +'<fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="12"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FF64748B"/><name val="Calibri"/></font></fonts>'
-      +'<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
-      +'<borders count="3"><border/><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom></border><border><top style="dashed"><color rgb="FF64748B"/></top><bottom style="dashed"><color rgb="FF64748B"/></bottom></border></borders>'
+      +'<fonts count="4"><font><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font><font><b/><sz val="12"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font><font><b/><sz val="11"/><color rgb="FF000000"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font><font><b/><sz val="11"/><color rgb="FF64748B"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts>'
+      +'<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFBFBFBF"/><bgColor rgb="FFBFBFBF"/></patternFill></fill></fills>'
+      +'<borders count="5"><border/><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom></border><border><top style="dashed"><color rgb="FF64748B"/></top><bottom style="dashed"><color rgb="FF64748B"/></bottom></border><border><left style="thin"><color rgb="FF000000"/></left><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom></border><border><right style="thin"><color rgb="FF000000"/></right><top style="thin"><color rgb="FF000000"/></top><bottom style="thin"><color rgb="FF000000"/></bottom></border></borders>'
       +'<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-      +'<cellXfs count="13">'
+      +'<cellXfs count="18">'
       +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
       +'<xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
       +'<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"><alignment horizontal="left" vertical="center"/></xf>'
       +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment horizontal="left"/></xf>'
-      +'<xf numFmtId="0" fontId="2" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf>'
       +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment horizontal="center"/></xf>'
       +'<xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center"/></xf>'
       +'<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"><alignment horizontal="center"/></xf>'
@@ -1105,14 +1105,20 @@ function gerarXLSXBlob(rom,itens){
       +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
       +'<xf numFmtId="0" fontId="3" fillId="0" borderId="2" xfId="0" applyFont="1" applyBorder="1"><alignment horizontal="center" vertical="center"/></xf>'
       +'<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>'
+      +'<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"><alignment horizontal="left"/></xf>'
+      +'<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="0" fontId="2" fillId="2" borderId="3" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="0" fontId="0" fillId="0" borderId="3" xfId="0" applyBorder="1"><alignment horizontal="center"/></xf>'
+      +'<xf numFmtId="0" fontId="0" fillId="0" borderId="4" xfId="0" applyBorder="1"/>'
       +'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
     'xl/worksheets/sheet1.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
       +`<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:J${linhaFinal}"/>`
       +'<sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews>'
-      +'<cols><col min="1" max="1" width="5.71"/><col min="2" max="2" width="9.71"/><col min="3" max="3" width="19.29"/><col min="4" max="4" width="44.86"/><col min="5" max="5" width="9.29"/><col min="6" max="6" width="9.14"/><col min="7" max="7" width="9"/><col min="8" max="8" width="8.43"/><col min="9" max="9" width="11.57"/><col min="10" max="10" width="14"/></cols>'
+      +'<sheetFormatPr defaultRowHeight="15"/>'
+      +'<cols><col min="1" max="1" width="5.7109375" customWidth="1"/><col min="2" max="2" width="9.7109375" customWidth="1"/><col min="3" max="3" width="19.28515625" customWidth="1"/><col min="4" max="4" width="44.85546875" bestFit="1" customWidth="1"/><col min="5" max="5" width="9.28515625" customWidth="1"/><col min="6" max="6" width="9.140625" customWidth="1"/><col min="7" max="8" width="9" customWidth="1"/><col min="9" max="9" width="11.5703125" customWidth="1"/><col min="10" max="10" width="14" customWidth="1"/><col min="11" max="11" width="6.42578125" customWidth="1"/></cols>'
       +`<sheetData>${sheetRows}</sheetData>${mergeXml}`
-      +'<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.25" bottom="0.25" header="0" footer="0"/>'
-      +'<pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="1"/>'
+      +'<pageMargins left="0.25" right="0.25" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>'
+      +'<pageSetup paperSize="9" scale="71" fitToHeight="0" orientation="portrait"/>'
       +'<drawing r:id="rId1"/>'
       +'</worksheet>'
   };
