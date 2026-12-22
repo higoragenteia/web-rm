@@ -846,7 +846,7 @@ document.addEventListener('click',e=>{ if(!e.target.closest('.ac-wrap'))acList.s
 function selecionarMaterial(m){
   if(!m)return;
   materialSelecionado=m; acList.style.display='none';
-  const item={material_id:m.id,codigo:m.codigo||'',localizacao:'',nome:m.nome,descricao:m.descricao||'',categoria:m.categoria,unidade:m.unidade||'un',usa_m2:!!m.usa_m2,imagem:m.imagem||'',quantidade:1,altura:null,largura:null};
+  const item={material_id:m.id,codigo:m.codigo||'',localizacao:'',nome:m.nome,descricao:m.descricao||'',categoria:m.categoria,unidade:m.unidade||'un',usa_m2:!!m.usa_m2,usa_m2_catalogo:!!m.usa_m2,imagem:m.imagem||'',quantidade:1,altura:null,largura:null};
   atual.itens.push(item);
   renderItens();
   acInput.value=''; materialSelecionado=null;
@@ -869,8 +869,8 @@ function renderItens(){
     <td><input class="sheet-box cod" type="text" data-idx="${idx}" data-col="0" data-campo="codigo" value="${esc(i.codigo||'')}" aria-label="Código, linha ${idx+1}"></td>
     <td><input class="sheet-box loc" type="text" data-idx="${idx}" data-col="1" data-campo="localizacao" value="${esc(i.localizacao||'')}" aria-label="Localização, linha ${idx+1}"></td>
     <td><input class="sheet-box item" type="text" data-idx="${idx}" data-col="2" data-campo="nome" value="${esc(i.nome)}" title="${esc((i.descricao||'')+(i.unidade?' · '+i.unidade:''))}" aria-label="Descrição, linha ${idx+1}"></td>
-    <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-col="3" data-campo="altura" value="${i.altura?fmtMedida(i.altura):''}" placeholder="0,00" aria-label="Medida 1, linha ${idx+1}">`:`<input class="sheet-box" readonly data-idx="${idx}" data-col="3" value="" aria-label="Sem medida, linha ${idx+1}">`}</td>
-    <td>${i.usa_m2?`<input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-col="4" data-campo="largura" value="${i.largura?fmtMedida(i.largura):''}" placeholder="0,00" aria-label="Medida 2, linha ${idx+1}">`:`<input class="sheet-box" readonly data-idx="${idx}" data-col="4" value="" aria-label="Sem medida, linha ${idx+1}">`}</td>
+    <td><input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-col="3" data-campo="altura" value="${i.altura?fmtMedida(i.altura):''}" placeholder="0,00" aria-label="Medida 1, linha ${idx+1}"></td>
+    <td><input class="sheet-box" type="text" inputmode="decimal" data-idx="${idx}" data-col="4" data-campo="largura" value="${i.largura?fmtMedida(i.largura):''}" placeholder="0,00" aria-label="Medida 2, linha ${idx+1}"></td>
     <td><input class="sheet-box qtd" type="text" inputmode="decimal" data-idx="${idx}" data-col="5" data-campo="quantidade" value="${fmtQtd(i.quantidade)}" aria-label="Quantidade, linha ${idx+1}"></td>
     <td><input class="sheet-box un" type="text" data-idx="${idx}" data-col="6" data-campo="unidade" value="${esc(i.unidade||'un')}" aria-label="Unidade, linha ${idx+1}"></td>
     <td><input class="sheet-box soma" readonly data-idx="${idx}" data-col="7" data-soma="${idx}" value="${i.usa_m2?fmt(m2Linha(i.altura,i.largura,i.quantidade)):'0,00'}" aria-label="M², linha ${idx+1}"></td>
@@ -882,13 +882,19 @@ function renderItens(){
   $('#itensEmpty').style.display=atual.itens.length?'none':'block';
   atualizarTotaisItens();
 }
-/* digitar direto nas células: SOMA (m² da linha) e TOTAL m² recalculam na hora, sem perder o foco */
+/* digitar direto nas células: SOMA (m² da linha) e TOTAL m² recalculam na hora, sem perder o foco.
+   Medida 1/2 são sempre editáveis, igual na planilha: material novo cadastrado só pelo nome
+   (ex.: QUADRO FIXO 2 MODULOS) entra sem usa_m2 no catálogo, mas ao digitar a metragem a
+   linha passa a calcular M²; apagando as duas medidas, volta a ser material comum
+   (salvo se o catálogo já marcava M², aí as medidas continuam obrigatórias). */
 $('#itensBody').addEventListener('input',e=>{
   const caixa=e.target.closest('.sheet-box[data-campo]'); if(!caixa)return;
   const idx=+caixa.dataset.idx, campo=caixa.dataset.campo, item=atual.itens[idx]; if(!item)return;
   item[campo]=['nome','codigo','localizacao','unidade'].includes(campo)?caixa.value:parseNum(caixa.value);
+  if(campo==='altura'||campo==='largura')
+    item.usa_m2=!!item.usa_m2_catalogo||+item.altura>0||+item.largura>0;
   const soma=document.querySelector(`.sheet-box[data-soma="${idx}"]`);
-  if(soma&&item.usa_m2)soma.value=fmt(m2Linha(item.altura,item.largura,item.quantidade));
+  if(soma)soma.value=item.usa_m2?fmt(m2Linha(item.altura,item.largura,item.quantidade)):'0,00';
   atualizarTotaisItens();
 });
 /* navegação tipo Excel: Tab/Shift+Tab anda na linha, Enter/Shift+Enter desce/sobe, setas movem entre células */
@@ -1415,7 +1421,7 @@ function verRomaneio(id){
 }
 function editarRomaneio(id){ const r=acharRom(id); if(r)carregarNoEditor(r); }
 function carregarNoEditor(r){
-  atual={id:r.id,numero:r.numero,responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i}))};
+  atual={id:r.id,numero:r.numero,responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i,usa_m2_catalogo:i.usa_m2_catalogo??!!i.usa_m2}))};
   $('#romNumeroInput').value=numeroRM(r.numero);
   $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romMotorista').value=r.motorista||'';$('#romPlaca').value=r.placa||'';veiculoPadraoDoMotorista();$('#romData').value=r.data||hojeISO();
   renderItens(); setView('romaneio');
@@ -1425,7 +1431,7 @@ function whatsSalvo(id){ const r=acharRom(id); if(r)whatsapp(r,r.itens||[]); }
 /* duplicar: abre cópia editável no editor (mesma obra/itens); novo número só ao salvar como rascunho/finalizar */
 function duplicarRomaneio(id){
   const r=acharRom(id); if(!r)return;
-  atual={id:null,numero:null,responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i}))};
+  atual={id:null,numero:null,responsavel:r.responsavel||'',itens:(r.itens||[]).map(i=>({...i,usa_m2_catalogo:i.usa_m2_catalogo??!!i.usa_m2}))};
   preencherNumeroAutomatico();
   $('#romObra').value=r.obra||'';$('#romCliente').value=r.cliente||clienteDaObra(r.obra);$('#romMotorista').value=r.motorista||'';$('#romPlaca').value=r.placa||'';veiculoPadraoDoMotorista();$('#romData').value=hojeISO();
   renderItens(); setView('romaneio');
