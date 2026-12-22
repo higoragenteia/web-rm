@@ -136,6 +136,92 @@ td .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;background:v
 .sheet-hint{color:var(--muted);font-size:12px;margin-top:10px}
 .sheet-total{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin-top:16px;font-weight:900;font-size:18px}
 .sheet-total input{width:180px;text-align:center;font-size:20px;font-weight:900;color:var(--orange);border:2px solid var(--orange);background:#0f1422;border-radius:8px;padding:10px 8px}
+/* romaneio: tudo dentro da largura da tela, sem rolagem para o lado */
+html,body{max-width:100%;overflow-x:hidden}
+#appView{grid-template-columns:220px minmax(0,1fr)}
+.sidebar{padding:22px 14px;min-width:0}
+.main{min-width:0;padding:24px 22px 48px}
+#view-romaneio,#view-romaneio .panel,#view-romaneio .grid-editor,#view-romaneio .grid-editor>div{min-width:0}
+#view-romaneio .cards{gap:12px;margin-bottom:16px}
+#view-romaneio .card{padding:16px;min-width:0}
+#view-romaneio .grid-editor{grid-template-columns:minmax(0,1fr) 252px;gap:16px}
+#view-romaneio .panel{padding:18px;margin-bottom:16px}
+#view-romaneio .panel h2{font-size:17px;margin-bottom:13px}
+#view-romaneio label{font-size:11px;margin-bottom:4px}
+#view-romaneio input,#view-romaneio select{height:40px;padding:8px 10px;font-size:14px;border-radius:9px;min-width:0}
+#view-romaneio .grid-3{grid-template-columns:repeat(12,minmax(0,1fr));gap:12px}
+#view-romaneio .grid-3>div{min-width:0}
+#view-romaneio .grid-3>div:nth-child(1){grid-column:span 2}
+#view-romaneio .grid-3>div:nth-child(2){grid-column:span 5}
+#view-romaneio .grid-3>div:nth-child(3){grid-column:span 5}
+#view-romaneio .grid-3>div:nth-child(4){grid-column:span 5}
+#view-romaneio .grid-3>div:nth-child(5){grid-column:span 4}
+#view-romaneio .grid-3>div:nth-child(6){grid-column:span 3}
+#view-romaneio .ac-field{min-width:0}
+#view-romaneio #acCategoria{width:190px!important;flex:0 1 190px}
+#view-romaneio .table-wrap{overflow-x:hidden;width:100%}
+#view-romaneio .sheet-table{width:100%;min-width:0;table-layout:fixed}
+#view-romaneio .sheet-table th{padding:7px 3px;font-size:10px;letter-spacing:.3px;white-space:normal;overflow-wrap:anywhere}
+#view-romaneio .sheet-table th .col-letter{font-size:9px}
+#view-romaneio .sheet-table td{min-width:0}
+#view-romaneio .sheet-table th:nth-child(1),#view-romaneio .sheet-table td:nth-child(1){width:4.5%}
+#view-romaneio .sheet-table th:nth-child(2),#view-romaneio .sheet-table td:nth-child(2){width:9%}
+#view-romaneio .sheet-table th:nth-child(3),#view-romaneio .sheet-table td:nth-child(3){width:10%}
+#view-romaneio .sheet-table th:nth-child(4),#view-romaneio .sheet-table td:nth-child(4){width:25%}
+#view-romaneio .sheet-table th:nth-child(5),#view-romaneio .sheet-table td:nth-child(5),
+#view-romaneio .sheet-table th:nth-child(6),#view-romaneio .sheet-table td:nth-child(6){width:8.5%}
+#view-romaneio .sheet-table th:nth-child(7),#view-romaneio .sheet-table td:nth-child(7){width:8%}
+#view-romaneio .sheet-table th:nth-child(8),#view-romaneio .sheet-table td:nth-child(8){width:6%}
+#view-romaneio .sheet-table th:nth-child(9),#view-romaneio .sheet-table td:nth-child(9){width:8%}
+#view-romaneio .sheet-table th:nth-child(10),#view-romaneio .sheet-table td:nth-child(10){width:6%}
+#view-romaneio .sheet-table th:nth-child(11),#view-romaneio .sheet-table td:nth-child(11){width:6.5%}
+#view-romaneio .sheet-table td.row-num{width:auto;font-size:11px}
+#view-romaneio .sheet-table td.acoes{width:auto}
+#view-romaneio .sheet-table .icon-btn{padding:3px 2px;font-size:14px}
+#view-romaneio .sheet-box{height:38px;min-width:0!important;padding:8px 4px;font-size:13px}
+#view-romaneio .sheet-box.loc,#view-romaneio .sheet-box.item{padding-left:7px}
+#view-romaneio .sheet-total{margin-top:13px;font-size:16px}
+#view-romaneio .sheet-total input{width:150px;height:42px;padding:8px;font-size:18px}
+#view-romaneio .actions-col{gap:9px}
+#view-romaneio .actions-col .btn{padding:11px 12px;font-size:14px}
+#view-romaneio .send-note{font-size:12px}
+@media(max-width:1280px){
+  #appView{grid-template-columns:205px minmax(0,1fr)}
+  .main{padding:20px 18px 44px}
+  #view-romaneio .grid-editor{grid-template-columns:minmax(0,1fr) 238px;gap:14px}
+  #view-romaneio .panel{padding:16px}
+}
+@media(max-width:1120px){
+  #view-romaneio .grid-editor{grid-template-columns:minmax(0,1fr)}
+  #view-romaneio .actions-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-romaneio .send-note{grid-column:1/-1}
+}
+@media(max-width:820px){
+  #appView{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:14px}
+  .sidebar .logo{margin-bottom:0!important}
+  .nav-item{width:auto;padding:9px 11px;font-size:13px}
+  .sidebar .spacer{display:none}
+  .sidebar-foot{border:0;padding:0;margin-left:auto}
+  .sidebar-foot b,.sidebar-foot br{display:none}
+  .main{padding:18px 14px 40px}
+  #view-romaneio .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-romaneio .grid-3>div:nth-child(1){grid-column:span 4}
+  #view-romaneio .grid-3>div:nth-child(2){grid-column:span 8}
+  #view-romaneio .grid-3>div:nth-child(3),#view-romaneio .grid-3>div:nth-child(4){grid-column:span 6}
+  #view-romaneio .grid-3>div:nth-child(5){grid-column:span 7}
+  #view-romaneio .grid-3>div:nth-child(6){grid-column:span 5}
+  #view-romaneio .ac-field{flex-wrap:wrap}
+  #view-romaneio .ac-input-wrap{flex:1 1 100%}
+  #view-romaneio #acCategoria{width:100%!important;flex:1 1 100%}
+  #view-romaneio .sheet-table th{font-size:8px;padding:6px 1px}
+  #view-romaneio .sheet-box{font-size:11px;padding:7px 2px}
+  #view-romaneio .sheet-box.loc,#view-romaneio .sheet-box.item{padding-left:4px}
+}
+@media(max-width:560px){
+  #view-romaneio .actions-col{grid-template-columns:minmax(0,1fr)}
+  #view-romaneio .grid-3>div{grid-column:span 12!important}
+}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#052e16;color:#bbf7d0;border:1px solid #166534;padding:14px 22px;border-radius:12px;font-weight:700;z-index:200;transition:.25s;opacity:0}
 .toast.show{transform:translateX(-50%);opacity:1}
 .toast.err{background:#2a1420;color:#fecaca;border-color:#7f1d1d}
